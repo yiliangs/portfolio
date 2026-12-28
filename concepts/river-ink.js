@@ -45,7 +45,7 @@ function pixelRiver(canvas){
   const anchors=[];
   const pulses=[],food=[],diversions=[];
   const steps=46;
-  function resize(dpr=1,reach=null,time=0){
+  function resize(dpr=1,reach=null,time=0,caption=null){
     const {width,height}=canvas.getBoundingClientRect();
     if(!width||!height)return;
     pigments??=fish.map(makePigment);
@@ -73,7 +73,7 @@ function pixelRiver(canvas){
     backdrop.width=cols;
     backdrop.height=rows;
     g.imageSmoothingEnabled=false;
-    makeBanks(reach);
+    makeBanks(reach,caption);
     smoothBank();
     detail=new Float32Array(cols*rows);
     split=new Uint8Array(cols*rows);
@@ -109,7 +109,7 @@ function pixelRiver(canvas){
       {start:(i*pixels+half)/scale,width:(pixels-half)/scale,center:i+.75}
     ]);
   }
-  function makeBanks(reach){
+  function makeBanks(reach,caption){
     upperBank=new Float32Array(cols*rows);
     lowerBank=new Float32Array(cols*rows);
     const narrow=cols<rows;
@@ -125,7 +125,10 @@ function pixelRiver(canvas){
     // by blending the two palettes. This mask stays fixed as the light moves.
     for(let i=0;i<cols;i++){
       const x=(i+.5)/cols;
-      const top=edge(x,upper),bottom=edge(x,lower);
+      // Let the lower bank slope around the measured top-left corner of
+      // the caption. Reserve three cells of paper, plus two for the dither.
+      const limit=caption?caption.top/step-3+max(0,caption.left/step-i-3)*.7:Infinity;
+      const top=edge(x,upper),bottom=min(edge(x,lower),limit-2);
       for(let j=0;j<rows;j++){
         const k=j*cols+i;
         const y=j+.5;
@@ -138,7 +141,7 @@ function pixelRiver(canvas){
         const outcrop=abs(ledge)>.47-.069*scatter?Math.sign(ledge)*(1.5+1.6*scatter):0;
         const offset=(.65+.52*scatter)*feature*2+ledge+outcrop;
         const base=north?y-top:bottom-y;
-        const distance=base+1.96*terrain+offset;
+        const distance=min(base+1.96*terrain+offset,limit-y);
         // Retain both unclipped distances for the turn into a section.
         // Only the nearer bank contributes its local outcrops.
         upperBank[k]=north?distance:y-top;

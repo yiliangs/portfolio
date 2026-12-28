@@ -71,9 +71,9 @@
 .print-note p {text-wrap:pretty;max-width:21em}
 .print-note a {padding:.1em .3em .3em;font-size:1.25em}
 
-.sky {position:relative;min-height:max(600px,100svh);isolation:isolate;color:#21211f;display:flex;align-items:flex-start}
+.sky {position:relative;height:100dvh;isolation:isolate;color:#21211f;display:flex;align-items:flex-start}
 .sky canvas {position:absolute;inset:0;display:block;width:100%;height:100%;z-index:-1}
-.sky .wind {touch-action:pan-y}
+.sky .wind {touch-action:pinch-zoom}
 .sky-copy {margin:19svh 0 9svh var(--pad);width:min(39vw,74svh);pointer-events:none;animation:river-page .53s ease both}
 .sky-copy h2 {font:400 min(5.75vw,9.5svh)/1.05 var(--display);margin:0 0 .46em -.04em;letter-spacing:-.048em;white-space:nowrap}
 .sky-copy h2 em {font:italic .98em/1 var(--book);letter-spacing:-.055em}
@@ -85,13 +85,30 @@
 .sky-copy .about-contact {margin-top:1.75em;padding:0}
 .sky .flow {position:absolute;right:var(--pad);bottom:calc(6% - 12px);width:38px;height:42px;display:grid;place-items:center}
 @media(max-width:760px){
-  .sky {display:grid;grid-template-rows:auto minmax(315px,1fr);min-height:100svh}
+  .sky {display:grid;grid-template-rows:auto minmax(0,1fr)}
   .sky-copy {width:auto;margin:clamp(80px,11svh,130px) var(--pad) 0}
   .sky-copy h2 {font-size:min(10.5vw,58px)}
   .sky-copy p {font-size:clamp(18px,3.7vw,22px);max-width:26em}
   .sky-copy .about-contact {margin-top:1.25em;flex-wrap:wrap;gap:.95em}
   .sky canvas {grid-area:2/1/3/2;mask-image:linear-gradient(transparent,#000 16%)}
   .sky .flow {bottom:10px}
+}
+
+@media(max-width:760px) and (max-height:600px) {
+  .sky-copy {margin-top:clamp(58px,12dvh,72px)}
+  .sky-copy h2 {font-size:min(9.5vw,7dvh)}
+  .sky-copy p {font-size:clamp(16px,3dvh,18px)}
+  .sky-copy .about-contact {font-size:16px;gap:.75em;margin-top:1em}
+}
+@media(orientation:landscape) and (max-height:600px) {
+  .sky {display:grid;grid-template-columns:60% 1fr;grid-template-rows:100%}
+  .sky-copy {width:auto;margin:clamp(50px,15dvh,86px) 0 0 var(--pad)}
+  .sky-copy h2 {font-size:min(5.6vw,9dvh);margin-bottom:.3em}
+  .sky-copy p {font-size:clamp(15px,4.5dvh,18px);max-width:30em;line-height:1.18}
+  .sky-copy p+p {margin-top:.5em}
+  .sky-copy .about-contact {font-size:16px;gap:1em;margin-top:.75em}
+  .sky canvas {grid-area:1/2;mask-image:linear-gradient(to right,transparent,#000 18%)}
+  .sky .flow {bottom:4px}
 }
 
 /* Keep the masthead interactive while the two landscapes exchange places. */

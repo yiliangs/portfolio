@@ -9,10 +9,13 @@
   --caption:italic clamp(19px,1.85vw,39px)/1.06 var(--book);
   --minor:400 clamp(17px,1.5vw,30px)/1 var(--book);
 }
-/* Home is a single drawing. Keep native scrolling on every reading page. */
-html:has(body.river main:not(.reading,.profiling)),
-body.river:has(main:not(.reading,.profiling)) {overflow:hidden;overscroll-behavior:none}
-.river main:not(.reading,.profiling) {height:100dvh;min-height:0;touch-action:pinch-zoom}
+/* Only the river and sky occupy a single viewport. Let the browser
+   scroll normally when a list, article or longer profile replaces them. */
+html:has(body.river main:not(.reading,.profiling),body.river .river-leaf>.sky),
+body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;overscroll-behavior:none}
+.river main:not(.reading,.profiling),.river main:has(.river-leaf>.sky) {
+  position:fixed;inset:0;height:100dvh;min-height:0;touch-action:pinch-zoom
+}
 .river main:not(.reading,.profiling) .current {touch-action:pinch-zoom}
 @media(max-height:450px) {
   body.river {--top:10px}
@@ -165,7 +168,9 @@ body.river:has(main:not(.reading,.profiling)) {overflow:hidden;overscroll-behavi
   .river-mast {gap:.78em}
   .river-mast .river-name svg {position:static;display:inline-block;vertical-align:middle;margin-right:.4em}
   .river-mast span {width:clamp(18px,10vw,48px)}
-  .river-cover .line {font-size:clamp(15px,4.45vw,22px)}
+  /* Reflow the question to leave more of the lower bend visible. */
+  .river-cover .line {width:41%;bottom:4.5%;font-size:clamp(14px,4.15vw,18px);text-wrap:balance}
+  .river-cover .line br {display:none}
 }
 @media(min-aspect-ratio:2/1) {
   .river-cover nav {font-size:8svh}
@@ -173,6 +178,11 @@ body.river:has(main:not(.reading,.profiling)) {overflow:hidden;overscroll-behavi
 }
 @media(max-height:580px) and (min-width:801px) {
   .river-plate span {font-size:16px}
+}
+
+@media(orientation:landscape) and (max-height:450px) {
+  .river-cover .line {width:auto;bottom:5%;font-size:clamp(14px,2.25vw,16px)}
+  .river-cover .line br {display:inline}
 }
 
 /* Contact sheet. The running title and the note share the outside margin. */

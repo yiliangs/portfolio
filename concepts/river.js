@@ -37,7 +37,7 @@ function river(signal){
       ${masthead()}
       ${introduction()}
       <nav aria-label="Portfolio sections">${typeOrder.map(id=>`<button data-page="group${id}"><span>${labels[id]}</span><sup aria-hidden="true">${entries(id).length}</sup></button>`).join('')}</nav>
-      <p class="line">How much of a building is decided<br>by the tools we use to draw it?</p>
+      <p class="line">How much of a building is decided <br>by the tools we use to draw it?</p>
       <button class="flow"></button>
       <label class="river-type" title="Navigation typeface">Aa
         <select aria-label="Navigation typeface">
@@ -51,6 +51,7 @@ function river(signal){
     <div class="river-leaf" hidden></div>`;
   const cover=main.querySelector('.river-cover');
   const canvas=cover.querySelector('canvas');
+  const caption=cover.querySelector('.line');
   const profile=cover.querySelector('.river-profile');
   const intro=profile.querySelector('.river-intro');
   const compact=matchMedia('(max-width:800px), (max-aspect-ratio:4/5)');
@@ -75,7 +76,8 @@ function river(signal){
     if(!frame)frame=requestAnimationFrame(advance);
   }
   function layoutKey(about,bottom){
-    return [canvas.clientWidth,canvas.clientHeight,devicePixelRatio,compact.matches,about,bottom].join('/');
+    return [canvas.clientWidth,canvas.clientHeight,devicePixelRatio,compact.matches,about,bottom,
+      caption.offsetLeft,caption.offsetTop].join('/');
   }
   function size(){
     if(!onCover())return;
@@ -87,7 +89,8 @@ function river(signal){
     crossing?.remove();
     crossing=null;
     const reach=about?profileBanks(compact.matches,bottom,canvas.clientHeight):null;
-    river.resize(devicePixelRatio,reach,seconds);
+    const corner=about?null:{left:caption.offsetLeft,top:caption.offsetTop};
+    river.resize(devicePixelRatio,reach,seconds,corner);
     paint();
   }
   function changeReach(about,animate){
@@ -185,6 +188,7 @@ function river(signal){
   pause.onclick=()=>{paused=!paused;playback()};
   const observer=new ResizeObserver(size);
   observer.observe(canvas);
+  observer.observe(caption);
   observer.observe(intro);
   compact.addEventListener('change',size,{signal});
   signal.addEventListener('abort',()=>{

@@ -7,7 +7,8 @@ async function check(browser,url){
   const page=await browser.newPage({viewport:{width:390,height:844},
     isMobile:true,hasTouch:true,deviceScaleFactor:3});
   const errors=[];
-  await page.route('https://**',route=>route.abort());
+  const origin=new URL(url).origin;
+  await page.route('https://**',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(5000);
   const session=await page.context().newCDPSession(page);
@@ -15,15 +16,40 @@ async function check(browser,url){
     type,touchPoints:y?[{x:245,y}]:[]
   });
   async function swipe(rest=false){
-    await touch('touchStart',490);
-    for(let i=1;i<=12;i++)await touch('touchMove',490-13*i);
-    if(rest)await page.waitForTimeout(160); // Finish scrolling before tapping Home.
+    const start=Math.min(page.viewportSize().height-40,490);
+    await touch('touchStart',start);
+    for(let i=1;i<=12;i++)await touch('touchMove',start-13*i);
+    if(rest)await page.waitForTimeout(160); // End the drag without a fling.
     await touch('touchEnd');
   }
   const home=page.locator('.river-leaf [data-page=home]');
   const about=page.locator('.river-cover [data-page=about]');
   const settled=()=>page.waitForSelector('main:not(.sky-travel)');
   await page.goto(url);
+  // Phones can fall back to Times, which sets the caption wider than Garamond.
+  await page.addStyleTag({content:'body.river{--display:"Times New Roman";--book:"Times New Roman"}'});
+  const phones=[[393,675],[375,548],[320,480],[320,568],[667,320],[844,390]];
+  async function resize(width,height){
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  }
+  for(const [w,h] of phones){
+    await resize(w,h);
+    const clear=await page.evaluate(()=>{
+      const c=document.querySelector('.current');
+      const r=document.querySelector('.line').getBoundingClientRect();
+      const sx=c.width/innerWidth,sy=c.height/innerHeight;
+      if(!r.width||!r.height||r.left<8||r.right>innerWidth||r.bottom>innerHeight)return false;
+      // Include an eight-pixel margin around the text. Inspect the actual
+      // river beneath the label, including the scattered shoreline cells.
+      const {data}=c.getContext('2d').getImageData((r.left-8)*sx,(r.top-8)*sy,
+        (r.width+16)*sx,(r.height+16)*sy);
+      for(let i=0;i<data.length;i+=4)if(data[i]<160||data[i+3]!==255)return false;
+      return true;
+    });
+    assert.ok(clear,'Water behind the caption at '+w+'x'+h);
+  }
+  await resize(390,844);
   await page.locator('.river-cover .flow').tap();
   await page.evaluate(()=>{
     window.cancelled=false;
@@ -48,10 +74,18 @@ async function check(browser,url){
     const c=document.querySelector('.clouds');
     return c.getContext('2d').getImageData(0,0,1,1).data[3]===255;
   });
-  await page.setViewportSize({width:320,height:568});
-  await swipe(true);
-  await page.waitForFunction(()=>scrollY>0);
-  await page.evaluate(()=>scrollTo(0,0));
+  for(const [w,h] of phones){
+    await resize(w,h);
+    await swipe(true);
+    const fits=await page.evaluate(()=>{
+      const bounds=s=>document.querySelector(s).getBoundingClientRect();
+      const sky=bounds('.wind'),contact=bounds('.sky .about-contact');
+      return !scrollX&&!scrollY&&document.documentElement.scrollHeight===innerHeight&&
+        bounds('.river-leaf .river-mast').top>=0&&contact.bottom<=innerHeight&&
+        contact.right<=innerWidth&&sky.height>0&&Math.abs(sky.bottom-innerHeight)<1;
+    });
+    assert.ok(fits,'About must fit after a swipe at '+w+'x'+h);
+  }
   await home.tap();
   await page.waitForURL('**/#river');
   await settled();
@@ -72,6 +106,9 @@ async function check(browser,url){
   await page.goto(url+'#/natalie');
   await page.waitForSelector('.river-leaf article');
   assert.equal(new URL(page.url()).hash,'#river/practice/natalie');
+  await resize(375,548);
+  await swipe(true);
+  await page.waitForFunction(()=>scrollY>0);
   assert.deepEqual(errors,[]);
 }
 

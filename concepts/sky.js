@@ -141,8 +141,9 @@ function skyRenderer(sky,study){
     const W=cloud.clientWidth,H=cloud.clientHeight;
     if(!W||!H)return;
     const copy=sky.querySelector('.sky-copy');
-    const copyEnd=copy.offsetTop+copy.offsetHeight-cloud.offsetTop;
+    // In landscape the biography sits entirely to the left of the flight.
     const right=copy.offsetLeft+copy.offsetWidth-cloud.offsetLeft;
+    const copyEnd=right>0?copy.offsetTop+copy.offsetHeight-cloud.offsetTop:0;
     const size=[W,H,dpr,copyEnd,right].join('/');
     if(lastSize===size)return;
     lastSize=size;
@@ -447,7 +448,7 @@ function skyRenderer(sky,study){
     // A navigation click can precede the first ResizeObserver callback.
     resize();
     const rect=cloud.getBoundingClientRect();
-    return {top:rect.top,pitch,cols,rows,get bits(){return ready?back.data:null}};
+    return {left:rect.left,top:rect.top,pitch,cols,rows,get bits(){return ready?back.data:null}};
   }
   return {cloudMap,stop(){
     controller.abort();
@@ -501,7 +502,8 @@ function riverToSky(main,home,sky,up,done){
       const row=floor(((j+.5)*unit-sky.top*scale)/sky.pitch);
       if(row<0||row>=sky.rows)continue;
       for(let i=0;i<width;i++){
-        const col=min(sky.cols-1,floor((i+.5)*unit/sky.pitch));
+        const col=floor(((i+.5)*unit-sky.left*scale)/sky.pitch);
+        if(col<0||col>=sky.cols)continue;
         const ink=245-bits[4*(row*sky.cols+col)];
         target[j*width+i]=max(-1,min(1,(ink-34)/34));
       }
