@@ -165,7 +165,11 @@
                 "CV"
               ),
               "\n      ",
-              h("a", { key: "5|6.1e9lseg", href: V.cvGithub, style: {"fontFamily":"'Cinzel Decorative', var(--deco)","textTransform":"lowercase","color":"var(--color-accent)","textDecoration":"none","letterSpacing":"0.06em","display":"flex","alignItems":"center","lineHeight":"1","transition":"color 200ms ease, letter-spacing 200ms ease"}, className: "scp2" },
+              h("a", { key: "5|6.1jxlauo", href: "./research/", style: {"fontFamily":"'Cinzel Decorative', var(--deco)","textTransform":"lowercase","color":"var(--color-accent)","textDecoration":"none","letterSpacing":"0.06em","display":"flex","alignItems":"center","lineHeight":"1","transition":"color 200ms ease, letter-spacing 200ms ease"}, className: "scp2" },
+                "Papers"
+              ),
+              "\n      ",
+              h("a", { key: "7|6.1e9lseg", href: V.cvGithub, style: {"fontFamily":"'Cinzel Decorative', var(--deco)","textTransform":"lowercase","color":"var(--color-accent)","textDecoration":"none","letterSpacing":"0.06em","display":"flex","alignItems":"center","lineHeight":"1","transition":"color 200ms ease, letter-spacing 200ms ease"}, className: "scp2" },
                 "GitHub"
               ),
               "\n    "
@@ -972,13 +976,17 @@
               "\n\n    ",
               (V.cvDoc?.hasResearch ? h(F,{key:8},
                 "\n      ",
-                h("div", { key: "1|76.8r9etl", className: "cv-sec" },
+                h("div", { key: "1|107.5gvewh", className: "cv-sec" },
                   "\n        ",
                   h("span", { key: "1|25.4rksxp", className: "cv-sec-label" },
                     "Patent & Publications"
                   ),
                   "\n        ",
-                  h("span", { key: "3", "aria-hidden": "true", className: "cv-rule" }),
+                  h("a", { key: "3|15.rstz7i", href: "./research/", style: {"fontSize":"14px","color":"var(--color-accent)"} },
+                    "Papers and code"
+                  ),
+                  "\n        ",
+                  h("span", { key: "5", "aria-hidden": "true", className: "cv-rule" }),
                   "\n      "
                 ),
                 "\n      ",
@@ -1408,7 +1416,10 @@
                   h("p", { key: "0|28.1oaxzln", className: "cvm-sec-label" },
                     "// patent & publications"
                   ),
-                  h("span", { key: "1", "aria-hidden": "true", className: "cvm-rule" })
+                  h("a", { key: "1|15.1kwxnz2", href: "./research/", style: {"color":"var(--color-accent)"} },
+                    "papers and code"
+                  ),
+                  h("span", { key: "2", "aria-hidden": "true", className: "cvm-rule" })
                 ),
                 "\n      ",
                 "\n      ",
@@ -2252,9 +2263,9 @@
         summary: 'Facade articulation at building scale is usually resolved manually or through parametric systems that encode design intent as explicit rules. This paper investigates a complementary workflow in which a designer-authored prototype supplies transferable articulation logic. Prototype and target massing are represented as heterogeneous attributed graphs, and a Siamese graph attention network with instance-local triplet supervision embeds their segments in a shared metric space. Many-to-one nearest-neighbor retrieval then routes prototype Patterns to the larger target. On the original 85/15 within-corpus holdout, prototype-to-massing top-1 accuracy reached 96.5%, compared with a reported 76.5% raw-feature baseline. A Rhino demonstrator converts predicted correspondence into reusable facade Patterns, and qualitative applications on four built projects show the workflow across distinct massing organizations. The contribution is not automated facade generation, but an authoring model in which resolved geometry serves as a computational specification for project-scale propagation.',
         hero: 'assets/prototype-to-massing/fig-01.jpg', heroW: 2000, heroH: 1116,
         paper: './content/prototype-to-massing.js' },
-      // The second real publication, in submission. Its body carries tables and algorithm
+      // The second paper, accepted by IJAC. Its body carries tables and algorithm
       // listings the first paper never needed, which is what renderPaper's table and alg kinds are for.
-      { id: 'floor-types', title: 'Deciding How Many Floor Types a Tower Needs', subtitle: 'An exact feasibility method for residential unit programs.', kind: 'Research', year: 2026, page: 107, pages: '107–140', role: 'Sole author', with: 'Code and instances on Zenodo; De Piek, Rotterdam, as the real-building case', status: 'In submission, IJAC 2026', statusShort: 'in submission', stack: 'The count-vector MILP in Python, modelled with PuLP and solved by HiGHS, cross-checked on Gurobi 13.0.2 and SCIP against a pymoo genetic-algorithm baseline; solver, instances and experiment scripts at github.com/yiliangs/unit-mix-stacking.', link: 'Manuscript PDF', href: 'assets/floor-types/Shao_Deciding-How-Many-Floor-Types_IJAC-2026_manuscript.pdf', linkBlank: true, caption: 'The count-vector reformulation. V 1 carries the count-by-area coupling explicitly; V 2 pre-enumerates feasible count vectors and selects templates linearly.', placeholder: 'Plate: figure 4',
+      { id: 'floor-types', title: 'Deciding How Many Floor Types a Tower Needs', subtitle: 'An exact feasibility method for residential unit programs.', kind: 'Research', year: 2026, page: 107, pages: '107–140', role: 'Sole author', with: 'Code and instances on Zenodo; De Piek, Rotterdam, as the real-building case', status: 'Accepted, IJAC 2026', statusShort: 'accepted', stack: 'The count-vector MILP in Python, modelled with PuLP and solved by HiGHS, cross-checked on Gurobi 13.0.2 and SCIP against a pymoo genetic-algorithm baseline; solver, instances and experiment scripts at github.com/yiliangs/unit-mix-stacking.', link: 'Manuscript PDF', href: 'assets/floor-types/Shao_Deciding-How-Many-Floor-Types_IJAC-2026_manuscript.pdf', linkBlank: true, caption: 'The count-vector reformulation. V 1 carries the count-by-area coupling explicitly; V 2 pre-enumerates feasible count vectors and selects templates linearly.', placeholder: 'Plate: figure 4',
         why: 'Teams infer whether a unit mix is buildable from whatever a heuristic happens to surface. I wanted a verdict they could carry into the room where the brief is negotiated.',
         margin: 'The result is an exact instrument for testing whether a program is deliverable as a repeatable floor-product system.',
         summary: 'Residential towers are delivered through repeated floor products: each additional floor template carries coordination, documentation, and procurement consequences, so a unit program must fit a limited, sufficiently repeated template kit. This paper decides exactly whether it does, separating optimal, infeasible, and not-solved outcomes and, for an infeasible program, isolating the requirement that binds. The model carries a building-wide template cap, a minimum production run per template, heterogeneous plates, and continuous unit-area bands, made tractable at whole-tower scale by a count-vector reformulation. A synthetic stress test proves three templates impossible and four sufficient, with template variety rather than plate tolerance binding; a bounded-count relaxation admits 9.3 to 13.5 percent more units. On De Piek, a documented Rotterdam tower, the method certifies a compact stacking at fully locked plates. The result is an exact instrument for testing whether a program is deliverable as a repeatable floor-product system.',

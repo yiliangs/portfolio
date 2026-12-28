@@ -1,0 +1,260 @@
+.river {
+  --bg:#f4f3ee;
+  --ink:#1d1e1c;
+  --accent:#686963;
+  --display:Centaur,"Times New Roman",serif;
+  --book:Garamond,"Times New Roman",serif;
+  --pad:clamp(24px,4.25vw,96px);
+  --top:max(24px,5svh);
+  --caption:italic clamp(19px,1.85vw,39px)/1.06 var(--book);
+  --minor:400 clamp(17px,1.5vw,30px)/1 var(--book);
+}
+.river main {min-height:450px}
+[data-portfolio="river"] .river-type {display:none}
+[data-portfolio="river"] .sky .about-contact {flex-wrap:wrap;row-gap:.6em}
+.river-cover {position:absolute;inset:0;isolation:isolate}
+.river-cover .current {position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.river-mast {position:absolute;left:var(--pad);top:var(--top);display:flex;align-items:center;gap:1.1em;font:var(--minor);z-index:2}
+.river-mast button {padding:.42em 0;position:relative}
+.river-mast .river-name {font:400 1.37em/1 var(--display);letter-spacing:-.03em;padding:0}
+.river-mast .river-name svg {position:absolute;left:-1.2em;top:.12em;transform:rotate(180deg);width:.68em;height:.68em}
+.river-mast span {width:3.5em;height:1px;background:currentColor;opacity:.65}
+.river-mast button::after {position:absolute;content:"";left:0;right:0;bottom:.26em;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.river-mast button.river-name::after {bottom:0}
+.river-mast button:is(:hover,[aria-current])::after {transform:scaleX(1)}
+.river-cover nav {position:absolute;display:flex;flex-direction:column;align-items:flex-start;left:calc(var(--pad) - .05em);top:16.5%;gap:0;font-size:min(5.3vw,8.4svh)}
+.river [data-type="serif"] {--menu-font:400 1.13em/.87 var(--display);--tracking:-.045em}
+.river [data-type="sans"] {--menu-font:300 1em/.98 "Segoe UI Light","Segoe UI","Helvetica Neue",sans-serif;--tracking:-.067em}
+.river [data-type="condensed"] {--menu-font:400 1.04em/.94 "Barlow Condensed","Arial Narrow",sans-serif;--tracking:-.034em}
+.river [data-type="mono"] {--menu-font:400 .86em/1.14 Consolas,"Courier New",monospace;--tracking:-.07em}
+.river-cover nav button {display:block;position:relative;font:var(--menu-font);letter-spacing:var(--tracking);padding:0;text-decoration:none;transition:color .32s}
+.river-cover nav span {display:block;transform-origin:50% 75%;transition:transform .36s cubic-bezier(.2,.7,.2,1)}
+.river-cover nav:has(:is(:hover,:focus-visible)) button:not(:is(:hover,:focus-visible)) {color:#77776f}
+.river-cover nav button:is(:hover,:focus-visible) span {transform:skewX(-11deg)}
+.river sup {position:absolute;font:italic .32em/1 var(--book);letter-spacing:0;margin-left:.36em}
+.river-cover nav sup {top:.04em;left:100%;opacity:0;transition:opacity .28s}
+.river-cover nav button:is(:hover,:focus-visible) sup {opacity:1}
+.river-cover .line,.river-plate span {position:absolute;bottom:6.1%;right:var(--pad);font:var(--caption);letter-spacing:-.02em;text-align:left}
+.river-cover .flow,.river-type {position:absolute;bottom:calc(6% - 12px);height:42px;width:42px;display:grid;place-items:center;color:white;mix-blend-mode:difference}
+.river-cover .flow {left:calc(var(--pad) - 12px)}
+.river-type {left:calc(var(--pad) + 27px);font:22px var(--display)}
+.river-type select {position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.river-type:focus-within {outline:1px solid}
+
+.river main.reading {min-height:100svh;height:auto;overflow:clip;background:var(--bg)}
+.river .reading .river-cover {visibility:hidden;height:100svh}
+/* A long list adds a scrollbar. Keep the hidden river on the same grid
+   as the homepage so the resize observer doesn't interrupt either trip. */
+.river .reading .river-cover:not(.at-profile) {width:100vw}
+.river-leaf h2:focus {outline:none}
+/* The heading and view switch keep the same origin in both layouts. */
+.river-spread {
+  --above:max(100px,16.5svh);
+  --below:5.6svh;
+  padding:var(--above) var(--pad) var(--below);min-height:100svh;
+  display:flex;flex-direction:column;align-items:flex-start;font-size:min(6.35vw,10svh)
+}
+.river-spread h2 {position:relative;z-index:1;font:var(--menu-font);letter-spacing:var(--tracking);margin-left:-.05em}
+.river-spread h2 sup {font-size:.29em;top:0}
+.river-plate {position:fixed;right:0;top:0;width:58vw;height:100svh}
+.river-plate canvas:first-child,.river-return canvas:first-child {display:block;width:100%;height:100%}
+.river-return {position:absolute;inset:0;background:var(--bg);pointer-events:none}
+.river-return canvas:first-child {position:absolute}
+.river-return~nav,.river-return~.line {animation:river-page .32s calc(.22s - var(--return-elapsed)) both}
+.river-return~.flow,.river-return~.river-type {animation:river-page .24s calc(.6s - var(--return-elapsed)) both}
+.river-crossing {position:fixed;inset:0;width:100vw;height:100svh;pointer-events:none}
+.river-crossing+span,.river-plate:has(.river-crossing)~.river-next {animation:river-page .32s .54s both}
+.river-plate:has(.river-crossing)~.river-entries {animation-delay:.43s}
+.river-plate span {width:25vw;text-wrap:balance}
+.river-heading {position:relative;z-index:1}
+.river-views {display:flex;gap:1.25em;font:var(--minor);margin-top:.24em}
+.river-views button {display:flex;align-items:center;gap:.43em;min-height:44px;color:var(--accent)}
+.river-views button::before {content:"";width:.78em;height:.78em;background:linear-gradient(currentColor 60%,transparent 60%) 0 0 / 100% 38%}
+.river-views [data-view="grid"]::before {mask:linear-gradient(90deg,#000 60%,transparent 60%) 0 0 / 38% 100%}
+.river-views button:is(:hover,[aria-pressed="true"]) {color:var(--ink);text-decoration:underline;text-underline-offset:.19em;text-decoration-thickness:1px}
+.river-entries {position:relative;margin:2svh 0 5svh;width:38vw;animation:river-page .46s ease both}
+.river-entries section+section {margin-top:4svh}
+.river-entries h3 {font:var(--minor);margin:0 0 1.2em}
+.river-entries h3 button,.river-next,.river-leaf .back {display:flex;align-items:center;gap:.6em}
+.river-entries section>button {width:100%;display:grid;grid-template-columns:2em 1fr;align-items:baseline;text-align:left;color:#696960;font:400 clamp(23px,min(2.35vw,3.94svh),52px)/1.04 var(--display);letter-spacing:-.025em;padding:.17em 0;transition:color .24s}
+.river-entries time {font:400 max(14px,.56em)/1 var(--book);letter-spacing:0}
+.river-entries.index-dates section>button {grid-template-columns:max(3.15em,74px) 1fr}
+.index-dates time {white-space:nowrap;font-variant-numeric:tabular-nums}
+.river-title {position:relative;transform-origin:0 80%;transition:transform .3s}
+.river-entries button.selected {color:var(--ink)}
+.river-entries button.selected .river-title {transform:skewX(-10deg)}
+.river-next {position:relative;margin-top:auto;font:var(--minor);padding:.4em 0}
+.river-next svg,.river-entries h3 svg {transition:transform .25s}
+.river-next:hover svg,.river-entries h3 button:hover svg {transform:translateX(.3em)}
+.river-leaf article {max-width:960px;padding:max(120px,18svh) 0 12svh;margin:auto;width:calc(100% - 2 * var(--pad));animation:river-page .46s ease both}
+.river-turn {position:fixed;inset:0;height:100svh;overflow:hidden;pointer-events:none;z-index:2}
+.river-cover:has(+ .river-leaf .to-river) {isolation:auto}
+.river-turn.to-river {z-index:1}
+.river-leaf:has(.river-turn) .river-mast {z-index:3}
+.river-turn:has(article) {background:var(--bg)}
+.river-turn > canvas {position:absolute;inset:0;width:100%;height:100%}
+.river-leaf article.through-banks,.river-turn article {animation:none}
+.river-leaf article h2 {font-size:clamp(50px,6.7vw,132px);letter-spacing:-.05em;line-height:.94;margin:.24em 0}
+.river-credit {display:flex;align-items:baseline;font:var(--minor);gap:1.2em}
+.river-credit time {color:var(--accent)}
+.river-leaf .back svg {transform:rotate(180deg)}
+.river-leaf .back:hover {text-decoration:underline}
+.river-leaf article p {font:400 clamp(22px,2.1vw,32px)/1.28 var(--book);max-width:33em}
+.river-leaf .by {margin-bottom:2em;font:var(--minor);line-height:1.25}
+.river-leaf .related button {font:var(--minor)}
+.training-study h3 {margin:1.5em 0 .5em;font:400 clamp(34px,4vw,56px)/1 var(--display);letter-spacing:-.035em}
+.training-study details {font:var(--minor);border-block:1px solid #cecec6}
+.training-study summary {cursor:pointer;padding:.8em 0}
+.training-study summary:hover {text-decoration:underline;text-underline-offset:.2em}
+.training-study video {margin-top:0;aspect-ratio:16/9}
+.training-study figure {margin:2em 0}
+.training-study img {height:auto;max-height:none;margin:0}
+.training-study figcaption {margin-top:.65em;max-width:38em;font:var(--minor);line-height:1.25;color:var(--accent)}
+.river main.profiling {height:auto;min-height:100svh}
+.river-cover.at-profile {position:relative;min-height:100svh}
+.river-cover.at-profile :is(nav,.line,.river-type) {display:none}
+.river-cover>.river-crossing {position:absolute;height:100%;touch-action:pan-y}
+.river-cover>.river-crossing~:is(nav,.line,.river-type,.river-profile) {animation:river-page .4s .52s both}
+.river-profile:not([hidden]) {position:relative;pointer-events:none;display:flex;align-items:center;min-height:100svh;padding:max(94px,14svh) var(--pad) max(96px,12svh);animation:river-page .4s both}
+.river-intro {width:43vw;pointer-events:auto}
+.river-intro h2 {font:400 min(6.25vw,10.8svh)/.92 var(--display);letter-spacing:-.052em;margin:0 0 .53em -.035em;outline:none}
+.river-intro h2 em {font:italic .96em/1 var(--book);letter-spacing:-.053em}
+.river-intro p {max-width:23.5em;font:400 clamp(20px,min(1.92vw,3.27svh),40px)/1.24 var(--book);letter-spacing:-.017em;text-wrap:pretty}
+.river-intro p+p {margin-top:.82em}
+.river-intro a {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.12em;text-decoration-color:#9b9a90}
+.river-profile a {transition:color .2s,text-decoration-color .2s}
+.river-profile a:is(:hover,:focus-visible) {color:#a43826;text-decoration-color:currentColor}
+.river-contact {position:absolute;pointer-events:auto;right:var(--pad);bottom:6.1svh;display:grid;justify-items:start;gap:.35em;font:var(--caption)}
+.river-contact a {display:flex;align-items:center;gap:.52em}
+.river-contact svg {width:.7em;height:.7em;transform:rotate(-45deg)}
+@media(max-width:800px),(max-aspect-ratio:4/5){
+  .river-profile:not([hidden]) {flex-direction:column;align-items:stretch;padding:clamp(84px,11svh,130px) var(--pad) 4svh}
+  .river-intro {width:100%}
+  .river-intro h2 {font-size:min(13.2vw,9svh)}
+  .river-intro p {font-size:clamp(19px,4.2vw,27px);max-width:28em}
+  .river-contact {position:static;margin-top:auto;align-self:end;padding-top:max(238px,32svh);font-size:clamp(18px,4.3vw,26px)}
+  .at-profile .flow {bottom:calc(4svh - 6px)}
+}
+@keyframes river-page {from{opacity:0;transform:translateY(9px)}}
+@media (max-aspect-ratio:1/1) {
+  .river-cover nav {font-size:min(8.8vw,7.1svh);top:15%}
+  .river-cover .line {font-size:clamp(16px,2.8vw,26px)}
+}
+@media(max-width:800px),(max-aspect-ratio:4/5) {
+  .river {--top:max(18px,3svh)}
+  .river-spread {--above:clamp(84px,12svh,142px);--below:5svh;font-size:min(13vw,8.3svh)}
+  .river-spread h2 {margin-left:0}
+  .river-plate {position:relative;width:calc(100% + 2 * var(--pad));height:auto;margin:1svh calc(-1 * var(--pad)) 0}
+  .river-plate canvas:first-child {height:clamp(145px,28svh,56vw)}
+  .river-plate span {display:block;position:static;margin:1svh var(--pad) 0;width:auto;font-size:clamp(18px,3vw,25px)}
+  .river-plate:has(.river-crossing)~.river-entries,.river-crossing+span {animation-delay:.66s}
+  .river-return~nav {animation-delay:calc(.59s - var(--return-elapsed))}
+  .river-entries {margin:3.6svh 0 5svh;width:100%}
+  .river-entries section>button {font-size:clamp(23px,4.2vw,35px);min-height:44px;padding:.3em 0;grid-template-columns:2.3em 1fr}
+}
+@media(max-width:640px) {
+  .river-cover nav {font-size:min(10.65vw,6.7svh)}
+  .river-mast {gap:.78em}
+  .river-mast .river-name svg {position:static;display:inline-block;vertical-align:middle;margin-right:.4em}
+  .river-mast span {width:clamp(18px,10vw,48px)}
+  .river-cover .line {font-size:clamp(15px,4.45vw,22px)}
+}
+@media(min-aspect-ratio:2/1) {
+  .river-cover nav {font-size:8svh}
+  .river-cover .line {font-size:max(16px,3svh)}
+}
+@media(max-height:580px) and (min-width:801px) {
+  .river-plate span {font-size:16px}
+}
+
+/* Contact sheet. The running title and the note share the outside margin. */
+.river-grid {display:grid;grid-template-columns:28% 1fr;grid-template-rows:1fr auto}
+.river-grid .river-heading {position:sticky;top:var(--above)}
+.river-note {margin-top:9svh;width:83%;max-width:13em;font:var(--caption);line-height:1.12;letter-spacing:-.015em;text-wrap:pretty}
+.river-note i {display:block;font:var(--minor);margin-bottom:.7em;color:var(--accent)}
+.river-grid .river-entries {grid-area:1/2/3/3;margin:0;width:auto}
+.river-grid section {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.7svh 1.85vw}
+.river-grid h3 {grid-column:1/-1;font:400 clamp(28px,3vw,64px)/1 var(--display);letter-spacing:-.04em;margin:0}
+.river-grid section+section {margin-top:8svh}
+.river-grid .river-entries section>button {
+  grid-template-columns:1fr auto;align-content:start;gap:.4em .5em;color:var(--ink);padding:0;
+  font:400 clamp(19px,1.65vw,38px)/1.02 var(--display);letter-spacing:-.022em;
+}
+.river-grid time {grid-area:2/2;color:var(--accent);font-size:max(14px,.68em)}
+.river-grid .river-title {text-wrap:pretty;overflow-wrap:anywhere}
+.river-grid .river-next {grid-area:2/1}
+.river-thumb {display:block;position:relative;overflow:hidden;grid-column:1/-1;width:100%;aspect-ratio:1.6;background:#e4e2da}
+.river-grid section:not(:has(>button:nth-of-type(7))) .river-thumb {aspect-ratio:1.18}
+.river-grid .selected .river-title::before {content:"";position:absolute;top:.39em;left:-.54em;width:.25em;height:.25em;transform:skewX(10deg);background:#ac4027}
+.river-grid .single-row em {grid-column:1/-1;font:italic .94em/1.18 var(--book);color:var(--accent);text-wrap:pretty;letter-spacing:-.01em}
+@media(min-width:961px) and (aspect-ratio>6/5) {
+  .river-grid section:not(:has(>button:nth-of-type(7))) .river-thumb {max-height:31svh}
+  /* Share the remaining page height between three rows of pictures
+     once wrapped titles have taken their own lines. */
+  .river-grid .river-entries:not(.index-dates) section:has(>button:nth-of-type(7)) {
+    min-height:calc(100svh - var(--above) - var(--below));grid-auto-rows:1fr auto;row-gap:0;
+    >button {grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+    >button:nth-of-type(n+4) {padding-top:2.7svh}
+    .river-thumb {aspect-ratio:auto;align-self:stretch;min-height:9.5vw;margin-bottom:.4em}
+  }
+  .river-grid:has(.single-row) {
+    grid-template-rows:auto 1fr auto;
+    .river-heading {position:static;grid-column:1/-1}
+    .river-entries {grid-area:2/1/3/-1;margin:3svh 0 4svh}
+    .river-next {grid-area:3/1}
+    .single-row .river-thumb {aspect-ratio:1.4;max-height:39svh}
+    .single-row>button {font-size:clamp(22px,2.15vw,44px)}
+    .single-row em {font-size:.8em}
+  }
+}
+.river-thumb>* {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.river-thumb>.river-paper {inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}
+@media(prefers-reduced-motion:no-preference) {
+  /* Step the offset so the SVG paints as one stencil. Animating each
+     transform directly can leave hairlines between adjacent strips. */
+  @keyframes river-wobble {
+    0%,40%,90%,100% {--shift:0}
+    10% {--shift:1}
+    60% {--shift:-1}
+  }
+  .river-grid button:focus-visible {--edge-motion:river-wobble}
+  @media(hover:hover) {
+    .river-grid button:hover {--edge-motion:river-wobble}
+  }
+  .river-paper path {
+    transform:translateY(calc(var(--shift,0) * var(--step)));
+    animation:var(--edge-motion,none) 1.6s steps(1) calc(var(--strip) * -120ms) infinite
+  }
+}
+.river-thumb[data-work="koi-pond"] img {image-rendering:pixelated;object-fit:contain;background:#21211e}
+.river-thumb[data-work="swimming"] img {object-fit:contain;background:#21221f;object-view-box:inset(16%)}
+.river-thumb[data-work="natalie"] img {object-fit:contain;background:#989ea5}
+.river-thumb[data-work="rhino-worktree-launcher"] img {object-position:center 20%}
+.river-thumb[data-work="floor-types"] img {object-position:center 65%}
+.river-thumb[data-work="the-paved-world"] img {object-position:51% center}
+@media(max-width:960px),(max-aspect-ratio:6/5) {
+  .river-grid {display:flex;gap:3svh}
+  .river-grid .river-heading {position:static}
+  .river-grid .river-entries {width:100%}
+  .river-grid .river-note {display:none}
+  .river-grid section {gap:3.4svh 2.5vw}
+}
+@media(max-width:740px) {
+  .river-grid section {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
+  .river-grid .river-entries section>button {grid-template-columns:1fr;gap:.22em;font-size:clamp(18px,4.8vw,25px)}
+  .river-grid time {grid-area:3/1}
+  .river-grid .river-thumb {aspect-ratio:1.32;margin-bottom:.25em}
+  .river-grid .single-row>button:first-child {grid-column:1/-1;grid-template-columns:1fr auto}
+  .river-grid .single-row>button:first-child .river-thumb {aspect-ratio:1.7}
+  .river-grid .single-row>button:first-child time {grid-area:2/2}
+  .river-grid .single-row em {margin-top:.3em}
+}
+@media(max-width:540px) {
+  /* The switch sits on the right here. Reserve its margin even when
+     just one of the two views has a desktop scrollbar. */
+  html:has(.river-spread) {scrollbar-gutter:stable}
+  .river-heading {width:100%;display:flex;align-items:center;justify-content:space-between}
+  .river-views {gap:.82em}
+  .river-views button {min-width:42px;justify-content:center}
+  .river-views button::before {display:none}
+}

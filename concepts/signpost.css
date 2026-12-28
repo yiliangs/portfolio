@@ -1,0 +1,67 @@
+.signpost-story canvas {display:block;width:100%;height:auto;background:#101513}
+.signpost-story .sign-live {margin-top:1.25em}
+.sign-live canvas,.sign-wake canvas,.sign-pair canvas {cursor:crosshair;touch-action:pan-y}
+@media(min-width:1001px){
+  .signpost-story .sign-live {width:min(95vw,1440px);margin-left:calc(50% - min(47.5vw,720px))}
+  .sign-live .pond-tools,.sign-live figcaption {margin-left:max(0px,calc(50% - 500px));margin-right:max(0px,calc(50% - 500px))}
+}
+.sign-live .pond-tools,.sign-wake .pond-tools {border-bottom:1px solid var(--rule)}
+.sign-live [data-reset],.sign-wake [data-reset] {margin-left:auto}
+.signpost-story .pond-controls output {min-width:6em;text-align:right}
+.signpost-story .pond-controls button {min-width:3.5em}
+.signpost-story input:focus-visible {outline:2px solid var(--red);outline-offset:3px}
+.sign-reading {display:flex;justify-content:space-between;align-items:center;min-height:46px;font:italic var(--caption-type);border-bottom:1px solid var(--rule)}
+.sign-reading output {font:14px var(--mono)}
+.sign-word {display:flex;color:#98c5a7;background:#101513;margin:2em auto;justify-content:center;align-items:center}
+.sign-pair {display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sign-pair i {display:block;padding:0 0 .5em;font:italic var(--caption-type)}
+.sign-pair canvas:focus-visible {outline:2px solid var(--red);outline-offset:-2px}
+.sign-scale {margin-top:1.4em;font:14px var(--mono)}
+.sign-readout,.sign-ticks {display:flex;justify-content:space-between;align-items:center}
+.sign-readout {margin-bottom:.8em}
+.sign-gradient {position:relative;height:34px;background:linear-gradient(90deg,#101513,#b2e7c2)}
+.sign-gradient::after {content:"";position:absolute;left:var(--probe);top:-4px;bottom:-4px;width:3px;transform:translateX(-50%);background:#ff8065;box-shadow:0 0 0 1px #101513}
+.sign-keys {display:grid;grid-template-columns:repeat(12,1fr);font:clamp(20px,3.2vw,35px)/1.8 var(--mono);background:#101513;color:#98c5a7}
+.sign-keys button {border-left:1px solid #36493d;min-height:44px}
+.sign-keys button:is(:hover,:focus-visible,[aria-pressed="true"]) {background:#ff9878;color:#101513}
+.sign-keys button:focus-visible {outline-offset:-3px}
+.sign-ticks {padding-top:.55em;font-size:13px}
+.sign-wake .pond-tools {flex-wrap:wrap;row-gap:0}
+@media(max-width:650px){
+  .sign-pair {grid-template-columns:1fr;gap:1em}
+  .sign-pair i,.sign-scale {margin-inline:var(--pad)}
+  .sign-scale,.sign-ticks {font-size:12px}
+  .signpost-story .sign-wake .pond-tools {gap:0 .8em;font-size:clamp(14px,4vw,16px)}
+}
+.sign-word {font:clamp(45px,15vw,175px)/1 var(--mono);letter-spacing:.06em;margin:0;padding:.45em 0 .4em .06em}
+.sign-word span {display:block;width:calc(1ch + .06em);text-align:center}
+@media(max-width:650px){
+  .signpost-story :is(.pond-tools,.pond-controls,.sign-reading) {font-size:16px;gap:.85em}
+  .sign-reading {margin-inline:var(--pad)}
+  .sign-reading output {font-size:12px}
+}
+.sign-reading div {display:flex;gap:1em}
+.sign-reading button {padding:.75em 0}
+.sign-reading button[aria-pressed="true"] {color:var(--red);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:370px){
+  .sign-reading {flex-wrap:wrap}
+  .sign-reading div {gap:.7em}
+  .signpost-story .sign-reading {font-size:15px}
+  .sign-reading output {font-size:11px}
+}
+.sign-ink-key,.sign-samples {display:flex;flex-wrap:wrap;align-items:center;gap:.6em 2em;font:var(--caption-type);padding:.75em 0}
+.sign-ink-key[hidden] {display:none}
+.sign-ink-key span::before {display:inline-block;content:'';width:.68em;height:.68em;margin-right:.5em;background:#ff9858}
+.sign-ink-key span+span::before {background:#98c5a7}
+.sign-samples {justify-content:space-between;font:14px var(--mono);white-space:pre;border-bottom:1px solid var(--rule)}
+.sign-growth .pond-stops {justify-content:space-between}
+.sign-letters {width:100%;margin:4em auto}
+.sign-letters summary {width:var(--measure);margin:auto;cursor:pointer;color:var(--red);font:italic clamp(22px,2.3vw,32px)/1.25 var(--book)}
+@media(max-width:650px){
+  .sign-dabs .sign-pair {grid-template-columns:1fr 1fr;gap:3px}
+  .sign-dabs .sign-pair i {font-size:clamp(13px,3.7vw,16px);margin:0;text-align:center}
+  .sign-ink-key,.sign-samples {margin-inline:var(--pad);column-gap:.85em}
+  .sign-ink-key {font-size:clamp(14px,4vw,16px)}
+  .sign-samples {font-size:clamp(10px,2.8vw,13px);white-space:normal}
+  .sign-growth .pond-stops,.sign-growth .pond-tools {font-size:clamp(13px,3.75vw,16px);gap:.6em}
+}

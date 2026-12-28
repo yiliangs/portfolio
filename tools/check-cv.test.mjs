@@ -1,6 +1,6 @@
 // Guards the CV page from both ends.
 //
-// index.html and app.js are generated from design/Portfolio.dc.html, so the first half of this file
+// pond.html and app.js are generated from design/Portfolio.dc.html, so the first half of this file
 // asks the shipped artefact whether the CV view is compiled in, whether it reads cv.json, and
 // whether any placeholder contact or dead cv.pdf link survived into what the browser downloads.
 //
@@ -21,8 +21,8 @@ import { sourcePath } from './export-cv.mjs';
 
 const read = (name) => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 const app = read('app.js');
-const html = read('index.html');
-const built = { 'app.js': app, 'index.html': html };
+const html = read('pond.html');
+const built = { 'app.js': app, 'pond.html': html };
 
 // the logic class, lifted out of the design source and given the globals it constructs against: the
 // two it extends and the two browser objects its state field reads at construction (the viewport
@@ -77,12 +77,12 @@ test('each register is opened from its own side of the site', () => {
 });
 
 test('the built site carries the CV stylesheet the page needs', () => {
-  assert.ok(html.includes('.cv-row'), 'index.html lost the CV entry-row rule');
-  assert.ok(html.includes('@media print'), 'index.html lost the print rules');
-  assert.ok(html.includes('[data-print="hide"]'), 'index.html lost the print hook for the fixed layers');
+  assert.ok(html.includes('.cv-row'), 'pond.html lost the CV entry-row rule');
+  assert.ok(html.includes('@media print'), 'pond.html lost the print rules');
+  assert.ok(html.includes('[data-print="hide"]'), 'pond.html lost the print hook for the fixed layers');
   // the mono CV asks for four Geist Mono weights; a weight the page never loads is a synthesised one
   const link = /<link href="https:\/\/fonts\.googleapis\.com[^"]*"/.exec(html);
-  assert.ok(link, 'index.html lost the font link');
+  assert.ok(link, 'pond.html lost the font link');
   assert.match(link[0], /Geist\+Mono:wght@400;500;600;700/, 'Geist Mono is not loaded at every weight the ladder uses');
 });
 

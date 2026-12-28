@@ -129,21 +129,21 @@
       "type": "conference"
     },
     {
-      "title": "From Guess-and-Try to a Feasibility Certificate: Exact Unit-Mix Stacking and Infeasibility Diagnosis for Residential Towers",
+      "title": "Deciding How Many Floor Types a Tower Needs: An Exact Feasibility Method for Residential Unit Programs",
       "position": "Sole author",
       "venue": "International Journal of Architectural Computing",
       "venue_short": "IJAC",
       "year": "2026",
-      "status": "under review",
+      "status": "accepted",
       "type": "journal"
     },
     {
-      "title": "Where Generated Floor Plans Stop: Encoding Practice Acceptance Rules to Evaluate Machine Learning Floor Plan Generators",
+      "title": "Where Generated Floor Plans Stop: Calibrated Sample-Level Checks Against a Built Baseline",
       "position": "Sole author",
-      "venue": "Advanced Engineering Informatics",
-      "venue_short": "Advanced Engineering Informatics",
+      "venue": "Preprint",
+      "venue_short": "preprint available on arXiv",
       "year": "2026",
-      "status": "submitted",
+      "status": "under review",
       "type": "journal"
     },
     {

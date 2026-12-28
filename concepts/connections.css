@@ -1,0 +1,44 @@
+.connections {--bg:#191919;--ink:#f1efe8;--display:var(--sans);--accent:#eafe85;--g0:#fbb192;--g1:#b1c0ff;--g2:#eaf581;--g3:#8adebf;--pad:4vw}
+.connections main {min-height:695px;height:max(100svh,695px);padding:0 var(--pad);overflow:visible}
+.connections header {position:static;height:12%;gap:3vw;font-size:clamp(16px,1.3vw,23px);letter-spacing:-.03em}
+.connections header button:first-child {font-size:min(4vw,7vh);font-weight:600;letter-spacing:-.079em}
+.connections header button:last-child {display:flex;align-items:center;gap:10px;margin-left:auto}
+.connections header svg {transform:rotate(-45deg)}
+.connections .legend {height:5%;border-block:1px solid #ffffff49;display:flex;align-items:center;justify-content:space-between;color:#bebcb8}
+.cross {height:80%;display:grid;grid-template-columns:19% 30% 19%;justify-content:space-between;position:relative}
+.threads {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.threads path {fill:none;stroke:var(--color);opacity:.6;stroke-width:1.25}
+.threads circle {fill:var(--color)}
+.cross>div {display:flex;flex-direction:column;justify-content:space-around;z-index:1}
+.cross button {position:relative;padding:0;letter-spacing:-.056em;font-size:clamp(20px,2.45vw,56px);text-align:left}
+.practices {align-items:flex-start}
+.terms {align-items:flex-end}
+.terms button {text-align:right}
+.practices button {color:var(--color)}
+.practices sup {font:400 .4em var(--mono);vertical-align:top;margin-left:.45em}
+.cross .titles {justify-content:center}
+.titles button {flex:1;letter-spacing:-.026em;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:clamp(14px,min(1.35vw,2.12svh),27px);border-bottom:1px solid #ffffff19}
+.titles button:last-child {border:0}
+.titles small {opacity:.55}
+.cross g,.cross button {transition:opacity .18s}
+.tracing button:not(.bright) {opacity:.26}
+.tracing g:not(.bright) {opacity:.09}
+.tracing g.bright path {opacity:1;stroke-width:2.5}
+.tracing .titles .bright {color:var(--color)}
+.connections article h2 {font-weight:bold}
+@media(max-width:1050px){
+ .cross {grid-template-columns:19% 37% 19%}
+ .titles small {display:none}
+}
+@media(max-width:720px){
+ .connections main {height:auto;min-height:100svh}
+ .connections header {height:82px}
+ .connections header button:first-child {font-size:33px}
+ .connections header span {display:none}
+ .connections .legend {height:48px}
+ .cross {grid-template-columns:21% 38% 21%;height:1140px}
+ .cross button {font-size:clamp(13px,3.8vw,21px);line-height:1.08;overflow-wrap:anywhere}
+ .cross .titles button {font-size:clamp(12px,3.5vw,18px)}
+ .practices sup {display:none}
+ .cross {padding:10px 0 24px}
+}

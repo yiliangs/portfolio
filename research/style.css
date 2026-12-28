@@ -1,0 +1,36 @@
+* { box-sizing:border-box }
+html { background:#faf8f2; color:#252b2b; font:18px/1.55 Georgia,serif }
+body { max-width:65rem; padding:0 clamp(1.15rem,5vw,4.5rem); margin:auto }
+header,footer,nav { display:flex; gap:1.3rem; align-items:baseline; flex-wrap:wrap }
+header,footer { border-block-end:1px solid #a89d8c; padding:1.5rem 0; justify-content:space-between }
+header a:first-child { font-size:1.35rem; color:inherit }
+header a:last-child, footer, .meta, h3 { font: .74rem/1.55 ui-monospace,monospace; letter-spacing:.06em; text-transform:uppercase }
+footer { border-block:1px solid #a89d8c none; justify-content:start }
+a { color:#873c28; text-underline-offset:.22em; text-decoration-thickness:1px }
+a:hover { color:#3e1c13; text-decoration:underline }
+a:focus-visible { outline:2px solid #873c28; outline-offset:4px }
+header a, h2 a, footer a { text-decoration:none }
+main { padding:clamp(2rem,6vw,4.5rem) 0 }
+h1,h2 { font-weight:normal; letter-spacing:-.035em; line-height:1.1; text-wrap:balance; margin:0 }
+h1 { font-size:clamp(2.3rem,6.5vw,4.6rem) }
+.lead { max-width:36rem; font-size:1.24rem; margin-bottom:2.8rem }
+ol { list-style:none; padding:0; margin:0 }
+li { padding:1.55rem 0; border-top:1px solid #c6bdae; display:grid; grid-template-columns:1fr 2.35fr; gap:.6rem 2rem }
+li p { grid-column:2; margin:0; color:#535756 }
+.meta,h3 { color:#79503c }
+li .meta { margin-top:.2rem }
+h2 { font-size:clamp(1.48rem,3vw,2rem) }
+article { max-width:44rem; margin:auto }
+article h1 { font-size:clamp(2rem,5vw,3.35rem) }
+article p,article h2,.next { max-width:36rem; margin-inline:auto }
+article h2 { margin-top:2.5rem }
+article p { font-size:1.15rem }
+article .meta,article .by { max-width:none; margin:0 0 1.2rem }
+article .by { margin-top:1rem; color:#555 }
+nav { padding:1rem 0; border-block:1px solid #c6bdae; font: .9rem/1.4 system-ui,sans-serif; gap:.75rem 1.5rem }
+img { display:block; width:100%; height:auto; margin:2rem 0 }
+aside { padding:1.25rem; background:#f0ece1; margin:2.2rem 0 }
+aside h3 { margin:0 }
+aside p,.next { font-size:.93rem; margin:.5rem 0 0; max-width:none; overflow-wrap:anywhere }
+.next { max-width:44rem; margin:auto }
+@media(max-width:680px) { li { display:block } li h2 { margin:.6rem 0 } header { gap:.6rem } }
