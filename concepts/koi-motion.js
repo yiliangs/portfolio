@@ -93,7 +93,7 @@ joint.y = previous.y + dy * scale</code></pre>
     <p>On the homepage, a 24-pixel fish is about as long as the word “the” in this sentence. When it came time to rebuild the site, I wanted to keep that little gesture. There was one complication. In the new river a fish might be only a handful of squares long.</p>
     <aside class="pond-notes">
       <h4>Notes on the studies</h4>
-      <p>Figures 1, 2 and 4 replay a controlled run of the <a href="pond-archive.js">archived pond code</a> at 60 steps a second. The <a href="koi-motion.js">experiment</a> uses seed 19 and turns off spontaneous stops and detours. The rigid and trailing views are redrawings of the same recorded poses. Figure 3 isolates the wave on a straight chain.</p>
+      <p>Figures 1, 2 and 4 replay a controlled run of the <a href="../concepts/pond-archive.js">archived pond code</a> at 60 steps a second. The <a href="../concepts/koi-motion.js">experiment</a> uses seed 19 and turns off spontaneous stops and detours. The rigid and trailing views are redrawings of the same recorded poses. Figure 3 isolates the wave on a straight chain.</p>
     </aside>
     <p class="pond-next"><a href="#river/tangents/koi-pond">II · Growing a koi from a riverbank →</a></p>
     <div class="pond-end"><button data-page="return">${arrow} Back to ${section}</button><button data-page="home">Visit the river ${arrow}</button></div>

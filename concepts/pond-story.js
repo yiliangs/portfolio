@@ -174,7 +174,7 @@ const fine = split &amp;&amp; !bridge</code></pre>
       <h4>Notes on the studies</h4>
       <p>Figure 1 shows the original portfolio. Figure 2a pairs the two Pinterest references. Figure 7 is an early screenshot from the rebuild. The motion studies include replays and reconstructions. The two versions in Figure 8 run at matching timestamps in the same 1,210 × 1,208 window.</p>
       <p>The automated tests check that each koi disappears and reforms, the bank gives back the squares it borrows, and neither size of pixel gets painted over the other. They also check that the fish find their way home after feeding.</p>
-      <p>The <a href="river-ink.js">pond renderer</a> starts with a canvas one pixel per cell and enlarges it with <a href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/imageSmoothingEnabled">image smoothing turned off</a>. The <a href="river-print.js">navigation code</a> handles the moving banks.</p>
+      <p>The <a href="../concepts/river-ink.js">pond renderer</a> starts with a canvas one pixel per cell and enlarges it with <a href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/imageSmoothingEnabled">image smoothing turned off</a>. The <a href="../concepts/river-print.js">navigation code</a> handles the moving banks.</p>
     </aside>
     <p class="pond-next"><a href="#river/tangents/swimming">← I · The koi that missed lunch</a></p>
     <div class="pond-end"><button data-page="return">${arrow} Back to ${section}</button><button data-page="home">Visit the pond ${arrow}</button></div>

@@ -122,7 +122,7 @@ const sky = Math.max(-1, Math.min(1, (ink - 34) / 34))</code></pre>
     <aside class="pond-notes">
       <h4>Notes on the studies</h4>
       <p>All five studies use a 1,200 × 720 window. Figure 1 changes only the depth of the birds. Figure 2 runs the <a href="#river/about">About page</a> flight code in clear air at 60 steps a second. Both runs start 10.6 seconds into the loop. The quick cursor travels from (320, 680) to (740, 421) in 25 steps and stays there. The still cursor spends the whole flight at (740, 421).</p>
-      <p>Figure 3 samples the undisturbed flight every 0.05 seconds, starting six seconds into the 24-second loop. Figures 4 and 5 share 49 samples of the <a href="sky.js">transition</a>. The film replays those samples in either direction, including the birds. In the two ink studies, a silhouette of the <a href="river-ink.js">river</a> stands in for the homepage until the ink takes over at frame 7. The enlarged view reads the opacity directly from each frame.</p>
+      <p>Figure 3 samples the undisturbed flight every 0.05 seconds, starting six seconds into the 24-second loop. Figures 4 and 5 share 49 samples of the <a href="../concepts/sky.js">transition</a>. The film replays those samples in either direction, including the birds. In the two ink studies, a silhouette of the <a href="../concepts/river-ink.js">river</a> stands in for the homepage until the ink takes over at frame 7. The enlarged view reads the opacity directly from each frame.</p>
     </aside>
     <p class="pond-next"><a href="#river/tangents/koi-pond">← II · Growing a koi from a riverbank</a></p>
     <div class="pond-end"><button data-page="return">${arrow} Back to ${section}</button><button data-page="home">Visit the river ${arrow}</button></div>
