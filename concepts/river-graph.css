@@ -1,0 +1,149 @@
+.river-views .graph-link::before {
+  background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8L12 3M3 8L12 13' stroke='black'/%3E%3Ccircle cx='3' cy='8' r='3'/%3E%3Ccircle cx='12' cy='3' r='3'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E") center/contain;
+}
+.river-graph {
+  --red:#a43826;position:relative;min-height:100svh;
+  padding:max(92px,13svh) var(--pad) 4svh;animation:river-page .46s ease both;
+}
+.graph-sections {position:absolute;top:var(--top);right:var(--pad);gap:1.15em;font:var(--minor);color:var(--accent)}
+.graph-sections a {padding:.42em 0}
+.graph-sections a:is(:hover,[aria-current]) {color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.graph-plate {position:relative;container-type:inline-size}
+.graph-head {position:absolute;top:3svh;left:0;width:24%;z-index:1;font-size:min(6.35vw,10svh)}
+.graph-head h2 {position:relative;font:var(--menu-font);letter-spacing:var(--tracking);margin-left:-.05em}
+.graph-head sup {top:0;font-size:.29em}
+.graph-hint {font:var(--minor);font-style:italic;color:var(--accent);line-height:1.16;letter-spacing:-.015em;text-wrap:pretty}
+.has-selection .graph-hint {display:none}
+.graph-open {
+  position:relative;display:inline-block;pointer-events:auto;color:var(--red);background:var(--bg);
+  font:400 max(17px,.84em)/1.2 var(--book);padding:.12em .35em;
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.12em
+}
+.graph-open svg {transform:rotate(-45deg)}
+.graph-open:hover {color:var(--ink)}
+.graph-open svg,.graph-note svg {display:inline-block;vertical-align:middle;width:.78em;height:.78em}
+.graph-note button:hover,.graph-relation:hover {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+.graph-map {
+  position:relative;height:clamp(48cqw,83svh,65cqw);
+  --art:clamp(64px,6.4cqw,140px);--type:clamp(18px,1.88cqw,46px);
+}
+.graph-plate[data-section=All] .graph-map {height:max(83svh,68cqw);--art:clamp(47px,4.5cqw,106px);--type:clamp(16px,1.55cqw,36px)}
+.graph-lines {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.graph-edge,.graph-spine {color:#4b4a44;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.graph-edge {cursor:pointer}
+.graph-hit {stroke:transparent;stroke-width:18}
+.graph-lead {stroke-width:1.04;opacity:.72;stroke-dasharray:17 .45 6 .8 9 .35 23 1.1}
+.graph-echo {stroke-width:.84;opacity:.38;stroke-dasharray:3 1 17 2 11 5 31 1}
+.graph-spine {color:var(--red);pointer-events:none}
+.graph-node {
+  width:max-content;
+  position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,calc(var(--art) * -.33));
+  color:var(--ink);text-align:center;white-space:nowrap;font:400 var(--type)/1 var(--display);
+  pointer-events:none;
+}
+.graph-node button {pointer-events:auto}
+.graph-work {display:block;width:fit-content;margin:auto;user-select:none;-webkit-touch-callout:none}
+.graph-art {position:relative;display:block;width:fit-content;margin:auto;cursor:grab;touch-action:none}
+.graph-node.dragging {z-index:2}
+.graph-node.dragging .graph-work,.graph-work:active .graph-art {cursor:grabbing}
+.graph-map:has(.dragging) {user-select:none}
+.graph-title {position:relative;display:block;width:fit-content;margin:auto;padding:.1em 0;letter-spacing:-.025em}
+.graph-title,.graph-relation,.graph-node em {background:var(--bg);box-shadow:0 0 0 .08em var(--bg)}
+.graph-figure {width:var(--art);height:auto;margin:0 auto .08em;background:var(--bg);pointer-events:none}
+.graph-node em,.graph-relation {font:italic max(15px,.75em)/1 var(--book);letter-spacing:-.015em}
+.graph-node em {display:inline-block}
+.graph-node em[hidden] {display:none}
+.graph-relation {color:var(--red);border-bottom:1px dotted currentColor}
+.graph-node.outside {color:#aeada6;font-size:.93em}
+.graph-node.outside .graph-figure {width:calc(var(--art)*.75);margin-top:calc(var(--art)*.0825)}
+.graph-edge.outside {color:#cccac2}
+.has-selection .graph-edge:not(.incident) {color:#deddd6}
+.has-selection .graph-node:not(.selected,.neighbor) {color:#b9b8b1}
+.graph-node.neighbor {color:var(--ink)}
+.graph-node.neighbor.outside {color:#77766f}
+.graph-edge.incident {color:var(--red)}
+.graph-edge.traced,.graph-edge:hover {color:var(--red)}
+.graph-edge:is(.traced,:hover) .graph-lead {stroke-width:1.7;opacity:1}
+.graph-edge.incident .graph-lead {stroke-width:1.22}
+.graph-node.selected .graph-art {background:var(--bg)}
+.graph-node.selected .graph-figure {position:relative;background:transparent;
+  filter:drop-shadow(0 0 .8px var(--bg)) drop-shadow(0 0 .8px var(--bg))
+}
+.graph-hatch {
+  position:absolute;pointer-events:none;top:38%;left:50%;transform:translate(-50%,-50%);
+  width:196%;height:auto;fill:none;stroke:#35332c;stroke-linecap:round;stroke-linejoin:round
+}
+.graph-hatch path {stroke-width:1.1;opacity:.29}
+.graph-hatch path:nth-child(2) {stroke-width:.85;opacity:.21}
+.graph-hatch path:nth-child(3) {stroke-width:.75;opacity:.14}
+@media(prefers-reduced-motion:no-preference){
+  .graph-hatch path {stroke-dasharray:1;animation:graph-shade .27s ease-out backwards}
+  .graph-hatch path:nth-child(2) {animation-delay:.1s}
+  .graph-hatch path:nth-child(3) {animation-delay:.18s}
+}
+@keyframes graph-shade {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.graph-node.selected,.graph-work:is(:hover,:focus-visible) {color:var(--red)}
+.graph-note {
+  position:fixed;bottom:4svh;left:50%;transform:translateX(-50%);z-index:4;
+  width:min(600px,92vw);background:var(--bg);padding:1.15em 2em 1em 1.25em;
+  border-block:1px solid;box-shadow:0 0 30px 14px var(--bg);font:var(--minor)
+}
+.graph-note div {display:flex;align-items:baseline;gap:1em;color:var(--red)}
+.graph-note button {text-align:left}
+.graph-dismiss {position:absolute;top:0;right:0;padding:.55em .75em}
+.graph-note p {font:italic 1.18em/1.18 var(--book);margin-top:.55em}
+@media(max-width:1000px){
+  /* Let the masthead's actual height place the second navigation row. */
+  .river-mast:has(+ :is(.river-graph,.river-chart)) {
+    position:relative;inset:auto;padding:var(--top) var(--pad) 0;
+  }
+  .river-graph,.river-chart {padding-top:clamp(8px,1.2svh,16px)}
+  .graph-sections {position:static;width:100%;justify-content:space-between}
+  .graph-plate {margin-top:2svh}
+}
+@media(min-width:801px) and (max-width:1050px) {
+  .graph-head {top:0;font-size:5.5vw}
+  .graph-map {height:max(73cqw,70svh);--art:6cqw}
+  .graph-plate[data-section=All] .graph-map {height:max(95cqw,74svh)}
+  .graph-node em,.graph-relation {font-size:14px}
+}
+@media(max-width:800px){
+  .graph-sections {gap:.3em;font-size:clamp(15px,4.3vw,21px)}
+  .graph-head {position:relative;top:0;width:100%;margin:1svh 0 .6em;font-size:min(12vw,66px)}
+  .graph-head h2 {margin-left:0}
+  .graph-open {min-width:72px;min-height:36px;padding:.4em}
+  .graph-hint {margin-top:.7em}
+  .graph-map {height:max(840px,170cqw);--art:clamp(48px,13cqw,83px);--type:clamp(16px,4.6cqw,26px)}
+  .graph-plate[data-section=All] .graph-map {height:max(1610px,297cqw);--art:clamp(41px,11cqw,76px);--type:clamp(15px,4.2cqw,25px)}
+  .graph-title {max-width:34cqw;white-space:normal;text-wrap:balance}
+  .graph-node {left:var(--u);top:var(--v)}
+  .graph-node em,.graph-relation {font-size:max(14px,.8em)}
+  .has-selection .graph-head {margin-bottom:.24em}
+  .has-selection .graph-map {
+    display:grid;grid-template-columns:1fr 1fr;row-gap:1.25em;
+    height:auto;--art:clamp(48px,13cqw,74px);--type:clamp(17px,4.9cqw,26px)
+  }
+  .has-selection .graph-node {position:relative;inset:auto;transform:none;justify-self:center;white-space:normal}
+  .has-selection .graph-node:not(.neighbor,.selected),.has-selection .graph-edge:not(.incident) {display:none}
+  .has-selection .graph-node.selected {grid-column:1/-1;order:-1;background:var(--bg)}
+  .has-selection .single-link .graph-node.neighbor {grid-column:1/-1;margin-top:1em}
+  .has-selection .graph-node.selected .graph-title {max-width:90cqw}
+  .has-selection .graph-node.neighbor {max-width:46cqw}
+  .has-selection .graph-node.neighbor .graph-title {max-width:44cqw}
+  .has-selection .graph-node.neighbor .graph-relation {margin-top:.25em}
+  .has-selection .graph-lines {pointer-events:none}
+  .graph-note {bottom:2svh;max-height:70svh;overflow:auto}
+  .graph-note div {display:grid;gap:.4em}
+}
+@media(max-width:540px){
+  .river-mast {gap:.6em}
+  .river-mast span {width:5vw}
+  .river-heading {flex-wrap:wrap}
+  .river-views {gap:.6em}
+  .river-heading h2 {font-size:min(11.5vw,1.13em)}
+}
+@media(max-width:360px){
+  .river-mast {font-size:15px}
+  .river-mast span {display:none}
+}

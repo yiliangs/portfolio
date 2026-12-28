@@ -1,19 +1,36 @@
 function river(signal){
   const labels=typeNames, routes=labels.map(label=>label.toLowerCase());
   // Keep the original collection used by the other studies intact.
-  const stories=[motionStory,pondStory,skyStory];
+  const stories=[motionStory,pondStory,skyStory,burningStory];
   const training=bySlug('building-graph-neural-network');
   const paper=bySlug('prototype-to-massing');
   const entries=group=>group===pondStory.group?[...stories,...byGroup(group)]:byGroup(group).filter(w=>w!==training);
   const entry=id=>stories.find(s=>s.id===id)||works[id];
   const findWork=slug=>stories.find(s=>s.slug===slug)||bySlug(slug);
+  const graphSelections=new Map();
+  const showChart=publicSite||new URLSearchParams(location.search).get('study')==='chart';
+  const chartState={};
+  let graphOrigin;
+  // Graph articles retain the section they were opened from, even for
+  // a neighboring work that belongs to a different section.
+  function graphRoute(path){
+    const [first,second]=path.split('/');
+    const section=first==='graph'?second:first;
+    return routes.includes(section)?'graph/'+section:'graph';
+  }
+  function relatedWorks(piece){
+    const related=new Set([...piece.related].map(w=>w===training?paper:w));
+    related.delete(piece);
+    return related;
+  }
   function masthead(page=''){
     if(page.startsWith('about-'))page='about';
+    if(page===graphRoute(page))page='graph';
     const name='Yiliang Shao';
     const link=(key,title)=>`<button data-page="${key}" ${page===key?'aria-current="page"':''}>${title}</button>`;
     return `<div class="river-mast">
       ${page?`<button class="river-name" data-page="home" aria-label="Yiliang Shao, home">${arrow}${name}</button>`:`<h1 class="river-name">${name}</h1>`}
-      <span aria-hidden="true"></span>${link('index','Index')}${link('about','About')}
+      <span aria-hidden="true"></span>${link('index','Index')}${showChart?'':link('graph','Graph')}${link('about','About')}
     </div>`;
   }
   function introduction(){
@@ -65,6 +82,7 @@ function river(signal){
   let stopStory,crossing,lastSize,skyPage,skyTurn;
   let initial=true;
   const gridView=()=>new URLSearchParams(location.search).get('view')==='grid';
+  const chartView=()=>showChart&&new URLSearchParams(location.search).get('view')==='chart';
   queueMicrotask(()=>{initial=false});
   const onCover=()=>!current||current==='about-river';
   // Pointer samples can arrive faster than the display refreshes. Drop every
@@ -202,6 +220,9 @@ function river(signal){
     stopStory?.();
   });
   document.addEventListener('visibilitychange',playback,{signal});
+  // Graph to Grid can change both the query and the hash. Back and
+  // Forward then fire popstate without a hashchange.
+  window.addEventListener('popstate',render,{signal});
   reduced.addEventListener('change',()=>{paused=reduced.matches;playback()},{signal});
   // A deep link can open directly on a story. The observer will measure
   // the hidden cover, but its drawing can wait until the first trip home.
@@ -211,17 +232,25 @@ function river(signal){
     if(key==='about'&&current.startsWith('about-'))return;
     let next;
     if(key==='home')next='';
-    else if(key==='return')next=current.includes('/')?current.split('/')[0]:'';
+    else if(key==='return'){
+      if(current===graphRoute(current))next=graphOrigin?.route||current.split('/')[1]||'index';
+      else next=current.split('/').slice(0,-1).join('/');
+    }
     else if(key.startsWith('group'))next=routes[Number(key.slice(5))];
+    else if(key==='graph')next=graphRoute(current);
     else if(key==='index'||key==='about')next=key;
     else {
       const w=entry(key);
-      next=(current==='index'?'index':routes[w.group])+'/'+w.slug;
+      next=(current==='index'||current===graphRoute(current)?current:routes[w.group])+'/'+w.slug;
     }
     location.hash='river'+(next?'/'+next:'');
     visit(next?next.split('/'):[]);
   }
   function visit(parts){
+    if(showChart&&parts[0]==='graph'){
+      parts=routes.includes(parts[1])?parts.slice(1):['index',...parts.slice(1)];
+      history.replaceState(history.state,'','#river/'+parts.join('/'));
+    }
     if(parts[1]===training.slug){
       parts=[parts[0]==='index'?'index':routes[paper.group],paper.slug];
       history.replaceState(history.state,'','#river/'+parts.join('/'));
@@ -229,9 +258,22 @@ function river(signal){
     const next=parts.join('/');
     if(current===next)return;
     const group=routes.indexOf(parts[0]);
-    if(next&&group<0&&!['index','about','about-river','about-prints','about-words','about-drawing'].includes(parts[0]))return;
-    const piece=parts[1]&&findWork(parts[1]);
-    const old=findWork(current.split('/')[1]);
+    if(next&&group<0&&!['index','graph','about','about-river','about-prints','about-words','about-drawing'].includes(parts[0]))return;
+    const graphGroup=parts[0]==='graph'?routes.indexOf(parts[1]):-1;
+    const slug=parts[graphGroup<0?1:2];
+    const piece=slug&&findWork(slug);
+    const old=findWork(current.split('/').at(-1));
+    // Keep the landing page across graph filters and article visits.
+    // List/Grid already travels with the URL's view parameter.
+    if(parts[0]==='graph'&&current.split('/')[0]!=='graph'){
+      const row=next===graphRoute(current)&&leaf.querySelector('.river-entries .selected');
+      graphOrigin=row?{
+        route:current,work:entry(row.dataset.page),scroll:window.scrollY,grid:gridView(),
+        fromMast:!!document.activeElement?.closest('.river-mast')
+      }:null;
+      if(row)graphSelections.clear();
+    }
+    const restore=current===graphRoute(current)&&next===graphOrigin?.route&&gridView()===graphOrigin.grid;
     if(!current&&!initial&&!lastSize)size();
     const skyTrip=!initial&&!reduced.matches&&
       ((!current&&next==='about')||(current==='about'&&!next));
@@ -320,8 +362,9 @@ function river(signal){
       }
       return;
     }
-    const section=labels[group]||'Index';
-    const title=piece?.name||(current.startsWith('about')?'About':section);
+    const section=parts[0]==='graph'?'Graph':labels[group]||'Index';
+    const heading=graphGroup>=0?labels[graphGroup]+' / Graph':section;
+    const title=piece?.name||(current.startsWith('about')?'About':heading);
     document.title=title+' / Yiliang Shao';
     leaf.innerHTML=masthead(current);
     if(piece){
@@ -334,9 +377,10 @@ function river(signal){
         stopStory=mountSignpost(leaf,credit,section);
       }else if(piece===skyStory){
         stopStory=mountSkyStory(leaf,credit,section);
+      }else if(piece===burningStory){
+        stopStory=mountBurningStory(leaf,credit,section);
       }else{
-        const related=new Set([...piece.related].map(w=>w===training?paper:w));
-        related.delete(piece);
+        const related=relatedWorks(piece);
         leaf.insertAdjacentHTML('beforeend',`<article>${workMarkup({...piece,related},labels)}</article>`);
         const page=leaf.querySelector('article');
         page.querySelector('small').outerHTML=credit;
@@ -350,6 +394,11 @@ function river(signal){
         turn=projectTurn(leaf,null,progress);
         turn.start(preview);
       }
+    }else if(current===graphRoute(current)){
+      const focus=graphSelections.has(current)?graphSelections.get(current):old;
+      stopStory=mountRiverGraph(leaf,typeOrder.flatMap(entries),relatedWorks,graphGroup,focus,
+        selection=>graphSelections.set(next,selection));
+      bindViews(graphGroup);
     }else if(current==='about-drawing'){
       stopStory=mountDrawingProfile(leaf,arrow);
     }else if(current==='about'){
@@ -358,10 +407,19 @@ function river(signal){
       stopStory=mountAboutStudy(leaf,current,arrow);
     }else{
       // Only the list has a full-page print for the river to turn into.
-      if(article&&!gridView())turn=projectTurn(leaf,article,progress);
-      openSpread(group,old,opening&&!gridView()?river.banks():null,turn?.start);
+      const list=!gridView()&&!chartView();
+      if(article&&list)turn=projectTurn(leaf,article,progress);
+      openSpread(group,restore?graphOrigin.work:old,opening&&list?river.banks():null,turn?.start);
+      if(restore){
+        const trigger=graphOrigin.fromMast?'.river-mast [data-page="graph"]':'.graph-link';
+        leaf.querySelector(trigger).focus({preventScroll:true});
+        window.scrollTo(0,graphOrigin.scroll);
+        return;
+      }
     }
-    const target=(old&&!piece&&leaf.querySelector(`.river-entries [data-page="${old.id}"]`))||leaf.querySelector('h2');
+    const target=(old&&!piece&&leaf.querySelector(
+      `.river-entries [data-page="${old.id}"], .graph-node[data-slug="${old.slug}"] .graph-work`
+    ))||leaf.querySelector('h2');
     if(target.tagName==='H2')target.tabIndex=-1;
     target.focus();
   }
@@ -393,7 +451,47 @@ function river(signal){
   }
   return Object.assign(keys,{visit,navigate});
 
+  function bindViews(group){
+    leaf.querySelector('.river-views').onclick=e=>{
+      const button=e.target.closest('[data-view]');
+      if(!button||button.getAttribute('aria-pressed')==='true')return;
+      const view=button.dataset.view;
+      if(view==='graph'){
+        navigate('graph');
+      }else{
+        const url=new URL(location.href);
+        if(view!=='list')url.searchParams.set('view',view);
+        else url.searchParams.delete('view');
+        if(current===graphRoute(current)){
+          // The graph filter determines which section List and Grid display.
+          const route=routes[group]||'index';
+          url.hash='river/'+route;
+          history.pushState(history.state,'',url);
+          visit([route]);
+        }else{
+          history.replaceState(history.state,'',url);
+          const selected=leaf.querySelector('.river-entries .selected');
+          const work=selected?entry(selected.dataset.page):chartState.work;
+          stopStory?.();
+          stopStory=null;
+          turn?.remove();
+          turn=null;
+          spread?.destroy();
+          button.closest('.river-spread').remove();
+          window.scrollTo(0,0);
+          openSpread(group,work);
+        }
+      }
+      leaf.querySelector(`[data-view="${view}"]`).focus({preventScroll:true});
+    };
+  }
+
   function openSpread(group,old,banks,onPrint){
+    if(chartView()){
+      stopStory=mountRiverChart(leaf,typeOrder.flatMap(entries),group,old,chartState);
+      bindViews(group);
+      return;
+    }
     const grid=gridView();
     const chapters=group<0?typeOrder:[group];
     const covers=['canti-lever-house','prototype-to-massing','the-paved-world',motionStory.slug];
@@ -419,10 +517,7 @@ function river(signal){
     leaf.insertAdjacentHTML('beforeend',`<div class="river-spread${grid?' river-grid':''}">
       <div class="river-heading">
         <h2>${labels[group]||'Index'}<sup>${count}</sup></h2>
-        <div class="river-views" role="group" aria-label="View">
-          <button data-view="list" aria-pressed="${!grid}">List</button>
-          <button data-view="grid" aria-pressed="${grid}">Grid</button>
-        </div>
+        ${riverViewSwitch(grid?'grid':'list',showChart)}
         ${grid&&!singleRow?'<p class="river-note"></p>':''}
       </div>
       ${grid?'':'<button class="river-plate" tabindex="-1"><canvas aria-hidden="true"></canvas><span></span></button>'}
@@ -434,23 +529,7 @@ function river(signal){
     spread=plate?riverPrint(plate.querySelector('canvas'),banks,onPrint):null;
     const rows=[...leaf.querySelectorAll('.river-entries section > button')];
     let selected;
-    for(const button of leaf.querySelectorAll('[data-view]')){
-      button.onclick=()=>{
-        const view=button.dataset.view;
-        if((view==='grid')===grid)return;
-        const url=new URL(location.href);
-        if(view==='grid')url.searchParams.set('view','grid');
-        else url.searchParams.delete('view');
-        history.replaceState(history.state,'',url);
-        turn?.remove();
-        turn=null;
-        spread?.destroy();
-        button.closest('.river-spread').remove();
-        window.scrollTo(0,0);
-        openSpread(group,entry(selected.dataset.page));
-        leaf.querySelector(`[data-view="${view}"]`).focus({preventScroll:true});
-      };
-    }
+    bindViews(group);
     function preview(row){
       if(row===selected)return;
       const w=entry(row.dataset.page);
@@ -473,15 +552,23 @@ function river(signal){
   }
 }
 
-// Index dates refer to the piece on display. For ongoing software this
-// is the featured release or a development milestone in its Git history.
+function riverViewSwitch(active,chart=false){
+  return `<div class="river-views" role="group" aria-label="View">
+    <button data-view="list" aria-pressed="${active==='list'}">List</button>
+    <button data-view="grid" aria-pressed="${active==='grid'}">Grid</button>
+    ${chart?`<button data-view="chart" aria-pressed="${active==='chart'}">Chart</button>`:
+      `<button data-view="graph" aria-pressed="${active==='graph'}" class="graph-link">Graph</button>`}
+  </div>`;
+}
+
+// Date the work itself. A later release or portal entry can postdate it.
 const indexMonths={
-  swimming:12, 'koi-pond':12, 'river-sky':12,
+  swimming:9, 'koi-pond':12, 'river-sky':12, 'burning-type':9,
   'long-mission-orchestrator':7, // v1.0.1
   'knowledge-ratchet':8, // v0.3.0
-  'website-renovation-signpost':4,
+  'website-renovation-signpost':1,
   'rhino-worktree-launcher':8, // v1.0
-  'agent-usage-stat':9, // v3.2
+  'agent-usage-stat':4,
   'prototype-to-massing':10, // arXiv:2610.14098
   'floor-types':8, // the August manuscript
   'timber-stm':11, notra:11,
@@ -492,15 +579,19 @@ const indexMonths={
   'linkage-to-rhino-blocks':7, 'residential-program-responsive-facade-layout':1,
   'unit-stack-calculation':4, 'unit-demising-calculation':7, 'room-layout-solver':4
 };
-function newestFirst(a,b){
-  return b.year-a.year||(indexMonths[b.slug]||0)-(indexMonths[a.slug]||0);
+function indexTimestamp({year,slug,day}){
+  return Date.UTC(year,(indexMonths[slug]||1)-1,day||1);
 }
-function indexDate({slug,year},previousYear){
+function newestFirst(a,b){
+  return indexTimestamp(b)-indexTimestamp(a);
+}
+function indexDate({slug,year,day},previousYear){
   const month=indexMonths[slug];
   if(!month)return `<time>${year}</time>`;
   const label=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1];
   const date=label+' '+year;
-  return `<time datetime="${year}-${String(month).padStart(2,'0')}" aria-label="${date}">${year===previousYear?label:date}</time>`;
+  const iso=`${year}-${pad(month)}${day?'-'+pad(day):''}`;
+  return `<time datetime="${iso}" aria-label="${date}">${year===previousYear?label:date}</time>`;
 }
 
 // On narrow screens the channel flows below the last line of copy.

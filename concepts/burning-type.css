@@ -1,0 +1,83 @@
+/* Frame the original roll at its native scale, including room for the curls. */
+.burn-window {height:clamp(460px,140vw,620px);position:relative;overflow:clip;background:#f3f2f2}
+.burn-window iframe {position:absolute;top:-165px;left:0;border:0;width:100%;height:clamp(1050px,320vw,1420px);display:block}
+.burn-story .pond-portal,.burn-story .heat-study {max-width:860px}
+.heat-phase {margin-left:auto;font-style:italic;color:var(--accent)}
+.heat-sheet {border-top:1px solid var(--rule);padding:1.5rem 0 .9rem}
+.heat-sheet table {border-collapse:collapse;table-layout:fixed;width:100%;font:400 clamp(15px,1.75vw,20px)/1.15 var(--book);font-variant-numeric:lining-nums tabular-nums}
+.heat-sheet td {height:clamp(38px,4.5vw,53px);padding:0;text-align:center;vertical-align:middle}
+.heat-sheet .heat-center {outline:1px solid var(--ink);outline-offset:-1px}
+.heat-key {margin-top:1.3rem;display:flex;justify-content:center;gap:2em;font:var(--caption-type)}
+.heat-key span:first-child,.heat-sheet [data-state=cold] {color:#89877e}
+.heat-key span:nth-child(2),.heat-sheet [data-state=warm] {color:#926011}
+.heat-key span:nth-child(3),.heat-sheet [data-state=lit] {color:#b03115;font-weight:600}
+.heat-sheet [data-state=warm] {
+  color:color-mix(in srgb,#806030,#a14005 calc(var(--heat) * 450%));
+  background:rgb(215 154 42 / calc(.035 + var(--heat) * .55));
+}
+.heat-sheet [data-state=lit] {
+  color:color-mix(in srgb,#ba3010,#5f140f calc(var(--heat) * 85%));
+  background:rgb(220 90 36 / calc(.1 + var(--heat) * .35));
+}
+.heat-sheet [data-state=gone] {background:#d9d5ca;color:#302e29}
+.heat-study .pond-stops {justify-content:center;gap:2em}
+@media(max-width:650px){
+  .heat-study .heat-sheet {padding:1.25rem 10px .9rem}
+  .heat-sheet td:is(:nth-child(-n+2),:nth-last-child(-n+2)) {display:none}
+  .heat-sheet table {font-size:clamp(14px,3.75vw,18px)}
+  .heat-key {font-size:clamp(13px,3.7vw,16px);gap:1.15em}
+  .heat-study .pond-stops {gap:1.3em}
+}
+
+/* The same margins and controls as the other Tangents studies. */
+.burn-story .burn-plate {max-width:920px}
+.burn-plate canvas {display:block;width:100%;height:auto}
+.burn-plate .pond-tools {flex-wrap:wrap;row-gap:0}
+.burn-plate button:disabled,.burn-plate input:disabled {opacity:.52;cursor:wait}
+.glyph-study .pond-tools {gap:0}
+.glyph-study [data-mode] {width:44px;min-height:44px;font-size:24px}
+.glyph-study [data-mode]:first-child {margin-left:-12px}
+.glyph-study .study-tail {font:var(--caption-type)}
+.burn-plate .study-tail {margin-left:auto}
+.burn-plate .pond-stops {justify-content:center;gap:1.65em}
+.burn-plate .pond-controls output {min-width:5em;text-align:right}
+.burn-plate .pond-controls button {min-width:3.5em}
+.burn-plate input:focus-visible {outline:1px solid var(--red);outline-offset:2px}
+.burn-readings {display:flex;justify-content:space-between;align-items:center;min-height:45px;font:var(--caption-type)}
+.burn-readings output,.match-pair output {font:14px var(--mono);margin-left:.4em}
+.glow-plot {position:relative;isolation:isolate;background:#f3f2f2;color:#201f1d}
+.glow-study canvas {cursor:grab;touch-action:pan-y}
+.glow-study canvas:active {cursor:grabbing}
+.glow-label {
+  position:absolute;white-space:nowrap;pointer-events:none;
+  font:italic clamp(14px,2.4vw,22px)/1 var(--book);
+  color:#82520f;transform:translate(-100%,-50%);
+  background:#f3f2f2;box-shadow:0 0 0 3px #f3f2f2;
+}
+.glow-label output {font-style:normal;font-variant-numeric:lining-nums tabular-nums}
+.glow-label:last-child {color:var(--red);transform:translateY(-50%)}
+.glow-study .pond-stops button[aria-pressed=true] {color:var(--red)}
+.match-pair {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.match-pair i {display:block;font:italic 1.35rem/1.2 var(--book);padding:.65em 0 .45em;border-top:1px solid var(--rule)}
+.match-pair output {display:block;line-height:3;margin:0}
+.match-study .pond-tools button:last-child,.terrain-study .pond-tools button:last-child,.clock-study .pond-tools button:last-child {text-decoration:none}
+.terrain-study canvas {cursor:ns-resize;touch-action:none}
+.terrain-study .pond-controls+.pond-controls {border-top:none}
+.terrain-study .pond-controls+div label {min-width:3.5em}
+.terrain-study .pond-controls+div output {min-width:8em}
+@media(max-width:650px){
+  .burn-story .burn-plate :is(.pond-tools,.pond-stops,.pond-controls,.burn-readings) {font-size:clamp(14px,4vw,17px);gap:.8em}
+  .burn-readings {margin-inline:var(--pad)}
+  .burn-readings output,.match-pair output,.burn-plate .pond-controls output {font-size:12px}
+  .match-pair {gap:3px}
+  .match-pair i {font-size:clamp(14px,4.35vw,20px)}
+  .match-pair i,.match-pair output {padding-left:12px}
+  .burn-plate .study-tail {margin-left:auto}
+  .burn-plate .pond-stops {flex-wrap:wrap}
+  .burn-story .clock-study .pond-tools {font-size:clamp(13px,3.6vw,16px)}
+}
+@media(max-width:390px){
+  .burn-readings {margin-inline:12px}
+  .burn-readings output {font-size:11px;margin-left:0}
+  .burn-story .burn-plate .pond-tools {margin-inline:12px;column-gap:.65em}
+}

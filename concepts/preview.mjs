@@ -12,7 +12,8 @@ createServer((req,res)=>{
   if(req.headers.host!==host || !['GET','HEAD'].includes(req.method))return res.writeHead(403).end();
   const path=req.url.split('?')[0];
   if(path==='/')return res.writeHead(302,{Location:'/concepts/index.html#ascii'}).end();
-  if(!/^\/(?:concepts\/[a-z-]+\.(?:css|js|html)|assets\/[\w-]+\/[\w.-]+\.(?:png|jpg|mp4|pdf|woff2))$/.test(path))
+  const rollFiles=['/parchment.js','/src/text-rippling.js','/vendor/three-0.160.0.module.min.js'];
+  if(!rollFiles.includes(path)&&!/^\/(?:concepts\/[a-z-]+\.(?:css|js|html)|assets\/[\w-]+\/[\w.-]+\.(?:png|jpg|mp4|pdf|woff2))$/.test(path))
     return res.writeHead(404).end();
   const file=new URL('.'+path,root);
   const info=statSync(file,{throwIfNoEntry:false});

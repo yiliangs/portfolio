@@ -134,6 +134,12 @@ const HEAT = {
   rewind: 4.4,      // playback speed of the reversed burn (1 = the burn's own timing)
   unburnRate: 3.0,  // heat/s the un-burned cells lose as they cool back to paper
 };
+
+// The lettering and the worked example use the same cutoff. The kernel
+// squares this weight before it adds the contributions of nearby letters.
+export function glowWeight(brightness) {
+  return Math.max(0, brightness - HEAT.glyphMin) / (1 - HEAT.glyphMin);
+}
 // How finely a lit glyph's ink box is sampled, in the roll's own uv. The kernel a source heats through is an
 // ellipse (d2 = du*du*3.5 + dv*dv < radius*radius), so it reaches radius/sqrt(3.5) in u and radius in v: one
 // sample per kernel the box spans is all the sheet can tell apart, and closer points land inside a neighbour's
@@ -169,11 +175,14 @@ const FRAG_COMMON = `
     float n01 = mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), n11 = mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x);
     return mix(mix(n00, n10, f.y), mix(n01, n11, f.y), f.z);
   }
+  // The section drawing can hold the depth of the slice still.
+  float paperHeight(vec2 uv, float travel, float depth){
+    vec3 p = vec3(uv * uSize * ${CONT_FREQ.toFixed(2)}, 0.0) + vec3(${CONT_DRIFT.map((d) => d.toFixed(3)).join(', ')}) * vec3(travel, travel, depth);
+    return (vnoise3(p) + vnoise3(p * 2.3 + 11.0) * 0.35) / 1.35;
+  }
   // the curve's width is measured in pixels through fwidth, so it stays a hairline whatever the roll's scale on screen
   float contour(vec2 uv){
-    vec3 p = vec3(uv * uSize * ${CONT_FREQ.toFixed(2)}, 0.0) + vec3(${CONT_DRIFT.map((d) => d.toFixed(3)).join(', ')}) * uT;
-    float f = (vnoise3(p) + vnoise3(p * 2.3 + 11.0) * 0.35) / 1.35;
-    float v = f * ${CONT_LEVELS.toFixed(1)};
+    float v = paperHeight(uv, uT, uT) * ${CONT_LEVELS.toFixed(1)};
     float k = abs(fract(v + 0.5) - 0.5) / max(fwidth(v), 1e-5);
     return 1.0 - smoothstep(${(CONT_HALF_W - 0.5).toFixed(2)}, ${(CONT_HALF_W + 0.5).toFixed(2)}, k);
   }
@@ -193,15 +202,18 @@ const FRAG_COMMON = `
     vec3 h = sampleSmooth(uv + jit);
     float rag = (fbm(uv * vec2(40.0, 70.0)) - 0.5);
     float f = h.r + rag * 0.12, ember = h.b; // r: continuous front field — heat, 1 once burned
-    float burned = smoothstep(0.86, 0.9, f);            // gone
-    float lip = smoothstep(0.62, 0.86, f) * (1.0 - burned); // thin black char at the torn edge
+    // Feather the cut over a screen pixel as the moving roll tilts.
+    // The old heat thresholds still locate the edge on the sheet.
+    float aa = clamp(0.55 * fwidth(f), 0.02, 0.085);
+    float burned = smoothstep(0.88 - aa, 0.88 + aa, f);
+    float lip = smoothstep(0.62 - aa, 0.86, f) * (1.0 - burned);
     float scorch = smoothstep(0.12, 0.62, f) * (1.0 - lip) * (1.0 - burned); // amber browning ahead
     vec3 amber = vec3(0.45, 0.24, 0.08), char = vec3(0.06, 0.05, 0.045), glow = vec3(1.0, 0.42, 0.08);
     vec3 col = mix(uGold, amber, scorch);
     col = mix(col, char, lip);
     col = mix(col, glow, clamp(ember * lip * 1.6 + ember * 0.25, 0.0, 1.0));
     float a = baseA * (1.0 - burned);
-    a = max(a, scorch * baseA * 1.4);
+    a = max(a, scorch * (baseA * 1.4 + 0.045));
     a = max(a, lip * 0.75);
     a = max(a, ember * lip * 0.95);
     return vec4(col, a);
@@ -209,6 +221,73 @@ const FRAG_COMMON = `
 `;
 const VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const VERT_W = `attribute float aW; varying vec2 vUv; varying float vW; void main(){ vUv = uv; vW = aW; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+
+export { FRAG_COMMON as parchmentShader, SHEET_W, SHEET_H, CONT_LEVELS };
+export const burnTiming = {ember: HEAT.emberS, idle: HEAT.idleS, rewind: HEAT.rewind, cooling: HEAT.unburnRate};
+
+// Both the live roll and the numbered study use this exact step. The
+// roll keeps its random grain. The study can hold it fixed for both runs.
+export function createHeatField(random = Math.random) {
+  const heat = new Float32Array(GW * GH), burnedAt = new Float32Array(GW * GH).fill(-1);
+  // per-cell flammability: paper is not uniform, so the front runs ahead in some grain and lags in others
+  const flam = new Float32Array(GW * GH); for (let k = 0; k < flam.length; k++) flam[k] = 0.55 + random() * 0.9;
+  const srcHeat = new Float32Array(GW * GH); // heat the sources put into each cell this step
+  // glowing glyphs are the heat: each lit point radiates into the sheet with its intensity, over a reach of
+  // HEAT.radius in v and radius/sqrt(3.5) in u. That is a couple of cells either way, so the sources scatter into
+  // the cells they can actually reach rather than every cell asking every source — the sheet's whole hero column
+  // can be alight without the per-frame cost following the glyph count.
+  const SRC_RI = Math.ceil(HEAT.radius / Math.sqrt(3.5) * GW), SRC_RJ = Math.ceil(HEAT.radius * GH);
+  function stepSources(dt, sources) {
+    srcHeat.fill(0);
+    if (!sources.length) return;
+    const R2 = HEAT.radius * HEAT.radius;
+    let peak = 0;
+    for (let s = 0; s < sources.length; s++) {
+      const g = sources[s], ci = g.u * GW - 0.5, cj = g.v * GH - 0.5;
+      const i0 = Math.max(0, Math.ceil(ci - SRC_RI)), i1 = Math.min(GW - 1, Math.floor(ci + SRC_RI));
+      const j0 = Math.max(0, Math.ceil(cj - SRC_RJ)), j1 = Math.min(GH - 1, Math.floor(cj + SRC_RJ));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const du = (i + 0.5) / GW - g.u, dv = (j + 0.5) / GH - g.v, d2 = du * du * 3.5 + dv * dv;
+        if (d2 >= R2) continue;
+        const prox = 1 - Math.sqrt(d2) / HEAT.radius;
+        const k = j * GW + i, put = srcHeat[k] + HEAT.rate * g.w * g.w * prox * prox * dt;
+        srcHeat[k] = put; if (put > peak) peak = put;
+      }
+    }
+    // Points that fall in one cell stack, and how many do is an artefact of the type: six around a headline
+    // letterform, one to a glyph of body type, several where two lines of it run close. So the field is normalised
+    // on what it delivers rather than on how many points delivered it — the hottest cell takes HEAT.peak of the
+    // named rate, whatever the ink. A lit paragraph then opens a wide front at the speed a lit word opens a narrow
+    // one, instead of a slow smoulder that never reaches the kindling point. Only ever scaled down: a single faint
+    // glyph still merely warms the paper.
+    const cap = HEAT.rate * HEAT.peak * dt;
+    if (peak > cap) { const s = cap / peak; for (let k = 0; k < GW * GH; k++) srcHeat[k] *= s; }
+  }
+  function stepHeat(dt, sources, t) {
+    const reach = HEAT.reach | 0, reachSq = HEAT.reach * HEAT.reach;
+    stepSources(dt, sources);
+    // radiators: burning (>= ignite) or fresh embers
+    const rad = [];
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const k = j * GW + i; const burned = burnedAt[k] >= 0; if (burned ? t - burnedAt[k] < HEAT.emberS : heat[k] >= HEAT.ignite) rad.push(k); }
+    const radGrid = new Set(rad);
+    let remaining = 0;
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+      const k = j * GW + i; if (burnedAt[k] >= 0) continue; remaining++;
+      let input = srcHeat[k];
+      if (rad.length) {
+        let s = 0;
+        for (let gy = -reach; gy <= reach; gy++) for (let gx = -reach; gx <= reach; gx++) { const ii = i + gx, jj = j + gy; if (ii < 0 || jj < 0 || ii >= GW || jj >= GH || (gx === 0 && gy === 0)) continue; const kk = jj * GW + ii; if (!radGrid.has(kk)) continue; const d2 = gx * gx + gy * gy; if (d2 > reachSq) continue; s += 1 - Math.sqrt(d2) / HEAT.reach; }
+        if (s > 0) input += HEAT.smolderRate * Math.min(s, 2.2) * dt;
+      }
+      if (heat[k] >= HEAT.ignite) input += HEAT.smolderRate * dt;
+      input *= flam[k];
+      if (input > 0) { heat[k] += input; if (heat[k] >= 1) { heat[k] = 1; burnedAt[k] = t; } }
+      else if (heat[k] > 0) { heat[k] = Math.max(0, heat[k] - HEAT.coolRate * dt); }
+    }
+    return remaining === 0;
+  }
+  return { heat, burnedAt, stepHeat, width: GW, height: GH, ignite: HEAT.ignite };
+}
 
 export function mount(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -226,9 +305,7 @@ export function mount(container) {
   const LEVELS = [[1, 0, 2, 1], [0, 3, 1, 0], [2, 1, 0, 1]];
   const halfTan = Math.tan((camera.fov / 2) * Math.PI / 180);
   let visH = 1, visW = 1; // world extents visible at z = 0
-  const heat = new Float32Array(GW * GH), burnedAt = new Float32Array(GW * GH).fill(-1);
-  // per-cell flammability: paper is not uniform, so the front runs ahead in some grain and lags in others
-  const flam = new Float32Array(GW * GH); for (let k = 0; k < flam.length; k++) flam[k] = 0.55 + Math.random() * 0.9;
+  const { heat, burnedAt, stepHeat } = createHeatField();
   const tex = new THREE.DataTexture(new Uint8Array(GW * GH * 4), GW, GH, THREE.RGBAFormat); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true;
   const uniforms = { uHeat: { value: tex }, uGrid: { value: new THREE.Vector2(GW, GH) }, uGold: { value: new THREE.Color(0xb68235) }, uHeal: { value: 0 }, uSheetA: { value: 0.06 }, uIso: { value: 0 }, uT: { value: 0 }, uSize: { value: new THREE.Vector2(W, H) }, uContour: { value: CONT_A } };
   const common = { uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: VERT };
@@ -383,7 +460,6 @@ export function mount(container) {
   // drag orbit on the platform: turn (about the sheet normal) and elevation offsets, with inertia, decaying back home
   let dTurn = 0, dTilt = 0, vTurn = 0, vTilt = 0, dragging = false;
   let sources = []; // [{u, v, w}] points sampled off the glowing glyphs' ink boxes; w = intensity 0..1
-  const srcHeat = new Float32Array(GW * GH); // heat the sources put into each cell this step
   let allGoneAt = -1, reversing = false, rewindT = 0;
   const px = tex.image.data;
 
@@ -399,60 +475,6 @@ export function mount(container) {
       else if (heat[k] > 0) { any = true; heat[k] = Math.max(0, heat[k] - HEAT.unburnRate * dt); }
     }
     if (!any) reversing = false;
-  }
-  // glowing glyphs are the heat: each lit point radiates into the sheet with its intensity, over a reach of
-  // HEAT.radius in v and radius/sqrt(3.5) in u. That is a couple of cells either way, so the sources scatter into
-  // the cells they can actually reach rather than every cell asking every source — the sheet's whole hero column
-  // can be alight without the per-frame cost following the glyph count.
-  const SRC_RI = Math.ceil(HEAT.radius / Math.sqrt(3.5) * GW), SRC_RJ = Math.ceil(HEAT.radius * GH);
-  function stepSources(dt) {
-    srcHeat.fill(0);
-    if (!sources.length) return;
-    const R2 = HEAT.radius * HEAT.radius;
-    let peak = 0;
-    for (let s = 0; s < sources.length; s++) {
-      const g = sources[s], ci = g.u * GW - 0.5, cj = g.v * GH - 0.5;
-      const i0 = Math.max(0, Math.ceil(ci - SRC_RI)), i1 = Math.min(GW - 1, Math.floor(ci + SRC_RI));
-      const j0 = Math.max(0, Math.ceil(cj - SRC_RJ)), j1 = Math.min(GH - 1, Math.floor(cj + SRC_RJ));
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        const du = (i + 0.5) / GW - g.u, dv = (j + 0.5) / GH - g.v, d2 = du * du * 3.5 + dv * dv;
-        if (d2 >= R2) continue;
-        const prox = 1 - Math.sqrt(d2) / HEAT.radius;
-        const k = j * GW + i, put = srcHeat[k] + HEAT.rate * g.w * g.w * prox * prox * dt;
-        srcHeat[k] = put; if (put > peak) peak = put;
-      }
-    }
-    // Points that fall in one cell stack, and how many do is an artefact of the type: six around a headline
-    // letterform, one to a glyph of body type, several where two lines of it run close. So the field is normalised
-    // on what it delivers rather than on how many points delivered it — the hottest cell takes HEAT.peak of the
-    // named rate, whatever the ink. A lit paragraph then opens a wide front at the speed a lit word opens a narrow
-    // one, instead of a slow smoulder that never reaches the kindling point. Only ever scaled down: a single faint
-    // glyph still merely warms the paper.
-    const cap = HEAT.rate * HEAT.peak * dt;
-    if (peak > cap) { const s = cap / peak; for (let k = 0; k < GW * GH; k++) srcHeat[k] *= s; }
-  }
-  function stepHeat(dt) {
-    const reach = HEAT.reach | 0, reachSq = HEAT.reach * HEAT.reach;
-    stepSources(dt);
-    // radiators: burning (>= ignite) or fresh embers
-    const rad = [];
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const k = j * GW + i; const burned = burnedAt[k] >= 0; if (burned ? t - burnedAt[k] < HEAT.emberS : heat[k] >= HEAT.ignite) rad.push(k); }
-    const radGrid = new Set(rad);
-    let remaining = 0;
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-      const k = j * GW + i; if (burnedAt[k] >= 0) continue; remaining++;
-      let input = srcHeat[k];
-      if (rad.length) {
-        let s = 0;
-        for (let gy = -reach; gy <= reach; gy++) for (let gx = -reach; gx <= reach; gx++) { const ii = i + gx, jj = j + gy; if (ii < 0 || jj < 0 || ii >= GW || jj >= GH || (gx === 0 && gy === 0)) continue; const kk = jj * GW + ii; if (!radGrid.has(kk)) continue; const d2 = gx * gx + gy * gy; if (d2 > reachSq) continue; s += 1 - Math.sqrt(d2) / HEAT.reach; }
-        if (s > 0) input += HEAT.smolderRate * Math.min(s, 2.2) * dt;
-      }
-      if (heat[k] >= HEAT.ignite) input += HEAT.smolderRate * dt;
-      input *= flam[k];
-      if (input > 0) { heat[k] += input; if (heat[k] >= 1) { heat[k] = 1; burnedAt[k] = t; } }
-      else if (heat[k] > 0) { heat[k] = Math.max(0, heat[k] - HEAT.coolRate * dt); }
-    }
-    if (remaining === 0 && allGoneAt < 0) allGoneAt = t;
   }
   function uploadHeat() {
     for (let k = 0; k < GW * GH; k++) { const b = burnedAt[k] >= 0; const ember = b ? Math.max(0, 1 - (t - burnedAt[k]) / HEAT.emberS) : 0; const o = k * 4; px[o] = (b ? 1 : heat[k]) * 255; px[o + 1] = b ? 255 : 0; px[o + 2] = ember * ember * 255; px[o + 3] = 255; }
@@ -492,7 +514,7 @@ export function mount(container) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
     // once lit, the sheet burns to completion whether or not the glyphs stay hot; only a fully burned sheet rewinds
     if (!reversing && allGoneAt >= 0 && t - allGoneAt > HEAT.idleS) { reversing = true; rewindT = -1; for (let k = 0; k < GW * GH; k++) if (burnedAt[k] > rewindT) rewindT = burnedAt[k]; }
-    if (reversing) { stepUnburn(dt); if (!reversing) { allGoneAt = -1; rewindMul = 1; } } else stepHeat(dt);
+    if (reversing) { stepUnburn(dt); if (!reversing) { allGoneAt = -1; rewindMul = 1; } } else if (stepHeat(dt, sources, t) && allGoneAt < 0) allGoneAt = t;
     cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
     // let go: inertia carries on briefly, then the platform parks wherever it landed
     // drag spins only about the sheet normal (the vertical axis); elevation stays at the home pose
@@ -563,7 +585,7 @@ export function mount(container) {
       };
       for (const g of glyphs) {
         if (g.glow < HEAT.glyphMin) continue;
-        const w = (g.glow - HEAT.glyphMin) / (1 - HEAT.glyphMin);
+        const w = glowWeight(g.glow);
         const a = project(g.x, g.y), b = project(g.x + g.w, g.y + g.h);
         const uLo = Math.min(a[0], b[0]), uHi = Math.max(a[0], b[0]), vLo = Math.min(a[1], b[1]), vHi = Math.max(a[1], b[1]);
         if (uHi < -0.05 || uLo > 1.05 || vHi < -0.05 || vLo > 1.05) continue;

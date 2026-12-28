@@ -51,10 +51,12 @@ function riverThumbnail(work,index){
   }
   const paper=banks.map((bank,i)=>`<g style="--step:${(i?1:-1)*100/height}%">${bank.map((d,n)=>
     `<path style="--strip:${n}" d="${d}"/>`).join('')}</g>`).join('');
+  return riverThumbnailArt(work,`<svg class="river-paper" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" shape-rendering="crispEdges" fill="var(--bg)">${paper}</svg>`);
+}
+
+function riverThumbnailArt(work,stencil=''){
   const art=work.image?`<img loading="lazy" src="${asset(work)}" alt="">`:planIllustration(work.slug);
-  return `<span class="river-thumb" data-work="${work.slug}" aria-hidden="true">${art}
-    <svg class="river-paper" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" shape-rendering="crispEdges" fill="var(--bg)">${paper}</svg>
-  </span>`;
+  return `<span class="river-thumb" data-work="${work.slug}" aria-hidden="true">${art}${stencil}</span>`;
 }
 
 // The two papers without cover images. One examines the width of an

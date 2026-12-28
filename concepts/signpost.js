@@ -191,7 +191,7 @@ function mountSignpost(leaf,credit,section){
     ${credit}
     <div class="pond-heading">
       <h2 id="title">The bright end <em>of the line</em></h2>
-      <time datetime="2026-04">April 2026</time>
+      <time datetime="2026-01">January 2026</time>
     </div>
     <p class="pond-lead">When you move the mouse away, keep an eye on the spot you leave behind.</p>
     <figure class="sign-live">

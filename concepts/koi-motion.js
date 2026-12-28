@@ -12,7 +12,7 @@ function mountMotionStory(leaf,credit,section){
     ${credit}
     <div class="pond-heading">
       <h2 id="title">The koi that <em>missed lunch</em></h2>
-      <time datetime="2026-12">December 2026</time>
+      <time datetime="2026-09">September 2026</time>
     </div>
     <nav class="pond-series" aria-label="Pond essays"><i>I · Swimming</i><a href="#river/tangents/koi-pond">II · Pixelation</a></nav>
     <p class="pond-lead">I’d have put my money on the gold one. It’s nearly six pixels closer to lunch.</p>

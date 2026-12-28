@@ -70,7 +70,7 @@ const selections = [
     video: 'hero.mp4'
   },
   {
-    name: 'Room Layout Solver', kind: 'Natalie', year: 2026,
+    name: 'Room Layout Solver', kind: 'Natalie',
     slug: 'room-layout-solver', image: 'hero.png', alt: 'A residential unit subdivided into rooms in Natalie',
     by: 'Yiliang Shao · Design and development · SOM',
     text: 'A bedroom might need to touch its bathroom, while a hallway can connect it to the living room. My solver divides an apartment into rooms, routes the hallways and checks the finished plan against both kinds of relationships.',

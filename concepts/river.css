@@ -83,6 +83,10 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-plate:has(.river-crossing)~.river-entries {animation-delay:.43s}
 .river-plate span {width:25vw;text-wrap:balance}
 .river-heading {position:relative;z-index:1}
+/* Centaur's g descends beyond the tight display line in Tangents. */
+@media(min-width:541px) {
+  .river-heading h2 {margin-bottom:.23em}
+}
 .river-views {display:flex;gap:1.25em;font:var(--minor);margin-top:.24em}
 .river-views button {display:flex;align-items:center;gap:.43em;min-height:44px;color:var(--accent)}
 .river-views button::before {content:"";width:.78em;height:.78em;background:linear-gradient(currentColor 60%,transparent 60%) 0 0 / 100% 38%}
@@ -276,7 +280,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
   /* The switch sits on the right here. Reserve its margin even when
      just one of the two views has a desktop scrollbar. */
   html:has(.river-spread) {scrollbar-gutter:stable}
-  .river-heading {width:100%;display:flex;align-items:center;justify-content:space-between}
+  .river-heading {width:100%;display:flex;align-items:center;justify-content:space-between;row-gap:.2em}
   .river-views {gap:.82em}
   .river-views button {min-width:42px;justify-content:center}
   .river-views button::before {display:none}

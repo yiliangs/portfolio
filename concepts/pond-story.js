@@ -1,5 +1,5 @@
 // Kept separate from the production data snapshot and the earlier studies.
-const pondStory={id:'pond-story',slug:'koi-pond',group:3,year:2026,image:'hero.png',
+const pondStory={id:'pond-story',slug:'koi-pond',group:3,year:2026,day:27,image:'hero.png',
   name:'Growing a koi from a riverbank',
   caption:'The koi were already there. The river started as a game of Minesweeper.'};
 
@@ -21,7 +21,7 @@ function mountPondStory(leaf,credit,section){
     ${credit}
     <div class="pond-heading">
       <h2 id="title">Growing a koi <em>from a riverbank</em></h2>
-      <time datetime="2026-12">December 2026</time>
+      <time datetime="2026-12-${pad(pondStory.day)}">December ${pondStory.day}, 2026</time>
     </div>
     <nav class="pond-series" aria-label="Pond essays"><a href="#river/tangents/swimming">I · Swimming</a><i>II · Pixelation</i></nav>
     <p class="pond-lead">My old portfolio had two islands, Research and Development. I’m still trying to figure out which one this essay would go on.</p>

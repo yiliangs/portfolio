@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>The fine print caught fire · The roll</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;1,6..72,400&amp;family=Lora:wght@400&amp;family=Cinzel:wght@400&amp;display=swap">
+  <style>
+    /* Keep the roll's original projection and typesetting inside its own viewport. */
+    * {box-sizing:border-box}
+    html {overflow:hidden;scrollbar-gutter:stable}
+    body {margin:0;padding-top:57px;color:#201f1d;background:#f3f2f2;font:17px/28px Lora,system-ui,sans-serif;text-wrap:pretty}
+    #paper {position:fixed;inset:0;opacity:.8;pointer-events:none}
+    main {--height:calc(min(74vh,100vh - 190px) * .72);background:radial-gradient(rgb(32 31 29 / 16%) 1px,transparent 1.1px) 22px 22px/44px 44px;
+      position:relative;min-height:calc(var(--height) + clamp(36px,6vh,80px));padding:0 clamp(20px,5vw,44px);text-align:center;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.2vh,22px)}
+    #anchor {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:var(--height);aspect-ratio:1/1.6;pointer-events:none}
+    p {margin:0}
+    .kicker {margin-bottom:12px;font-size:11px;line-height:14px;letter-spacing:.14em;text-transform:uppercase;color:#7d5411}
+    h1 {margin:0 auto;font:300 clamp(30px,8vw,58px)/1.06 Newsreader,Georgia,serif;letter-spacing:-.015em;max-width:13ch;text-wrap:balance}
+    .author {margin-top:clamp(8px,1.6vh,18px);font:italic 18px/24px Newsreader,Georgia,serif;color:#605d5d}
+    .note {max-width:34ch;padding:0 12px}
+    .folio {margin-bottom:10px;font:10px/28px Cinzel,serif;letter-spacing:.12em;color:#7d5411}
+    .folio::before,.folio::after {content:"";display:inline-block;width:1em;border-top:1px solid;vertical-align:middle;margin:0 .45em}
+    .bio {font-size:15px;line-height:1.55;color:#605d5d}
+  </style>
+</head>
+<body>
+  <div id="paper" aria-hidden="true"></div>
+  <main>
+    <div id="anchor" aria-hidden="true"></div>
+    <div>
+      <p class="kicker">Essays · Research</p>
+      <h1>The reasoning behind the building.</h1>
+      <p class="author">by Yiliang Shao</p>
+    </div>
+    <div class="note">
+      <p class="folio">i</p>
+      <p class="bio">I model buildings rather than draw them, and computation is how I bridge structure and design. The essays are what I make of the AI era; the papers back the tools next door, in mono.</p>
+    </div>
+  </main>
+  <script src="../src/text-rippling.js"></script>
+  <script type="module">
+    import {mount} from '../parchment.js';
+    const roll=mount(document.querySelector('#paper'));
+    const main=document.querySelector('main');
+    const anchor=document.querySelector('#anchor');
+    const panes=Array.from(main.querySelectorAll('h1,.bio'),el=>
+      new TextRippling(el,{effect:'glow',radius:200,wakeColor:'#b68235'}));
+    function fit(){
+      const {x,y,width:w,height:h}=anchor.getBoundingClientRect();
+      roll.setAnchor({x,y,w,h});
+      panes.forEach(pane=>pane.remeasure());
+    }
+    const observer=new ResizeObserver(fit);
+    observer.observe(main);
+    observer.observe(anchor);
+    fit();
+    function point(e){
+      const box=main.getBoundingClientRect();
+      roll.setTilt((e.clientX-box.left)/box.width-.5,(e.clientY-box.top)/box.height-.5,true);
+      if(e.pointerType==='touch')Object.assign(TextRippling.cursor.state,{x:e.clientX,y:e.clientY});
+    }
+    function leave(){
+      Object.assign(TextRippling.cursor.state,{x:-1e6,y:-1e6});
+      roll.setTilt(0,0,false);
+    }
+    main.onpointermove=main.onpointerdown=point;
+    main.onpointerleave=main.onpointercancel=leave;
+    main.onpointerup=e=>{if(e.pointerType==='touch')leave()};
+    window.addEventListener('blur',leave);
+
+    // A single reading supplies both the visible glow and the heat at the ink box.
+    let frame,lastRadius;
+    function light(now){
+      const s=.5-.5*Math.cos(now/3400*2*Math.PI);
+      const radius=Math.round(150+150*s);
+      if(radius!==lastRadius){
+        const rgb=[125+69*s,84+57*s,17+48*s].map(Math.round);
+        panes.forEach(pane=>pane.update({radius,wakeColor:'rgb('+rgb.join(',')+')'}));
+        lastRadius=radius;
+      }
+      const {w,h}=roll.layerSize();
+      const glyphs=[];
+      for(const pane of panes)for(const g of pane.litGlyphs(.2)){
+        if(g.w>0)glyphs.push({x:(g.x+.15*g.w)/w,y:(g.y+.3*g.h)/h,
+          w:.7*g.w/w,h:.48*g.h/h,glow:g.glow});
+      }
+      roll.setSources(glyphs);
+      frame=requestAnimationFrame(light);
+    }
+    frame=requestAnimationFrame(light);
+    window.addEventListener('pagehide',e=>{
+      if(e.persisted)return;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      panes.forEach(pane=>pane.destroy());
+      roll.destroy();
+    });
+  </script>
+</body>
+</html>
