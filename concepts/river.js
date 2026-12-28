@@ -66,17 +66,28 @@ function river(signal){
   const gridView=()=>new URLSearchParams(location.search).get('view')==='grid';
   queueMicrotask(()=>{initial=false});
   const onCover=()=>!current||current==='about-river';
-  function paint(){river.paint(seconds)}
+  // Pointer samples can arrive faster than the display refreshes. Drop every
+  // pellet along the path, then paint them together on the next frame.
+  let dirty=false;
+  function paint(){dirty=false;river.paint(seconds)}
+  function requestPaint(){
+    dirty=true;
+    if(!frame)frame=requestAnimationFrame(advance);
+  }
+  function layoutKey(about,bottom){
+    return [canvas.clientWidth,canvas.clientHeight,devicePixelRatio,compact.matches,about,bottom].join('/');
+  }
   function size(){
+    if(!onCover())return;
     const about=current==='about-river';
     const bottom=about?intro.offsetTop+intro.offsetHeight:0;
-    const layout=[canvas.clientWidth,canvas.clientHeight,devicePixelRatio,compact.matches,about,bottom].join('/');
+    const layout=layoutKey(about,bottom);
     if(lastSize===layout)return;
     lastSize=layout;
     crossing?.remove();
     crossing=null;
     const reach=about?profileBanks(compact.matches,bottom,canvas.clientHeight):null;
-    river.resize(devicePixelRatio,reach);
+    river.resize(devicePixelRatio,reach,seconds);
     paint();
   }
   function changeReach(about,animate){
@@ -108,8 +119,14 @@ function river(signal){
   }
   function advance(now){
     frame=0;
-    if(!onCover()||paused||document.hidden||signal.aborted)return;
-    if(stamp==null||now-stamp>=32){
+    if(!onCover()||document.hidden||signal.aborted)return;
+    if(paused){
+      if(dirty)paint();
+      return;
+    }
+    if(!lastSize){size();stamp=now}
+    const interval=press||river.remaining?15:32;
+    if(dirty||stamp==null||now-stamp>=interval){
       seconds+=stamp==null?0:Math.min(now-stamp,80)/1000;
       stamp=now;
       paint();
@@ -118,11 +135,12 @@ function river(signal){
   }
   function playback(){
     cancelAnimationFrame(frame);
+    frame=0;
     stamp=null;
     pause.setAttribute('aria-label',paused?'Play river':'Pause river');
     pause.title=pause.getAttribute('aria-label');
     pause.innerHTML=`<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="${paused?'M3 1v14l11-7z':'M3 2h3v12H3zm7 0h3v12h-3z'}"/></svg>`;
-    if(onCover()&&!returning&&!paused&&!document.hidden)frame=requestAnimationFrame(advance);
+    if(onCover()&&!returning&&(!paused||dirty)&&!document.hidden)frame=requestAnimationFrame(advance);
   }
   function locate(e){
     const r=canvas.getBoundingClientRect();
@@ -135,12 +153,17 @@ function river(signal){
     if(!river.inWater(x,y))return;
     press={id:e.pointerId,x,y};
     canvas.setPointerCapture(e.pointerId);
-    if(river.feed(x,y))paint();
+    if(river.feed(x,y))requestPaint();
   };
+  // A fast flick can still start browser momentum and swallow the next
+  // tap even when the document is exactly one screen tall.
+  canvas.addEventListener('touchmove',e=>{
+    if(press&&!current&&e.touches.length===1&&e.cancelable)e.preventDefault();
+  },{passive:false,signal});
   canvas.onpointermove=e=>{
     if(!e.isPrimary)return;
     const [x,y]=locate(e);
-    canvas.style.cursor=river.inWater(x,y)?'crosshair':'default';
+    if(e.pointerType==='mouse')canvas.style.cursor=river.inWater(x,y)?'crosshair':'default';
     if(!press||press.id!==e.pointerId)return;
     const dx=x-press.x,dy=y-press.y;
     const distance=Math.hypot(dx,dy);
@@ -154,7 +177,7 @@ function river(signal){
       press.y+=sy;
       if(river.feed(press.x,press.y))changed=true;
     }
-    if(changed)paint();
+    if(changed)requestPaint();
   };
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
     if(press?.id===e.pointerId)press=null;
@@ -176,7 +199,9 @@ function river(signal){
   });
   document.addEventListener('visibilitychange',playback,{signal});
   reduced.addEventListener('change',()=>{paused=reduced.matches;playback()},{signal});
-  size();playback();
+  // A deep link can open directly on a story. The observer will measure
+  // the hidden cover, but its drawing can wait until the first trip home.
+  playback();
 
   function navigate(key){
     if(key==='about'&&current.startsWith('about-'))return;
@@ -203,6 +228,7 @@ function river(signal){
     if(next&&group<0&&!['index','about','about-river','about-prints','about-words','about-drawing'].includes(parts[0]))return;
     const piece=parts[1]&&findWork(parts[1]);
     const old=findWork(current.split('/')[1]);
+    if(!current&&!initial&&!lastSize)size();
     const skyTrip=!initial&&!reduced.matches&&
       ((!current&&next==='about')||(current==='about'&&!next));
     if(!skyTrip){
@@ -224,7 +250,7 @@ function river(signal){
     returning?.remove();
     returning=null;
     window.scrollTo(0,0);
-    if(!next&&spread&&!reduced.matches){
+    if(!next&&spread&&!reduced.matches&&lastSize===layoutKey(false,0)){
       returning=spread.reverse(river.banks(),()=>{
         returning.remove();
         returning=null;
@@ -244,6 +270,7 @@ function river(signal){
     if(wasAbout!==(current==='about-river')){
       changeReach(!wasAbout,!reduced.matches&&(wasAbout?!next:opening));
     }
+    if(onCover())size();
     playback();
     if(skyTrip){
       const up=current==='about';

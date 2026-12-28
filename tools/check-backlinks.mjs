@@ -29,7 +29,7 @@ import { JSDOM } from 'jsdom';
 import { placeLanding } from '../landing-grid.js';
 import { DC_SOURCE, readLogicSource, readEntries, readTable, readNumber, readLiteral, registerOf } from './dc-data.mjs';
 
-const BUILT = 'app.js';
+const BUILT = 'dist/pond.html';
 const COLUMNS = 22; // grid lines run 1..COLUMNS+1
 const HEADER = 57; // the sticky header, so the first visible row starts under it
 const ROW = 44;

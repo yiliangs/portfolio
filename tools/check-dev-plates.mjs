@@ -29,7 +29,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { DC_SOURCE, readLogicSource, readEntries, readTable, readNumber, registerOf } from './dc-data.mjs';
 
-const BUILT = 'app.js';
+const BUILT = 'dist/pond.html';
 
 // The two sheets issue #40 records, the one issue #48 adds, and the three that replaced the last of
 // the original filler under #60. They are named here because their absence is the one failure this

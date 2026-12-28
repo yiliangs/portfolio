@@ -140,8 +140,16 @@ let page;
 
 function render() {
   if(publicSite && location.hash.startsWith('#/')){
-    location.replace('./pond.html'+location.search+location.hash);
-    return;
+    const slug=location.hash.slice(2);
+    if(/^cv(?:\/(?:serif|mono))?$/.test(slug)){
+      location.replace('./cv.html');
+      return;
+    }
+    const work=bySlug(slug);
+    const section={writing:'research',tooling:'practice'};
+    const route=work?typeNames[work.group].toLowerCase()+'/'+slug:
+      Object.hasOwn(section,slug)?section[slug]:'';
+    history.replaceState(history.state,'','#river'+(route?'/'+route:''));
   }
   const [key,...parts]=location.hash.slice(1).split('/');
   const id=publicSite?'river':key;

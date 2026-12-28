@@ -84,7 +84,7 @@ bird.y += clearance</code></pre>
       ${choices('Transition layers',[['trip','Both pages'],['mist','Ink alone'],['even','No scatter']])}
       <canvas width="800" height="480" aria-label="The river breaks up into dark streaks where the clouds will be. The words of the introduction appear as the streaks thin out."></canvas>
       ${controls('Frame of the trip between Home and About',48,0,true)}
-      ${cap(4,'Play the trip once, then try Ink alone. Watch the upper right corner. Reverse will take you back from wherever you are. The trip takes about 1.14 seconds on the site.')}
+      ${cap(4,'Play the trip once, then try Ink alone. Watch the upper right corner. Reverse will take you back from wherever you are. The trip takes about 1.14 seconds with a mouse and half a second on a phone.')}
     </figure>
     <p>Stop at frame zero and switch between <em>Both pages</em> and <em>Ink alone</em>. The river has exactly the same bends. Try finding a fish in the second one.</p>
     <p>The river on the homepage knows how far each square is from either bank. Take the smaller of those two numbers. It’s positive in the water and negative on land. That gives me the whole river, down to the little chips along the shore, with every last fish taken out.</p>

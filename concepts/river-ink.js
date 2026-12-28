@@ -38,16 +38,17 @@ function pixelRiver(canvas){
     {offset:.628,size:.69,base:239,ink:148,fins:182,
       patches:[[.124,-.046,.086,.063],[.275,.094,.093,.064],[.31,.024,.075,.057],[.474,-.03,.111,.052],[.546,.015,.051,.025]]}
   ];
-  const pigments=fish.map(makePigment);
+  let pigments;
   let cols,rows,step,depth,ground,bank,joinedBank,marks,backdrop,tracks,length,scale,lastTime=0;
   let relief,aspect,stream,terrainTick,landLight,detail,split,subcells,upperBank,lowerBank;
   const finePitch=.5;
   const anchors=[];
   const pulses=[],food=[],diversions=[];
   const steps=46;
-  function resize(dpr=1,reach=null){
+  function resize(dpr=1,reach=null,time=0){
     const {width,height}=canvas.getBoundingClientRect();
     if(!width||!height)return;
+    pigments??=fish.map(makePigment);
     scale=min(2,dpr);
     // Align each square to physical pixels, including at fractional device scales.
     step=Math.round(max(5,min(width/98,height/64))*scale)/scale;
@@ -93,7 +94,7 @@ function pixelRiver(canvas){
     makeRelief();
     makeJoiningTones();
     terrainTick=-1;
-    shadeTerrain(0);
+    shadeTerrain(time);
     tracks=fish.map((_,i)=>makeTrack((reach?.route||route).map(([x,y],j)=>[
       x+.013*sin(j*1.45+i*2),
       y+.027*cos(j*1.33+i*3)+(!reach&&cols<rows?.025:0)
@@ -214,20 +215,31 @@ function pixelRiver(canvas){
   function valleyFloor(){
     // Find the closest point on either bank. All water, including the
     // detached pixels in the dither, shares the same zero elevation.
-    const shore=[];
-    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-      const k=j*cols+i;
-      if(!depth[k])continue;
-      if((i&&!depth[k-1])||(i+1<cols&&!depth[k+1])||
-         (j&&!depth[k-cols])||(j+1<rows&&!depth[k+cols]))shore.push({i,j});
+    // The closest water in a column is the closest vertically. Two
+    // sweeps per column let the final search skip entire shorelines.
+    const vertical=new Float32Array(cols*rows);
+    for(let i=0;i<cols;i++){
+      let distance=Infinity;
+      for(let k=i;k<depth.length;k+=cols){
+        distance=depth[k]?0:distance+1;
+        vertical[k]=distance;
+      }
+      distance=Infinity;
+      for(let k=depth.length-cols+i;k>=0;k-=cols){
+        distance=depth[k]?0:distance+1;
+        vertical[k]=min(vertical[k],distance);
+      }
     }
     const elevation=new Float32Array(cols*rows);
     const unit=min(cols,rows)/90;
     for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
       const k=j*cols+i;
       if(depth[k])continue;
-      let squared=Infinity;
-      for(const p of shore)squared=min(squared,(i-p.i)**2+(j-p.j)**2);
+      let squared=vertical[k]**2;
+      for(let d=1;d<cols&&d*d<squared;d++){
+        if(i>=d)squared=min(squared,d*d+vertical[k-d]**2);
+        if(i+d<cols)squared=min(squared,d*d+vertical[k+d]**2);
+      }
       const distance=Math.sqrt(squared);
       // Follow the bank first. Farther inland, broad spurs and saddles
       // break up the continuous slope.
@@ -287,9 +299,22 @@ function pixelRiver(canvas){
       b.fillRect(k%cols,floor(k/cols),1,1);
     }
   }
+  // Nearby samples reuse the same four noise corners. Keep a bounded
+  // window and verify both coordinates when the current wraps a slot.
+  const noiseX=new Int32Array(128*128);
+  const noiseY=new Int32Array(128*128);
+  const noiseValue=new Float64Array(128*128);
+  noiseValue.fill(-1);
+  function corner(x,y){
+    const k=(x&127)+((y&127)<<7);
+    if(noiseX[k]===x&&noiseY[k]===y&&noiseValue[k]>=0)return noiseValue[k];
+    noiseX[k]=x;
+    noiseY[k]=y;
+    return noiseValue[k]=hash(x,y);
+  }
   function noise(x,y){
     const i=floor(x),j=floor(y),u=ease(x-i),v=ease(y-j);
-    return 2*mix(mix(hash(i,j),hash(i+1,j),u),mix(hash(i,j+1),hash(i+1,j+1),u),v)-1;
+    return 2*mix(mix(corner(i,j),corner(i+1,j),u),mix(corner(i,j+1),corner(i+1,j+1),u),v)-1;
   }
   // Re-sample a periodic Catmull-Rom curve by arc length so the fish keep
   // their speed and proportions through turns, even on a portrait screen.
@@ -423,7 +448,7 @@ function pixelRiver(canvas){
       }
     }
     if(body.target)body.returnAt=null;
-    const home=cruise(i,time);
+    const home=body.target?null:cruise(i,time);
     if(body.returnAt!==null){
       // Ease back onto the ordinary arc only when the head is already nearby.
       const f=ease((time-body.returnAt)/1.5);
@@ -512,6 +537,9 @@ function pixelRiver(canvas){
     }
     return painted;
   }
+  // A joint often revisits the same tile as its neighbours. Reuse those
+  // records across the school, clearing only the tiles touched by this fish.
+  const cells=[],tiles=[];
   function swimmer(i,time){
     const size=bodyLength(i);
     const {head,headings}=diversions[i]||cruise(i,time);
@@ -530,7 +558,7 @@ function pixelRiver(canvas){
     // The spine sweeps a chain of overlapping discs. Its distance field
     // extends beyond the nose and tail so the bank can move before contact.
     const blend=min(6.6,3+size*.19);
-    const cells=new Map();
+    let touched=0;
     for(const {x,y,tx,ty,u} of joints){
       const bodyRadius=size*(u<.19?.119*Math.sqrt(max(0,1-((u-.19)/.19)**2)):
         .024+.095*(1-ease((u-.19)/.55)));
@@ -542,11 +570,8 @@ function pixelRiver(canvas){
           const dx=ix+.5-x,dy=iy+.5-y;
           const dist=dx*dx+dy*dy;
           if(split[k]&&dist>(size*.21+1.3)**2)continue;
-          let cell=cells.get(k);
-          if(!cell){
-            cell={dist:Infinity,skin:Infinity};
-            cells.set(k,cell);
-          }
+          const cell=cells[k]??={dist:Infinity,skin:Infinity,u:0,v:0};
+          if(cell.dist===Infinity)tiles[touched++]=k;
           if(bank[k]<blend)cell.skin=min(cell.skin,Math.sqrt(dist)-bodyRadius);
           if(dist>=cell.dist)continue;
           cell.dist=dist;
@@ -556,8 +581,10 @@ function pixelRiver(canvas){
       }
     }
     let count=0,sx=0,sy=0;
-    for(const [k,cell] of cells){
+    for(let n=0;n<touched;n++){
+      const k=tiles[n],cell=cells[k];
       const {u,v,skin}=cell;
+      cell.dist=cell.skin=Infinity;
       const x=k%cols,y=floor(k/cols);
       // Polynomial smooth union of two signed distances. The bridge narrows
       // to a point as the gap approaches half the blending radius.

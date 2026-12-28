@@ -4,7 +4,7 @@
 // Run with `npm run profile:pond` (or `node tools/profile-pond.mjs --help` for the options).
 //
 // How it works, with no dependency beyond what Node and the machine already have:
-// - A small node:http server serves the pond archive (pond.html, app.js, pond.js and the rest) from the repo root,
+// - A small node:http server serves the local pond preview (dist/pond.html, pond.js and the rest) from the repo root,
 //   with COOP/COEP headers so the page is cross-origin isolated and performance.now() resolves to 5 us instead of
 //   100 us.
 // - Requests for /pond.js get pond.js rewritten on the fly; the file on disk is never touched. The rewrite times
@@ -140,7 +140,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 const pondSrc = instrumentedPond();
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const file = resolve(ROOT, '.' + (path === '/' ? '/pond.html' : path));
+  const file = resolve(ROOT, '.' + (path === '/' ? '/dist/pond.html' : path));
   const head = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'credentialless', 'Cache-Control': 'no-store' };
   if (path === '/pond.js') { res.writeHead(200, { ...head, 'Content-Type': 'text/javascript' }); res.end(pondSrc); return; }
   if (!(file === ROOT || file.startsWith(ROOT + sep)) || !existsSync(file)) { res.writeHead(404, head); res.end(); return; }

@@ -1,8 +1,7 @@
 // Guards the CV page from both ends.
 //
-// pond.html and app.js are generated from design/Portfolio.dc.html, so the first half of this file
-// asks the shipped artefact whether the CV view is compiled in, whether it reads cv.json, and
-// whether any placeholder contact or dead cv.pdf link survived into what the browser downloads.
+// Both versions come from design/Portfolio.dc.html. Check the local portal's
+// two registers and scan both outputs for private data and placeholder links.
 //
 // The second half exercises the typesetting itself. The rules in cvModel() are a port of
 // templates/resume.typ and lib/style.typ from the private curriculum-vitae repository, and a port
@@ -20,9 +19,9 @@ import { JSDOM } from 'jsdom';
 import { sourcePath } from './export-cv.mjs';
 
 const read = (name) => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
-const app = read('app.js');
-const html = read('pond.html');
-const built = { 'app.js': app, 'pond.html': html };
+const html = read('dist/pond.html');
+const app = html.slice(html.lastIndexOf('<script>'));
+const built = { 'cv.html': read('cv.html'), 'dist/pond.html': html };
 
 // the logic class, lifted out of the design source and given the globals it constructs against: the
 // two it extends and the two browser objects its state field reads at construction (the viewport
@@ -41,7 +40,7 @@ function logic() {
 const flatten = (parts) => parts.map((p) => p.t).join('');
 const bolded = (parts) => parts.filter((p) => p.w === '600').map((p) => p.t);
 
-test('the built site carries both CV views and reads cv.json', () => {
+test('the local portal carries both CV views and reads cv.json', () => {
   assert.ok(app.includes("fetch('./cv.json')"), 'app.js never fetches cv.json');
   assert.ok(app.includes('"data-screen-label": "CV"'), 'app.js has no main labelled CV');
   assert.ok(app.includes('"data-screen-label": "CV mono"'), 'app.js has no main labelled CV mono');
@@ -76,7 +75,7 @@ test('each register is opened from its own side of the site', () => {
   assert.deepEqual(contact.map((el) => el.textContent.trim()), ['email', 'github', 'cv']);
 });
 
-test('the built site carries the CV stylesheet the page needs', () => {
+test('the local portal carries the CV stylesheet the page needs', () => {
   assert.ok(html.includes('.cv-row'), 'pond.html lost the CV entry-row rule');
   assert.ok(html.includes('@media print'), 'pond.html lost the print rules');
   assert.ok(html.includes('[data-print="hide"]'), 'pond.html lost the print hook for the fixed layers');

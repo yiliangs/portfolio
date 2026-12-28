@@ -9,7 +9,15 @@
   --caption:italic clamp(19px,1.85vw,39px)/1.06 var(--book);
   --minor:400 clamp(17px,1.5vw,30px)/1 var(--book);
 }
-.river main {min-height:450px}
+/* Home is a single drawing. Keep native scrolling on every reading page. */
+html:has(body.river main:not(.reading,.profiling)),
+body.river:has(main:not(.reading,.profiling)) {overflow:hidden;overscroll-behavior:none}
+.river main:not(.reading,.profiling) {height:100dvh;min-height:0;touch-action:pinch-zoom}
+.river main:not(.reading,.profiling) .current {touch-action:pinch-zoom}
+@media(max-height:450px) {
+  body.river {--top:10px}
+  .river .river-cover nav {top:max(52px,16.5%)}
+}
 [data-portfolio="river"] .river-type {display:none}
 [data-portfolio="river"] .sky .about-contact {flex-wrap:wrap;row-gap:.6em}
 .river-cover {position:absolute;inset:0;isolation:isolate}
@@ -42,7 +50,7 @@
 .river-type:focus-within {outline:1px solid}
 
 .river main.reading {min-height:100svh;height:auto;overflow:clip;background:var(--bg)}
-.river .reading .river-cover {visibility:hidden;height:100svh}
+.river .reading .river-cover {visibility:hidden;height:100dvh}
 /* A long list adds a scrollbar. Keep the hidden river on the same grid
    as the homepage so the resize observer doesn't interrupt either trip. */
 .river .reading .river-cover:not(.at-profile) {width:100vw}

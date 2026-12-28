@@ -32,7 +32,7 @@ ${meta}
 </head><body>
 <header><a href="/">Yiliang Shao</a><a href="/research/">Research index</a></header>
 <main>${body}</main>
-<footer><a href="/#/cv">Curriculum vitae</a><a href="${author.sameAs[0]}">ORCID</a><a href="${author.sameAs[1]}">GitHub</a></footer>
+<footer><a href="/cv.html">Curriculum vitae</a><a href="${author.sameAs[0]}">ORCID</a><a href="${author.sameAs[1]}">GitHub</a></footer>
 </body></html>\n`;
 }
 

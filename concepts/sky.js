@@ -7,7 +7,7 @@ function mountSky(leaf,arrow){
       <h2>I’m <em>Yiliang Shao.</em></h2>
       <p>I build software for architects at Skidmore, Owings &amp; Merrill in Chicago. I created <a href="#river/practice/natalie">Natalie</a>, the firm’s computational design platform, and lead its development.</p>
       <p>I’m interested in the decisions we make when we draw, and the ones our tools quietly make for us. I <a href="#river/research">study</a> some of them and <a href="#river/essays">write</a> about others.</p>
-      <div class="about-contact"><a href="mailto:yiliangsh@gmail.com">yiliangsh@gmail.com ${arrow}</a><a href="https://github.com/yiliangs">GitHub ${arrow}</a>${publicSite?'<a href="./pond.html#/cv">CV '+arrow+'</a><a href="./pond.html">Pond archive '+arrow+'</a>':''}</div>
+      <div class="about-contact"><a href="mailto:yiliangsh@gmail.com">yiliangsh@gmail.com ${arrow}</a><a href="https://github.com/yiliangs">GitHub ${arrow}</a>${publicSite?'<a href="./cv.html">CV '+arrow+'</a>':''}</div>
     </div>
     <button class="flow" type="button"></button>
   </section>`);
@@ -21,14 +21,7 @@ function skyRenderer(sky,study){
   const clamp=x=>max(0,min(x,1));
   const mix=(a,b,t)=>a+(b-a)*t;
   const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
-  let seed=481;
-  function rand(){seed=seed*16807%2147483647;return seed/2147483647}
-  const noise=Array.from({length:65536},()=>rand()-.5);
-  const hash=(x,y)=>noise[(x&255)+((y&255)<<8)];
-  function field(x,y){
-    const i=floor(x),j=floor(y),u=smooth(x-i),v=smooth(y-j);
-    return mix(mix(hash(i,j),hash(i+1,j),u),mix(hash(i,j+1),hash(i+1,j+1),u),v);
-  }
+  const {hash}=skyNoise();
   const period=24;
   let pitch,cols,rows,stamp,back,density,texture,clear;
 
@@ -117,6 +110,21 @@ function skyRenderer(sky,study){
   const paper=document.createElement('canvas');
   const ink=paper.getContext('2d');
   let last,raf,time=10.6,paused=reduced.matches;
+  let worker,busy=false,ready=false,generation=0,lastSize;
+  // Still plates and reduced motion need their complete first frame synchronously.
+  if(!paused&&skySource&&typeof Worker!=='undefined'){
+    try{
+      worker=new Worker(skySource);
+      worker.onmessage=({data})=>present(data);
+      worker.onerror=()=>{
+        worker.terminate();
+        worker=null;
+        busy=false;
+        stamp=-1;
+        if(back)atmosphere(time);
+      };
+    }catch{worker=null}
+  }
   sky.addEventListener('pointerenter',point,{signal});
   sky.addEventListener('pointermove',point,{signal});
   sky.addEventListener('pointerdown',point,{signal});
@@ -134,6 +142,12 @@ function skyRenderer(sky,study){
     if(!W||!H)return;
     const copy=sky.querySelector('.sky-copy');
     const copyEnd=copy.offsetTop+copy.offsetHeight-cloud.offsetTop;
+    const right=copy.offsetLeft+copy.offsetWidth-cloud.offsetLeft;
+    const size=[W,H,dpr,copyEnd,right].join('/');
+    if(lastSize===size)return;
+    lastSize=size;
+    generation++;
+    ready=false;
     clear=max(.836,copyEnd/H+.061);
     const ratio=(W/H)/(5/3);
     // Limit growth to keep open sky between the banks at either extreme.
@@ -161,7 +175,7 @@ function skyRenderer(sky,study){
     texture=new Float32Array(cols*rows);
     const short=min(W,H);
     radius=flightRadius(short,dpr);
-    copyRight=(copy.offsetLeft+copy.offsetWidth-cloud.offsetLeft)*dpr/pitch+3;
+    copyRight=right*dpr/pitch+3;
     copyBottom=copyEnd*dpr/pitch+3;
     resetFlock();
     stamp=-1;
@@ -177,64 +191,28 @@ function skyRenderer(sky,study){
     [.893,.255,.209,.221,.112,.091,.198,-.012,.006],
     [.83,.867,.357,.331,.131,.097,-.095,-.09,-.032]
   ];
+  // Keep just one cloud calculation in flight. Slow devices can skip
+  // cloud ticks without holding back pointer input or the flight clock.
   function atmosphere(t){
     const tick=floor(t*8);
-    if(tick===stamp)return;
+    if(tick===stamp||busy)return;
     stamp=tick;
-    const phi=tick*2*PI/(period*8);
-    const dx=.018*sin(phi),dy=.006*cos(phi);
-    const bits=back.data;
-    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-      const k=j*cols+i,x=i/cols,y=j/rows;
-      const ax=.6+(x-.6)*sx+dx,by=.56+(y-.56)*sy+dy;
-      // Shear the small eddies with height. Broad lifting currents bend
-      // the wisps first so the fine detail follows the larger forms.
-      const lift=field(ax*6,by*9);
-      const v=by+.039*lift+.009*field(ax*15,by*14);
-      const u=ax+.092*field(ax*4,v*12)+.038*field(ax*11,v*25);
-      const swell=field(u*12,v*15)+.57*field(u*24,v*33)+.27*field(u*47,v*62);
-      const streak=field(ax*6+dx,v*47)+.52*field(ax*12,v*99)+.26*field(ax*28,v*164);
-      const speck=hash(i,j);
-      let depth=-2,level=0,runOut=0;
-      for(const bank of layout){
-        const d=u-bank[0];
-        const run=d/(d<0?bank[2]:bank[3]);
-        if(Math.abs(run)>1.42)continue;
-        const h=v-bank[1]-bank[6]*d;
-        const z=h/(h<0?bank[4]:bank[5]);
-        const width=1-Math.abs(run);
-        const plume=1-Math.abs(z)+.47*swell+.19*lift;
-        const value=min(width*1.35,plume)-.35*Math.abs(run*z)
-          +(.29+.46*Math.abs(run))*streak+.14*swell;
-        if(value>depth){depth=value;level=z;runOut=run}
-      }
-      const far=field(ax*5-dx,19*by)+.5*field(10*ax,38*by+dy);
-      const horizon=max(1-(1-y)*sy*6.7,1-y*sy*9.8,1-Math.abs(y-.31)*sy*14-Math.abs(x-.56)*sx*5.2);
-      const distanceHaze=smooth((horizon+.68*far+.26*streak+.18)/1.44)*smooth((x-.29)/.39+y);
-      const behind=26*distanceHaze;
-      const thickness=1-.68*smooth((x+dx-.47)/.26)*smooth((y+dy-.695)/.115);
-      const fringe=smooth((Math.abs(runOut)-.55)/.61);
-      const haze=.52*smooth((depth+.38)/.67);
-      const core=smooth((depth+.08)/.39);
-      const mask=clamp(core+4*speck*core*(1-core))*(1-.72*fringe);
-      const edge=smooth((x-.02)/.083)*smooth((1.01-x)/.084);
-      const open=clamp(smooth((x-.39)/.136)+smooth((y-.715)/.097));
-      const cover=open*thickness*edge*(1-(1-haze)*(1-mask));
-      density[k]=smooth((cover-.045)/.81);
-      const shadow=clamp(.34+.32*level+.39*depth+.34*swell+.12*streak);
-      // More of the vapour is on the near side in the shaded folds.
-      // Keep the little openings anchored to the cloud, not to each bird.
-      texture[k]=.54*(shadow-.57)+.73*field(u*66,v*99)+.32*speck;
-      const face=10+74*shadow;
-      const body=mix(mix(behind,29,haze),face,mask);
-      const tone=mix(behind,body,thickness*(.58+.42*edge))*open;
-      const shade=11*floor(tone/11+.5+speck);
-      const base=245+speck*2;
-      bits[k*4]=base-shade*1.05;
-      bits[k*4+1]=base-1-shade;
-      bits[k*4+2]=base-6-shade*.91;
-      bits[k*4+3]=255;
+    const job={tick,period,cols,rows,layout,sx,sy,generation};
+    if(worker){
+      busy=true;
+      worker.postMessage(job);
+    }else present(drawClouds(job));
+  }
+  function present(result){
+    busy=false;
+    if(result.generation!==generation){
+      atmosphere(time);
+      return;
     }
+    density=result.density;
+    texture=result.texture;
+    back.data.set(result.bits);
+    ready=true;
     ink.putImageData(back,0,0);
     bg.drawImage(paper,0,0,cols*pitch,rows*pitch);
   }
@@ -439,9 +417,11 @@ function skyRenderer(sky,study){
     atmosphere(time);
     flight(time,dt);
   }
+  const touch=matchMedia('(pointer:coarse)');
   function tick(now){
-    if(last===undefined||now-last>32){
-      const dt=last===undefined?0:min(.09,(now-last)/1000);
+    if(last===undefined||now-last>=15){
+      const pace=touch.matches?1.25:1;
+      const dt=last===undefined?0:min(.12,pace*(now-last)/1000);
       time=(time+dt)%period;
       last=now;
       paint(dt);
@@ -465,13 +445,14 @@ function skyRenderer(sky,study){
   sync();
   function cloudMap(){
     // A navigation click can precede the first ResizeObserver callback.
-    if(!back)resize();
+    resize();
     const rect=cloud.getBoundingClientRect();
-    return {top:rect.top,pitch,cols,rows,bits:back.data};
+    return {top:rect.top,pitch,cols,rows,get bits(){return ready?back.data:null}};
   }
   return {cloudMap,stop(){
     controller.abort();
     observer.disconnect();
+    worker?.terminate();
     cancelAnimationFrame(raf);
   }};
 }
@@ -502,10 +483,7 @@ function riverToSky(main,home,sky,up,done){
     const index=min(home.rows-1,floor(y/step))*cols+min(cols-1,floor(x/step));
     const shore=min(upperBank[index],lowerBank[index])/home.rows;
     depth[k]=1.55*shore/(.14+Math.abs(shore));
-    const row=floor((y-sky.top*scale)/sky.pitch);
-    const col=min(sky.cols-1,floor(x/sky.pitch));
-    const cloudInk=row<0||row>=sky.rows?0:245-sky.bits[4*(row*sky.cols+col)];
-    target[k]=max(-1,min(1,(cloudInk-34)/34));
+    target[k]=-1;
     const seed=sin(i*121.13+j*47.83)*12345.67;
     // Keep neighboring squares together along the current. The short
     // horizontal streaks thin out before the darkest cloud cores.
@@ -514,6 +492,22 @@ function riverToSky(main,home,sky,up,done){
     pixels[4*k]=pixels[4*k+1]=33;
     pixels[4*k+2]=30;
   }
+  // The initial river silhouette needs no cloud samples. Start it now
+  // and take one reading as soon as the first sky bitmap arrives.
+  let sampled=false;
+  function sampleSky(bits){
+    sampled=true;
+    for(let j=0;j<height;j++){
+      const row=floor(((j+.5)*unit-sky.top*scale)/sky.pitch);
+      if(row<0||row>=sky.rows)continue;
+      for(let i=0;i<width;i++){
+        const col=min(sky.cols-1,floor((i+.5)*unit/sky.pitch));
+        const ink=245-bits[4*(row*sky.cols+col)];
+        target[j*width+i]=max(-1,min(1,(ink-34)/34));
+      }
+    }
+  }
+  const duration=matchMedia('(pointer:coarse)').matches?480:bankDuration*1.16;
   canvas.after(overlay);
   main.classList.add('sky-travel');
   main.querySelector('.sky').classList.add('arrived');
@@ -526,7 +520,7 @@ function riverToSky(main,home,sky,up,done){
     frame=requestAnimationFrame(tick);
   }
   function tick(now){
-    t+=direction*max(0,now-last)/(bankDuration*1.16);
+    t+=direction*max(0,now-last)/duration;
     last=now;
     if(t<=0&&direction<0||t>=1&&direction>0||reduced.matches||
       canvas.width!==w||canvas.height!==h||document.hidden){
@@ -538,6 +532,7 @@ function riverToSky(main,home,sky,up,done){
     frame=requestAnimationFrame(tick);
   }
   function draw(){
+    if(!sampled&&sky.bits)sampleSky(sky.bits);
     const travel=ease((t-.05)/.78);
     const spread=travel*(1-travel)*4;
     const solid=ease(t/.14);
@@ -561,4 +556,96 @@ function riverToSky(main,home,sky,up,done){
     for(const key of ['--river-image','--river-type','--sky-type'])main.style.removeProperty(key);
   }
   return {play,remove};
+}
+
+// The worker and the synchronous fallback use the same seeded field.
+let skyField;
+function skyNoise(){
+  if(skyField)return skyField;
+  const floor=Math.floor;
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=x=>x*x*(3-2*x);
+  let seed=481;
+  function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+  const noise=new Float64Array(65536);
+  for(let k=0;k<noise.length;k++)noise[k]=rand()-.5;
+  const hash=(x,y)=>noise[(x&255)+((y&255)<<8)];
+  function field(x,y){
+    const i=floor(x),j=floor(y),u=smooth(x-i),v=smooth(y-j);
+    return mix(mix(hash(i,j),hash(i+1,j),u),mix(hash(i,j+1),hash(i+1,j+1),u),v);
+  }
+  return skyField={hash,field};
+}
+
+function drawClouds({tick,period,cols,rows,layout,sx,sy,generation}){
+  const {sin,cos,PI,min,max,floor}=Math;
+  const {hash,field}=skyNoise();
+  const clamp=x=>max(0,min(x,1));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+  const phi=tick*2*PI/(period*8);
+  const dx=.018*sin(phi),dy=.006*cos(phi);
+  const bits=new Uint8ClampedArray(cols*rows*4);
+  const density=new Float32Array(cols*rows);
+  const texture=new Float32Array(cols*rows);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    const k=j*cols+i,x=i/cols,y=j/rows;
+    const ax=.6+(x-.6)*sx+dx,by=.56+(y-.56)*sy+dy;
+    // Shear the small eddies with height. Broad lifting currents bend
+    // the wisps first so the fine detail follows the larger forms.
+    const lift=field(ax*6,by*9);
+    const v=by+.039*lift+.009*field(ax*15,by*14);
+    const u=ax+.092*field(ax*4,v*12)+.038*field(ax*11,v*25);
+    const swell=field(u*12,v*15)+.57*field(u*24,v*33)+.27*field(u*47,v*62);
+    const streak=field(ax*6+dx,v*47)+.52*field(ax*12,v*99)+.26*field(ax*28,v*164);
+    const speck=hash(i,j);
+    let depth=-2,level=0,runOut=0;
+    for(const bank of layout){
+      const d=u-bank[0];
+      const run=d/(d<0?bank[2]:bank[3]);
+      if(Math.abs(run)>1.42)continue;
+      const h=v-bank[1]-bank[6]*d;
+      const z=h/(h<0?bank[4]:bank[5]);
+      const width=1-Math.abs(run);
+      const plume=1-Math.abs(z)+.47*swell+.19*lift;
+      const value=min(width*1.35,plume)-.35*Math.abs(run*z)
+        +(.29+.46*Math.abs(run))*streak+.14*swell;
+      if(value>depth){depth=value;level=z;runOut=run}
+    }
+    const far=field(ax*5-dx,19*by)+.5*field(10*ax,38*by+dy);
+    const horizon=max(1-(1-y)*sy*6.7,1-y*sy*9.8,1-Math.abs(y-.31)*sy*14-Math.abs(x-.56)*sx*5.2);
+    const distanceHaze=smooth((horizon+.68*far+.26*streak+.18)/1.44)*smooth((x-.29)/.39+y);
+    const behind=26*distanceHaze;
+    const thickness=1-.68*smooth((x+dx-.47)/.26)*smooth((y+dy-.695)/.115);
+    const fringe=smooth((Math.abs(runOut)-.55)/.61);
+    const haze=.52*smooth((depth+.38)/.67);
+    const core=smooth((depth+.08)/.39);
+    const mask=clamp(core+4*speck*core*(1-core))*(1-.72*fringe);
+    const edge=smooth((x-.02)/.083)*smooth((1.01-x)/.084);
+    const open=clamp(smooth((x-.39)/.136)+smooth((y-.715)/.097));
+    const cover=open*thickness*edge*(1-(1-haze)*(1-mask));
+    density[k]=smooth((cover-.045)/.81);
+    const shadow=clamp(.34+.32*level+.39*depth+.34*swell+.12*streak);
+    // More of the vapour is on the near side in the shaded folds.
+    // Keep the little openings anchored to the cloud, not to each bird.
+    texture[k]=.54*(shadow-.57)+.73*field(u*66,v*99)+.32*speck;
+    const face=10+74*shadow;
+    const body=mix(mix(behind,29,haze),face,mask);
+    const tone=mix(behind,body,thickness*(.58+.42*edge))*open;
+    const shade=11*floor(tone/11+.5+speck);
+    const base=245+speck*2;
+    bits[k*4]=base-shade*1.05;
+    bits[k*4+1]=base-1-shade;
+    bits[k*4+2]=base-6-shade*.91;
+    bits[k*4+3]=255;
+  }
+  return {bits,density,texture,generation};
+}
+
+const skySource=typeof document!=='undefined'&&document.currentScript?.src;
+if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
+  self.onmessage=({data})=>{
+    const result=drawClouds(data);
+    self.postMessage(result,[result.bits.buffer,result.density.buffer,result.texture.buffer]);
+  };
 }

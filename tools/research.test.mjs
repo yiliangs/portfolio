@@ -8,7 +8,7 @@ const read = file=>readFileSync(file,'utf8');
 const origin = 'https://'+read('CNAME').trim();
 const sitemap = new JSDOM(read('sitemap.xml'),{contentType:'text/xml'}).window.document;
 const urls = [...sitemap.querySelectorAll('loc')].map(n=>n.textContent);
-test('River is public at the root and the old portfolio still serves the CV',()=>{
+test('River is public at the root and the old portal stays local',()=>{
   const page=new JSDOM(read('index.html')).window.document;
   assert.equal(page.body.dataset.portfolio,'river');
   assert.equal(page.querySelector('meta[name="robots"]'),null);
@@ -17,12 +17,20 @@ test('River is public at the root and the old portfolio still serves the CV',()=
     const file=el.getAttribute('src')||el.getAttribute('href');
     assert.ok(existsSync(file),file);
   }
-  assert.ok(read('pond.html').includes('src="./app.js"'));
+  assert.ok(!existsSync('pond.html'));
+  assert.ok(!existsSync('app.js'));
+  assert.ok(!read('concepts/sky.js').includes('pond.html'));
+  assert.ok(!read('concepts/folio.js').includes('pond.html'));
+  const cv=new JSDOM(read('cv.html')).window.document;
+  assert.ok(cv.querySelector('main[data-screen-label="CV"] .cv-row'));
+  assert.equal(cv.querySelector('h1').textContent,JSON.parse(read('cv.json')).basics.name);
+  assert.equal(cv.querySelector('script'),null);
+  assert.ok(cv.querySelector('a[href="./#river/about"]'));
 });
 test('sitemap and public crawl rules agree',()=>{
   assert.deepEqual(urls,[origin+'/',origin+'/research/',...works.map(w=>origin+'/research/'+w.slug+'/')]);
   assert.ok(read('robots.txt').includes('Sitemap: '+origin+'/sitemap.xml'));
-  assert.ok(read('app.js').includes('href: "./research/"'));
+  assert.ok(read('research/index.html').includes('href="/cv.html"'));
 });
 for(const url of urls) test('static discovery at '+url,()=>{
   const folder = new URL(url).pathname.slice(1);
