@@ -491,13 +491,34 @@ portal.querySelector('meta[name=robots]').remove();
 portal.querySelector('title').remove();
 portal.head.insertAdjacentHTML('beforeend', discovery.head + '\n' + helmet.match(/<link rel="icon"[^>]+>/)[0]);
 portal.body.dataset.portfolio = 'river';
+portal.body.className = 'river';
 portal.querySelector('main').outerHTML = discovery.fallback;
+
+// Keep the nameplate visible while the scripts load. Hide the fallback
+// before parsing its links and restore it if River never replaces it.
+// Without scripting the links are ordinary, visible HTML.
+const startup = portal.createElement('script');
+startup.textContent = `
+    {
+      const list = document.currentScript.parentElement;
+      list.hidden = true;
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!list.isConnected) return;
+        list.parentElement.classList.add('reading');
+        list.hidden = false;
+      }, {once:true});
+    }
+  `;
+portal.querySelector('.river-fallback').prepend(startup);
 const studies = new Set(['section','connections','editions','ascii','tower','type-page']);
 for (const el of portal.querySelectorAll('script[src],link[rel=stylesheet]')) {
   const attr = el.hasAttribute('src') ? 'src' : 'href';
   const file = el.getAttribute(attr);
   if (studies.has(file.split('.')[0])) el.remove();
-  else el.setAttribute(attr, './concepts/' + file);
+  else {
+    el.setAttribute(attr, './concepts/' + file);
+    if (el.tagName === 'SCRIPT') el.defer = true;
+  }
 }
 writeFileSync('index.html', '<!doctype html>\n<!-- Generated from concepts/index.html by tools/build-dc.mjs -->\n' +
   portal.documentElement.outerHTML.replace(/\n(?: *\n)+/g, '\n') + '\n');

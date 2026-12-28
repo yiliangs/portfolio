@@ -121,7 +121,8 @@ export function buildResearch() {
   writeFileSync('robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml\n');
   return {
     head:head('Yiliang Shao | Architectural computing',about,'/',{'@type':'ProfilePage',mainEntity:author}),
-    fallback:'<main style="max-width:48rem;margin:auto;padding:2rem"><h1>Yiliang Shao</h1><a href="/research/">Research papers, software and datasets</a><ul>'+
-      entries.map(w=>'<li>'+link([w.title,w.path])+'</li>').join('')+'</ul></main>'
+    fallback:'<main class="reading"><div class="river-mast"><h1 class="river-name">Yiliang Shao</h1></div>'+
+      '<div class="river-fallback"><a href="/research/">Research papers, software and datasets</a><ul>'+
+      entries.map(w=>'<li>'+link([w.title,w.path])+'</li>').join('')+'</ul></div></main>'
   };
 }

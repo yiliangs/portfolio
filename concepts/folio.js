@@ -246,6 +246,5 @@ window.addEventListener('keydown', e => {
   if (!publicSite && ['1','2','3','4','5'].includes(e.key)) location.hash = Object.keys(routes)[Number(e.key)-1];
   else onKey?.(e);
 });
-if(publicSite)main.removeAttribute('style');
 window.addEventListener('hashchange', render);
 render();
