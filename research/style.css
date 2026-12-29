@@ -6,8 +6,8 @@ header,footer { border-block-end:1px solid #a89d8c; padding:1.5rem 0; justify-co
 header a:first-child { font-size:1.35rem; color:inherit }
 header a:last-child, footer, .meta, h3 { font: .74rem/1.55 ui-monospace,monospace; letter-spacing:.06em; text-transform:uppercase }
 footer { border-block:1px solid #a89d8c none; justify-content:start }
-a { color:#873c28; text-underline-offset:.22em; text-decoration-thickness:1px }
-a:hover { color:#3e1c13; text-decoration:underline }
+a { color:#873c28; text-underline-offset:.14em; text-decoration-thickness:1px; text-decoration-skip-ink:auto }
+a:hover { color:#3e1c13; text-decoration-line:underline }
 a:focus-visible { outline:2px solid #873c28; outline-offset:4px }
 header a, h2 a, footer a { text-decoration:none }
 main { padding:clamp(2rem,6vw,4.5rem) 0 }

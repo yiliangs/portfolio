@@ -5,6 +5,9 @@ const chartPlacements={
   'canti-lever-house':[5,2],
   'timber-stm':[6,7],
   notra:[5,4],
+  floralis:[8,3],
+  'glass-bridge':[10,6],
+  'dove-wave':[5,8],
   'prototype-to-massing':[7,10],
   'ai-layout':[9,9],
   'residential-program-responsive-facade-layout':[9,6],
@@ -52,7 +55,7 @@ function mountRiverChart(leaf,items,group,old,state){
   const month=(time,day)=>new Date(time).toLocaleDateString('en-US',{
     timeZone:'UTC',month:'short',year:'numeric',day:day?'numeric':undefined
   });
-  const workDate=w=>month(indexTimestamp(w),w.day);
+  const workDate=w=>indexMonths[w.slug]?month(indexTimestamp(w),w.day):String(w.year);
   const links=new Map(items.map(w=>[w,riverNotes.filter(([a,b])=>a===w.slug||b===w.slug).length]));
   const maximum=4*Math.ceil(Math.max(...links.values())/4);
   const dateTicks=[[0,month(first)],[1,month(last)]];
@@ -88,7 +91,7 @@ function mountRiverChart(leaf,items,group,old,state){
   sheet.innerHTML=`
     <nav class="graph-sections" aria-label="Chart sections">${['All',...typeNames].map((title,i)=>
       `<a href="#river/${i?title.toLowerCase():'index'}" ${group===i-1?'aria-current="page"':''}>${title}</a>`).join('')}</nav>
-    <div class="river-heading"><h2>${typeNames[group]||'Index'}<sup>${works.length}</sup></h2>${riverViewSwitch('chart',true)}</div>
+    <div class="river-heading"><h2><span>${typeNames[group]||'Index'}</span><sup>${works.length}</sup></h2>${riverViewSwitch('chart',true)}</div>
     <div class="chart-caption" aria-live="polite"></div>
     <div class="chart-field">
       <div class="chart-plot" role="group" aria-label="Works">

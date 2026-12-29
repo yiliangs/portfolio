@@ -90,7 +90,7 @@ const groups=['SOM','Research','Essays','Tools & projects'];
 const subjects=[
   ['Housing','From unit mix to room layout','unit-stack-calculation unit-demising-calculation room-layout-solver floor-types floorcheck resibench residential-program-responsive-facade-layout'],
   ['Façade systems','From prototype to building','ai-layout prototype-to-massing building-graph-neural-network linkage-to-rhino-blocks residential-program-responsive-facade-layout synchronisation-to-the-rhino-ecosystem'],
-  ['Structures','From load path to fabrication','canti-lever-house timber-stm notra'],
+  ['Structures','From load path to fabrication','canti-lever-house timber-stm notra floralis glass-bridge dove-wave'],
   ['AI & work','Agents, software and attention','the-paved-world everything-was-a-cache the-eyeball-line long-mission-orchestrator knowledge-ratchet agent-usage-stat resibench'],
   ['Design software','Building tools for practice','natalie rhino-worktree-launcher synchronisation-to-the-rhino-ecosystem linkage-to-rhino-blocks website-renovation-signpost']
 ];
@@ -198,12 +198,56 @@ function workMarkup(w,names=groups){
   const href=w.url||(w.pdf&&asset(w,w.pdf));
     const label=w.resource||(w.pdf?'Read the paper (PDF)':w.group===2?'Read the essay':'View repository');
     const media=w.video?`<video controls playsinline preload="none" poster="${asset(w)}" src="${asset(w,w.video)}" aria-label="${w.name}"></video>`:
-      w.image?`<img src="${asset(w)}" alt="${w.name}">`:'';
+      w.image?`<img src="${asset(w)}" alt="${w.alt||w.name}">`:'';
+    const figure=f=>typeof f==='string'?`<img src="${asset(w,f)}" alt="">`:
+      `<figure class="project-figure${f.compact?' compact':''}">
+        ${f.heading?`<h3>${f.heading}</h3>`:''}
+        <div class="project-tiles" data-layout="${f.layout||'standard'}">${f.tiles.map(([file,alt])=>
+          `<button type="button" aria-label="Enlarge image. ${alt}" aria-haspopup="dialog">
+            <img loading="lazy" src="${asset(w,file)}" alt="${alt}">
+          </button>`).join('')}</div>
+        <figcaption><small>${f.label}</small>${f.caption}</figcaption>
+      </figure>`;
     return `<small>${names[w.group]} &nbsp; / &nbsp; ${w.year}</small><h2 id="title">${w.name}</h2><div class="by">${w.by}</div>
+      ${w.pi?`<div class="project-pi">PSL principal investigator · ${w.pi}</div>`:''}
       ${media}<p>${w.text}</p>
-      ${w.more?w.more.map(f=>`<img src="${asset(w,f)}" alt="">`).join(''):''}
+      ${w.contribution?`<p>${w.contribution}</p>`:''}
+      ${w.more?w.more.map(figure).join(''):''}
+      ${w.credit?`<div class="project-credit">${w.credit}</div>`:''}
       ${href?`<a href="${href}">${label} ${arrow}</a>`:''}
       ${related(w)}`;
+}
+function enlargeTile(button){
+  const tiles=[...button.closest('article').querySelectorAll('.project-tiles button')];
+  let index=tiles.indexOf(button);
+  const viewer=document.createElement('dialog');
+  viewer.className='project-viewer';
+  viewer.setAttribute('aria-label','Enlarged image');
+  viewer.innerHTML=`<img alt=""><button class="viewer-close">Close ×</button>
+    <nav aria-label="Gallery"><button aria-label="Previous image">←</button>
+      <span aria-live="polite"></span><button aria-label="Next image">→</button></nav>`;
+  const image=viewer.querySelector('img');
+  const [close,prev,next]=viewer.querySelectorAll('button');
+  function display(step){
+    index=(index+step+tiles.length)%tiles.length;
+    const source=tiles[index].querySelector('img');
+    image.src=source.src;
+    image.alt=source.alt;
+    viewer.querySelector('span').textContent=`${index+1} / ${tiles.length}`;
+  }
+  display(0);
+  prev.onclick=()=>display(-1);
+  next.onclick=()=>display(1);
+  viewer.onkeydown=e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();
+      display(e.key==='ArrowLeft'?-1:1);
+    }
+  };
+  close.onclick=image.onclick=()=>viewer.close();
+  document.body.append(viewer);
+  viewer.onclose=()=>viewer.remove();
+  viewer.showModal();
 }
 function show(key) {
   if(!dialog.open)trail.length=0;
@@ -233,6 +277,8 @@ dialog.addEventListener('pointerdown', e => {
   if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left) dialog.close();
 });
 document.addEventListener('click', e => {
+  const tile=e.target.closest('.project-tiles button');
+  if(tile)return enlargeTile(tile);
   const button = e.target.closest('[data-page]');
   if (button) {
     const target = button.dataset.page;
@@ -242,7 +288,7 @@ document.addEventListener('click', e => {
   }
 });
 window.addEventListener('keydown', e => {
-  if (dialog.open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (!publicSite && ['1','2','3','4','5'].includes(e.key)) location.hash = Object.keys(routes)[Number(e.key)-1];
   else onKey?.(e);
 });

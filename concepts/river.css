@@ -26,25 +26,24 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-cover {position:absolute;inset:0;isolation:isolate}
 .river-cover .current {position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 .river-mast {position:absolute;left:var(--pad);top:var(--top);display:flex;align-items:center;gap:1.1em;font:var(--minor);z-index:2}
-.river-mast button {padding:.42em 0;position:relative}
+.river-mast button {padding:.42em 0;position:relative;text-decoration:underline transparent 1px;transition:text-decoration-color .25s}
+.river-mast button:is(:hover,:focus-visible,[aria-current]) {text-decoration-color:currentColor}
 /* Reserve the height of the masthead buttons before navigation mounts. */
 .river main>.river-mast {min-height:1.84em}
 .river-fallback {padding:calc(var(--top) + 4rem) var(--pad);max-width:50rem;font:1.2rem/1.4 var(--book)}
 .river-fallback a {text-decoration:underline;text-underline-offset:.15em}
 .river-fallback li+li {margin-top:.7em}
-.river-mast .river-name {font:400 1.37em/1 var(--display);letter-spacing:-.03em;padding:0}
-.river-mast .river-name svg {position:absolute;left:-1.2em;top:.12em;transform:rotate(180deg);width:.68em;height:.68em}
+.river-mast .river-name {text-underline-offset:.17em;font:400 1.37em/1 var(--display);letter-spacing:-.03em;padding:0}
 .river-mast span {width:3.5em;height:1px;background:currentColor;opacity:.65}
-.river-mast button::after {position:absolute;content:"";left:0;right:0;bottom:.26em;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s}
-.river-mast button.river-name::after {bottom:0}
-.river-mast button:is(:hover,[aria-current])::after {transform:scaleX(1)}
 .river-cover nav {position:absolute;display:flex;flex-direction:column;align-items:flex-start;left:calc(var(--pad) - .05em);top:16.5%;gap:0;font-size:min(5.3vw,8.4svh)}
 .river [data-type="serif"] {--menu-font:400 1.13em/.87 var(--display);--tracking:-.045em}
 .river [data-type="sans"] {--menu-font:300 1em/.98 "Segoe UI Light","Segoe UI","Helvetica Neue",sans-serif;--tracking:-.067em}
 .river [data-type="condensed"] {--menu-font:400 1.04em/.94 "Barlow Condensed","Arial Narrow",sans-serif;--tracking:-.034em}
 .river [data-type="mono"] {--menu-font:400 .86em/1.14 Consolas,"Courier New",monospace;--tracking:-.07em}
 .river-cover nav button {display:block;position:relative;font:var(--menu-font);letter-spacing:var(--tracking);padding:0;text-decoration:none;transition:color .32s}
-.river-cover nav span {display:block;transform-origin:50% 75%;transition:transform .36s cubic-bezier(.2,.7,.2,1)}
+.river-cover nav button,.river-spread h2,.river sup {transform-origin:0 0}
+.river-cover nav span,.river-spread h2>span {display:inline-block;transform-origin:50% 75%}
+.river-cover nav span {display:block;transition:transform .36s cubic-bezier(.2,.7,.2,1)}
 .river-cover nav:has(:is(:hover,:focus-visible)) button:not(:is(:hover,:focus-visible)) {color:#77776f}
 .river-cover nav button:is(:hover,:focus-visible) span {transform:skewX(-11deg)}
 .river sup {position:absolute;font:italic .32em/1 var(--book);letter-spacing:0;margin-left:.36em}
@@ -76,7 +75,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-plate canvas:first-child,.river-return canvas:first-child {display:block;width:100%;height:100%}
 .river-return {position:absolute;inset:0;background:var(--bg);pointer-events:none}
 .river-return canvas:first-child {position:absolute}
-.river-return~nav,.river-return~.line {animation:river-page .32s calc(.22s - var(--return-elapsed)) both}
+.river-return:where(:not(.with-title))~nav,.river-return~.line {animation:river-page .32s calc(.22s - var(--return-elapsed)) both}
 .river-return~.flow,.river-return~.river-type {animation:river-page .24s calc(.6s - var(--return-elapsed)) both}
 .river-crossing {position:fixed;inset:0;width:100vw;height:100svh;pointer-events:none}
 .river-crossing+span,.river-plate:has(.river-crossing)~.river-next {animation:river-page .32s .54s both}
@@ -91,7 +90,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-views button {display:flex;align-items:center;gap:.43em;min-height:44px;color:var(--accent)}
 .river-views button::before {content:"";width:.78em;height:.78em;background:linear-gradient(currentColor 60%,transparent 60%) 0 0 / 100% 38%}
 .river-views [data-view="grid"]::before {mask:linear-gradient(90deg,#000 60%,transparent 60%) 0 0 / 38% 100%}
-.river-views button:is(:hover,[aria-pressed="true"]) {color:var(--ink);text-decoration:underline;text-underline-offset:.19em;text-decoration-thickness:1px}
+.river-views button:is(:hover,[aria-pressed="true"]) {color:var(--ink);text-decoration:underline;text-decoration-thickness:1px}
 .river-entries {position:relative;margin:2svh 0 5svh;width:38vw;animation:river-page .46s ease both}
 .river-entries section+section {margin-top:4svh}
 .river-entries h3 {font:var(--minor);margin:0 0 1.2em}
@@ -106,7 +105,9 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-next {position:relative;margin-top:auto;font:var(--minor);padding:.4em 0}
 .river-next svg,.river-entries h3 svg {transition:transform .25s}
 .river-next:hover svg,.river-entries h3 button:hover svg {transform:translateX(.3em)}
-.river-leaf article {max-width:960px;padding:max(120px,18svh) 0 12svh;margin:auto;width:calc(100% - 2 * var(--pad));animation:river-page .46s ease both}
+.river-leaf {--article-width:960px}
+.river-leaf > .river-mast:has(+ article) {left:max(var(--pad), (100% - var(--article-width)) / 2)}
+.river-leaf article {max-width:var(--article-width);padding:max(120px,18svh) 0 12svh;margin:auto;width:calc(100% - 2 * var(--pad));animation:river-page .46s ease both}
 .river-turn {position:fixed;inset:0;height:100svh;overflow:hidden;pointer-events:none;z-index:2}
 .river-cover:has(+ .river-leaf .to-river) {isolation:auto}
 .river-turn.to-river {z-index:1}
@@ -115,7 +116,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-turn > canvas {position:absolute;inset:0;width:100%;height:100%}
 .river-leaf article.through-banks,.river-turn article {animation:none}
 .river-leaf article h2 {font-size:clamp(50px,6.7vw,132px);letter-spacing:-.05em;line-height:.94;margin:.24em 0}
-.river-credit {display:flex;align-items:baseline;font:var(--minor);gap:1.2em}
+.river-credit {display:flex;align-items:center;font:var(--minor);gap:1.2em}
 .river-credit time {color:var(--accent)}
 .river-leaf .back svg {transform:rotate(180deg)}
 .river-leaf .back:hover {text-decoration:underline}
@@ -125,7 +126,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .training-study h3 {margin:1.5em 0 .5em;font:400 clamp(34px,4vw,56px)/1 var(--display);letter-spacing:-.035em}
 .training-study details {font:var(--minor);border-block:1px solid #cecec6}
 .training-study summary {cursor:pointer;padding:.8em 0}
-.training-study summary:hover {text-decoration:underline;text-underline-offset:.2em}
+.training-study summary:hover {text-decoration:underline}
 .training-study video {margin-top:0;aspect-ratio:16/9}
 .training-study figure {margin:2em 0}
 .training-study img {height:auto;max-height:none;margin:0}
@@ -175,7 +176,6 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 @media(max-width:640px) {
   .river-cover nav {font-size:min(10.65vw,6.7svh)}
   .river-mast {gap:.78em}
-  .river-mast .river-name svg {position:static;display:inline-block;vertical-align:middle;margin-right:.4em}
   .river-mast span {width:clamp(18px,10vw,48px)}
   /* Reflow the question to leave more of the lower bend visible. */
   .river-cover .line {width:41%;bottom:4.5%;font-size:clamp(14px,4.15vw,18px);text-wrap:balance}
@@ -279,7 +279,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 @media(max-width:540px) {
   /* The switch sits on the right here. Reserve its margin even when
      just one of the two views has a desktop scrollbar. */
-  html:has(.river-spread) {scrollbar-gutter:stable}
+  html:has(.reading .river-spread) {scrollbar-gutter:stable}
   .river-heading {width:100%;display:flex;align-items:center;justify-content:space-between;row-gap:.2em}
   .river-views {gap:.82em}
   .river-views button {min-width:42px;justify-content:center}

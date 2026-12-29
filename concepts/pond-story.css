@@ -11,6 +11,7 @@
   font-style:italic;
   font-display:swap;
 }
+.river-leaf:has(article.pond-story) {--article-width:1000px}
 .river-leaf article.pond-story {
   --book:Newsreader,Georgia,serif;
   --display:var(--book);
@@ -21,7 +22,6 @@
   --red:#a43826;
   --rule:#cdcdc3;
   --caption-type:400 clamp(16px,1.36vw,19px)/1.25 var(--book);
-  max-width:1000px;
   padding-top:max(116px,16svh);
   padding-bottom:9svh;
 }
@@ -35,7 +35,7 @@
 .pond-story figure {margin:clamp(35px,4.9vw,64px) auto}
 .pond-story .pond-portal {margin-top:clamp(24px,3vw,40px)}
 .pond-portal>a {display:block;border:0;padding:0}
-.pond-portal figcaption a {display:inline;border:0;padding:0;text-decoration:underline;text-underline-offset:3px}
+.pond-portal figcaption a {display:inline;border:0;padding:0;text-decoration:underline}
 .pond-story img {display:block;margin:0;max-height:none;height:auto;width:100%}
 .pond-fields img,.pond-story img[src$="route.png"],.pond-proof img {image-rendering:pixelated}
 .pond-story img[src$="reference-bank.png"] {aspect-ratio:4/3}
@@ -54,7 +54,7 @@
 .pond-story h3 span {position:absolute;right:calc(100% + 1.3em);top:.5em;font:italic .5em var(--book);color:var(--red);letter-spacing:-.02em}
 .pond-story h3+figure {margin-top:32px}
 .pond-callout {font:italic clamp(30px,3.3vw,43px)/1.16 var(--book);letter-spacing:-.032em;width:min(790px,100%);margin:1.42em auto;text-wrap:balance}
-.pond-story p a {display:inline;white-space:normal;border:none;padding:0;text-decoration:underline;text-decoration-color:#aaa99c;text-underline-offset:4px;text-decoration-thickness:1px}
+.pond-story p a {display:inline;white-space:normal;border:none;padding:0;text-decoration:underline;text-decoration-color:#aaa99c;text-decoration-thickness:1px}
 .pond-story p a:hover {color:var(--red)}
 .pond-pair>div {display:grid;grid-template-columns:1.19fr 1fr;gap:10px;align-items:center}
 .pond-math {font:italic clamp(21px,2.1vw,28px)/1.4 Newsreader,'Times New Roman',serif;text-align:center;margin:1.4em auto;text-wrap:balance}
@@ -69,7 +69,7 @@
 .pond-tools,.pond-controls,.pond-stops,.pond-end {display:flex;align-items:center;gap:1.4em;min-height:50px;font:var(--caption-type)}
 .pond-tools button,.pond-controls button,.pond-stops button,.pond-end button {padding:.6em 0}
 .pond-story button:hover,.pond-tools [aria-pressed=true],.pond-stops [aria-pressed=true] {color:var(--red)}
-.pond-tools button[aria-pressed=true]:not([data-trace]) {text-decoration:underline;text-underline-offset:5px}
+.pond-tools button[aria-pressed=true]:not([data-trace]) {text-decoration:underline}
 .pond-fields {aspect-ratio:1.77;overflow:hidden}
 .pond-fields img {aspect-ratio:1.77;object-fit:fill}
 .pond-fields>div {height:100%}
@@ -138,7 +138,7 @@
 }
 
 .pond-series {display:flex;flex-wrap:wrap;gap:.45em 1.45em;justify-content:flex-start;font:var(--caption-type);width:var(--measure);margin:0 auto}
-.pond-story .pond-series a {display:inline;border:0;padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#aaa99c}
+.pond-story .pond-series a {display:inline;border:0;padding:0;text-decoration:underline;text-decoration-color:#aaa99c}
 .pond-series i,.pond-series a:hover,.pond-story .pond-next a {color:var(--red)}
 .pond-story .pond-next {padding-top:20px}
 .pond-poses.whole .pond-pose {background-image:url('../assets/koi-pond/whole.png')}

@@ -23,7 +23,7 @@
        scrollbar, shifting the right-aligned header nav by its width when the register switches */
     html { scrollbar-gutter: stable; }
     body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); text-wrap: pretty; }
-    a { color: var(--color-accent-700); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--color-accent); }
+    a { color: var(--color-accent-700); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-skip-ink: auto; text-decoration-color: var(--color-accent); }
     a:hover { color: var(--color-accent-600); }
     button:focus-visible, a:focus-visible, image-slot:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
     @keyframes retype { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; filter: none; } }

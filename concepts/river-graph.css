@@ -8,7 +8,7 @@
 }
 .graph-sections {position:absolute;top:var(--top);right:var(--pad);gap:1.15em;font:var(--minor);color:var(--accent)}
 .graph-sections a {padding:.42em 0}
-.graph-sections a:is(:hover,[aria-current]) {color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.graph-sections a:is(:hover,[aria-current]) {color:var(--ink);text-decoration:underline;text-decoration-thickness:1px}
 .graph-plate {position:relative;container-type:inline-size}
 .graph-head {position:absolute;top:3svh;left:0;width:24%;z-index:1;font-size:min(6.35vw,10svh)}
 .graph-head h2 {position:relative;font:var(--menu-font);letter-spacing:var(--tracking);margin-left:-.05em}
@@ -23,7 +23,7 @@
 .graph-open svg {transform:rotate(-45deg)}
 .graph-open:hover {color:var(--ink)}
 .graph-open svg,.graph-note svg {display:inline-block;vertical-align:middle;width:.78em;height:.78em}
-.graph-note button:hover,.graph-relation:hover {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+.graph-note button:hover,.graph-relation:hover {text-decoration:underline;text-decoration-thickness:1px}
 .graph-map {
   position:relative;height:clamp(48cqw,83svh,65cqw);
   --art:clamp(64px,6.4cqw,140px);--type:clamp(18px,1.88cqw,46px);
@@ -54,7 +54,7 @@
 .graph-node em,.graph-relation {font:italic max(15px,.75em)/1 var(--book);letter-spacing:-.015em}
 .graph-node em {display:inline-block}
 .graph-node em[hidden] {display:none}
-.graph-relation {color:var(--red);border-bottom:1px dotted currentColor}
+.graph-relation {color:var(--red);text-decoration:underline dotted 1px}
 .graph-node.outside {color:#aeada6;font-size:.93em}
 .graph-node.outside .graph-figure {width:calc(var(--art)*.75);margin-top:calc(var(--art)*.0825)}
 .graph-edge.outside {color:#cccac2}

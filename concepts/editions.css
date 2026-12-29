@@ -53,7 +53,7 @@
 .flat .issue:hover .cover {transform:translateY(-4%)}
 .flat .paging {visibility:hidden}
 .flat .mix::after {content:" ↗"}
-.mix {text-decoration:underline;text-underline-offset:5px}
+.mix {text-decoration:underline}
 .reader {width:min(92vw,1300px);height:auto;max-height:94svh;margin:auto;color:#201b17;background:transparent;overflow:auto}
 .reader[open] {animation:unfold .38s ease-out}
 @keyframes unfold {from{transform:translateY(28px) scale(.92);opacity:0}}
@@ -66,7 +66,7 @@
 .spread .by {font-size:clamp(15px,1.2vw,21px)}
 .spread p {font:clamp(19px,min(1.8vw,3vh),29px)/1.24 var(--serif);margin:4vh 0}
 .spread a,.turn {display:flex;align-items:center;gap:15px;margin-top:auto}
-.spread a {padding-bottom:4px;border-bottom:1px solid}
+.spread a {padding-bottom:5px;text-decoration:underline 1px}
 .spread figure {margin:0;background:linear-gradient(90deg,#291b122b,transparent 6%)}
 .spread img {height:min(47svh,41vw);min-width:0;width:100%;object-fit:contain;mix-blend-mode:multiply;margin:auto}
 .spread figcaption {font:italic 19px/1.2 var(--serif);margin:22px 0}
@@ -85,7 +85,7 @@
   .spread p {margin:20px 0}
 }
 .editions header nav {gap:2.1vw}
-.editions header nav [aria-pressed=true] {text-decoration:underline;text-underline-offset:6px}
+.editions header nav [aria-pressed=true] {text-decoration:underline}
 .editions header button:hover,.browse:hover {color:var(--accent)}
 .issue.film {aspect-ratio:1.18;width:calc(1.11*var(--book));margin-top:1vw}
 .issue.film .cover {background:#15141b;color:#feeee2;box-shadow:0 2px 0 #524952,0 5px 15px #15151e5c}

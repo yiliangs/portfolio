@@ -43,10 +43,9 @@
 .in-prints {grid-template-columns:44% 1fr}
 .print-copy {align-self:center;margin-bottom:3.6svh}
 .print-copy h2 {font:400 min(6.6vw,10.8svh)/.97 var(--display);letter-spacing:-.055em;white-space:nowrap;margin:0 0 .5em -.03em}
-.print-copy h2 button {font:inherit;letter-spacing:inherit;position:relative}
+.print-copy h2 button {font:inherit;letter-spacing:inherit;text-decoration:underline transparent 3px;text-underline-offset:.12em;transition:text-decoration-color .24s}
 .print-copy h2 button:last-child {font:italic .97em/1 var(--book);letter-spacing:-.066em}
-.print-copy h2 button::after {position:absolute;content:"";left:-.01em;right:0;top:.92em;height:3px;background:#e15e42;transform-origin:left;transform:scaleX(0) rotate(-3deg);transition:transform .24s}
-.print-copy h2 button[aria-pressed=true]::after {transform:scaleX(1) rotate(-3deg)}
+.print-copy h2 button[aria-pressed=true] {text-decoration-color:#e15e42}
 .print-copy p {font:400 min(2vw,3.15svh)/1.27 var(--book);letter-spacing:-.019em;max-width:21em;text-wrap:pretty}
 .print-copy p+p {margin-top:.85em}
 .print-copy p a {text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:#99998c;text-underline-offset:.13em}
@@ -122,9 +121,3 @@
 .sky-travel .sky :is(.sky-copy,.flow) {opacity:var(--sky-type)}
 .sky-unreadable .sky :is(a,.flow) {pointer-events:none}
 .sky.arrived .sky-copy {animation:none}
-@media(max-width:640px){
-  /* On phones the back arrow takes up space beside the name. */
-  .sky-travel.reading .river-leaf .river-mast {transform:translateX(calc(-1.48em * var(--river-type)))}
-  .sky-travel.reading .river-name svg {opacity:calc(1 - var(--river-type))}
-  .sky-travel:not(.reading) .river-cover .river-mast {transform:translateX(calc(1.48em * (1 - var(--river-type))))}
-}

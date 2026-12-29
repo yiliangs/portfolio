@@ -29,7 +29,7 @@ function river(signal){
     const name='Yiliang Shao';
     const link=(key,title)=>`<button data-page="${key}" ${page===key?'aria-current="page"':''}>${title}</button>`;
     return `<div class="river-mast">
-      ${page?`<button class="river-name" data-page="home" aria-label="Yiliang Shao, home">${arrow}${name}</button>`:`<h1 class="river-name">${name}</h1>`}
+      ${page?`<button class="river-name" data-page="home" aria-label="Yiliang Shao, home">${name}</button>`:`<h1 class="river-name">${name}</h1>`}
       <span aria-hidden="true"></span>${link('index','Index')}${showChart?'':link('graph','Graph')}${link('about','About')}
     </div>`;
   }
@@ -246,6 +246,70 @@ function river(signal){
     location.hash='river'+(next?'/'+next:'');
     visit(next?next.split('/'):[]);
   }
+
+  // Read the visible label before changing routes. Its current bounds include
+  // any unfinished movement when Back or Forward interrupts the trip.
+  function sectionOrigin(next){
+    if(initial||reduced.matches||!cover.animate||(current&&next))return;
+    const group=routes.indexOf(current||next);
+    if(group<0)return;
+    const button=cover.querySelector(`nav [data-page="group${group}"]`);
+    const source=current?leaf:cover;
+    const title=current?leaf.querySelector('.river-heading h2'):button;
+    const box=title.getBoundingClientRect();
+    if(box.bottom<=0||box.top>=innerHeight)return;
+    const count=title.querySelector('sup');
+    return {
+      button,box,
+      tilt:getComputedStyle(title.querySelector('span')).transform,
+      countBox:count.getBoundingClientRect(),
+      countOpacity:getComputedStyle(count).opacity,
+      index:source.querySelector('.river-mast [data-page="index"]').getBoundingClientRect()
+    };
+  }
+
+  function moveSection(from){
+    const home=!current;
+    const destination=home?cover:leaf;
+    const title=home?from.button:leaf.querySelector('.river-heading h2');
+    const count=title.querySelector('sup');
+    const mast=destination.querySelector('.river-mast');
+    const index=mast.querySelector('[data-page="index"]').getBoundingClientRect();
+    const box=title.getBoundingClientRect();
+    const numeral=count.getBoundingClientRect();
+    const x=from.box.left-box.left,y=from.box.top-box.top;
+    const scale=from.box.height/box.height;
+    const duration=340+Math.min(150,Math.abs(y)*.65);
+    // On phones the print covers the menu. Let the bank recede before
+    // moving into it, crediting time already covered on a quick reversal.
+    const delay=returning&&compact.matches?
+      Math.max(0,bankDuration*.44-parseFloat(cover.style.getPropertyValue('--return-elapsed'))):0;
+    const timing={id:'river-title',duration,delay,fill:'backwards',easing:'cubic-bezier(.22,.72,.22,1)'};
+    const fade={id:'river-title',duration:200,delay:delay+duration*.52,fill:'backwards'};
+    const move=(dx,dy,s=1)=>`translate(${dx}px,${dy}px) scale(${s})`;
+    title.animate([{transform:move(x,y,scale)},{transform:'none'}],timing);
+    title.querySelector('span').animate([{offset:0,transform:from.tilt}],timing);
+
+    // The upright count has its own size and offset within the moving title.
+    const dx=(from.countBox.left-from.box.left)/scale-(numeral.left-box.left);
+    const dy=(from.countBox.top-from.box.top)/scale-(numeral.top-box.top);
+    const ratio=from.countBox.height/(scale*numeral.height);
+    count.animate([{offset:0,opacity:from.countOpacity,transform:move(dx,dy,ratio)}],timing);
+    mast.animate([{transform:move(from.index.left-index.left,from.index.top-index.top)},{transform:'none'}],{...timing,delay:0});
+
+    if(home){
+      for(const other of title.parentElement.children){
+        if(other!==title)other.animate([{opacity:0},{opacity:1}],fade);
+      }
+    }else{
+      for(const part of leaf.querySelectorAll('.river-views,.river-note,.chart-caption,.chart-field,.chart-key')){
+        part.animate([{opacity:0},{opacity:1}],fade);
+      }
+      const rows=leaf.querySelector('.river-grid .river-entries');
+      if(rows)rows.style.animationDelay=fade.delay+'ms';
+    }
+  }
+
   function visit(parts){
     if(showChart&&parts[0]==='graph'){
       parts=routes.includes(parts[1])?parts.slice(1):['index',...parts.slice(1)];
@@ -263,6 +327,12 @@ function river(signal){
     const slug=parts[graphGroup<0?1:2];
     const piece=slug&&findWork(slug);
     const old=findWork(current.split('/').at(-1));
+    const origin=sectionOrigin(next);
+    if(!current&&cover.getAnimations){
+      for(const animation of cover.getAnimations({subtree:true})){
+        if(animation.id==='river-title')animation.cancel();
+      }
+    }
     // Keep the landing page across graph filters and article visits.
     // List/Grid already travels with the URL's view parameter.
     if(parts[0]==='graph'&&current.split('/')[0]!=='graph'){
@@ -302,6 +372,7 @@ function river(signal){
         returning=null;
         playback();
       });
+      if(origin)returning?.classList.add('with-title');
     }
     spread?.destroy();
     spread=null;
@@ -359,6 +430,7 @@ function river(signal){
         document.title='Yiliang Shao / River';
         const back=focusFrom?.isConnected?focusFrom:cover.querySelector('[data-page="about"]');
         back?.focus({preventScroll:true});
+        if(origin)moveSection(origin);
       }
       return;
     }
@@ -410,6 +482,7 @@ function river(signal){
       const list=!gridView()&&!chartView();
       if(article&&list)turn=projectTurn(leaf,article,progress);
       openSpread(group,restore?graphOrigin.work:old,opening&&list?river.banks():null,turn?.start);
+      if(origin)moveSection(origin);
       if(restore){
         const trigger=graphOrigin.fromMast?'.river-mast [data-page="graph"]':'.graph-link';
         leaf.querySelector(trigger).focus({preventScroll:true});
@@ -516,7 +589,7 @@ function river(signal){
     const next=typeOrder[(typeOrder.indexOf(group)+1)%typeOrder.length];
     leaf.insertAdjacentHTML('beforeend',`<div class="river-spread${grid?' river-grid':''}">
       <div class="river-heading">
-        <h2>${labels[group]||'Index'}<sup>${count}</sup></h2>
+        <h2><span>${labels[group]||'Index'}</span><sup>${count}</sup></h2>
         ${riverViewSwitch(grid?'grid':'list',showChart)}
         ${grid&&!singleRow?'<p class="river-note"></p>':''}
       </div>
@@ -572,6 +645,7 @@ const indexMonths={
   'prototype-to-massing':10, // arXiv:2610.14098
   'floor-types':8, // the August manuscript
   'timber-stm':11, notra:11,
+  'dove-wave':12, 'glass-bridge':12, // Proposal and Corning exhibition opening
   floorcheck:11, resibench:12,
   'the-paved-world':6, 'everything-was-a-cache':6, 'the-eyeball-line':6,
   'canti-lever-house':11, natalie:7, // v1.3.4

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
+import {pslProjects} from '../concepts/psl.mjs';
 
 function openIndex(reduceMotion=true,production=false){
   const read=file=>readFileSync((production?'':'concepts/')+file,'utf8');
@@ -40,6 +41,37 @@ test('The public portal offers Chart and leaves Graph in the study',()=>{
     assert.match(one('.chart-credit').textContent,/Dec 27, 2026/);
     one('[data-view="grid"]').click();
     assert.ok(one('.river-grid'));
+  }finally{window.close()}
+});
+
+test('Penn design projects open from Research with credits and local illustrations',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    one('.river-entries [data-page="group1"]').click();
+    for(const project of pslProjects){
+      one(`.river-thumb[data-work="${project.slug}"]`).closest('button').click();
+      assert.equal(window.location.hash,'#river/research/'+project.slug);
+      assert.equal(one('.river-leaf .river-name[data-page="home"]').textContent,'Yiliang Shao');
+      assert.equal(one('.river-leaf .river-name svg'),null);
+      assert.ok(one('article .back[data-page="return"] svg'));
+      assert.equal(one('article h2').textContent,project.name);
+      assert.equal(one('article .by').textContent,project.by);
+      assert.match(one('article .project-pi').textContent,/Masoud Akbarzadeh/);
+      assert.ok(one('article').textContent.includes(project.contribution));
+      assert.equal(one('article a').href,project.url);
+      assert.equal(all('article figcaption').length,project.more.length);
+      const images=all('article img');
+      const tiles=project.more.flatMap(figure=>figure.tiles);
+      assert.deepEqual(all('.project-tiles img').map(img=>img.alt),tiles.map(([,alt])=>alt));
+      assert.equal(images.length,tiles.length+1);
+      assert.equal(all('.project-tiles button').length,tiles.length);
+      for(const image of images){
+        assert.ok(image.alt);
+        assert.ok(readFileSync('.'+new URL(image.src).pathname).length);
+      }
+      one('.river-credit .back').click();
+      assert.equal(window.location.hash,'#river/research');
+    }
   }finally{window.close()}
 });
 

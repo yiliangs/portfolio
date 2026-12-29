@@ -7,7 +7,7 @@
 .intro {position:absolute;left:calc(var(--pad) + 1vw);top:48%;transform:translateY(-50%);z-index:1}
 .intro h1 {font:400 min(10.6vw,18svh)/.81 var(--display);letter-spacing:-.078em;margin-left:-.048em}
 .intro p {margin:5svh 0 3.4svh;font-size:clamp(17px,1.55vw,30px);line-height:1.23;letter-spacing:-.036em}
-.intro button {font-size:clamp(14px,1.05vw,20px);padding:0 0 6px;border-bottom:1px solid}
+.intro button {font-size:clamp(14px,1.05vw,20px);padding:0 0 7px;text-decoration:underline 1px}
 .model {position:absolute;top:50%;height:var(--height);left:0;right:0;transform:translateY(-50%);pointer-events:none}
 .model canvas {position:absolute;left:var(--axis);transform:translateX(-50%);height:100%;aspect-ratio:600/860;cursor:grab;touch-action:none;pointer-events:auto}
 .model canvas:active {cursor:grabbing}

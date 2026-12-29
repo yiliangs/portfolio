@@ -21,6 +21,9 @@ const riverNotes=[
   ['resibench','the-paved-world','How much of an agent’s success comes from its surroundings? In ResiBench, spelling out the rules raised the pass count from 27 floors to 67 out of 90.','Explicit rules'],
   ['timber-stm','canti-lever-house','Where can a load go when the columns disappear? The study traces forces through timber. The Lever House proposal takes them across the plaza in a truss.','Timber load paths'],
   ['timber-stm','notra','Two lines in a timber diagram meet at a point. On the Notra table, that point takes a strip of plywood and a series of precise cuts.','Timber joints'],
+  ['timber-stm','glass-bridge','The timber study separates ties from struts. The bridge takes a different route through the same force diagrams, finding an arch that keeps the glass in compression.','Graphic statics'],
+  ['notra','dove-wave','Notra bends a strip of plywood by cutting slots into it. Dove Wave builds a curve by stacking short, straight lengths of black locust.','Curves in wood'],
+  ['dove-wave','floralis','On Dove Wave the stock lengths determine where the cuts fall. On Floralis the angle between neighboring panels sets the cut at each edge.','Cutting timber'],
   ['long-mission-orchestrator','knowledge-ratchet','What should an agent remember? The orchestrator records where a job stopped. The ratchet keeps the lesson for the next job.','Agent memory'],
   ['long-mission-orchestrator','rhino-worktree-launcher','An unattended test needs evidence that it ran against the right code. The launcher can tell an agent which build Rhino loaded.','Test verification'],
   ['long-mission-orchestrator','the-paved-world','The essay asks what makes a task navigable for an agent. The orchestrator gives each step a test for when it’s done.','Task design'],
@@ -42,6 +45,9 @@ const graphWorks={
   house:['canti-lever-house','Canti-Lever House'],
   truss:['timber-stm','Graphic Statics'],
   table:['notra','Notra'],
+  wave:['dove-wave','Dove Wave'],
+  shelter:['floralis','Floralis'],
+  bridge:['glass-bridge','Vitrum Leve'],
   paper:['prototype-to-massing','Prototype to Massing'],
   ai:['ai-layout','AI Layout'],
   facade:['residential-program-responsive-facade-layout','Room to façade'],
@@ -79,8 +85,9 @@ const graphPlates={
   Research:{
     ai:[32,6,21,4],paper:[43,30,24,20],
     types:[71,23,74,28],stack:[93,8,79,10],
-    house:[8,46,22,36],truss:[28,60,26,54],table:[14,87,21,73],
-    rooms:[94,46,79,45],check:[66,53,66,59],bench:[53,80,71,75],paved:[89,90,46,91]
+    house:[8,43,18,35],truss:[27,55,34,47],table:[10,71,16,61],
+    bridge:[46,52,48,34],wave:[28,88,32,75],shelter:[47,78,16,91],
+    rooms:[94,46,83,45],check:[69,51,71,59],bench:[65,77,72,75],paved:[89,90,66,91]
   },
   Essays:{
     bench:[32,7,20,6],mission:[84,10,79,10],paved:[46,39,43,33],
@@ -92,14 +99,15 @@ const graphPlates={
     usage:[75,72,70,77],launcher:[79,32,69,60],natalie:[96,7,84,44],price:[93,92,81,93]
   },
   All:{
-    house:[8,34,17,78],truss:[24,32,50,84],table:[29,6,81,78],
+    house:[6,35,17,78],truss:[20,33,50,84],table:[30,20,81,78],
+    bridge:[16,46,47,65],wave:[29,6,81,58],shelter:[40,6,52,57],
     paper:[53,5,22,2],ai:[53,19,21,11],facade:[77,9,70,5],
-    sync:[40,15,16,22],blocks:[37,39,18,34],natalie:[50,35,45,20],
+    sync:[41,21,16,22],blocks:[37,39,18,34],natalie:[50,35,45,20],
     units:[73,29,78,17],stack:[83,44,75,31],types:[94,18,83,41],
     rooms:[60,50,47,32],check:[85,60,55,43],bench:[69,69,78,52],
     launcher:[36,55,23,44],mission:[49,65,41,52],ratchet:[32,76,17,58],usage:[18,61,24,67],
     paved:[67,86,70,65],price:[43,94,46,74],cache:[90,89,82,72],
-    sign:[6,49,15,87],fire:[22,46,18,96],pond:[8,74,48,92],swim:[5,91,82,88],sky:[18,94,78,97]
+    sign:[6,54,15,87],fire:[26,48,18,96],pond:[8,74,48,92],swim:[5,91,82,88],sky:[18,94,78,97]
   }
 };
 
@@ -457,6 +465,18 @@ function riverVignette(slug){
         return path('M5 50L21 31L50 12L79 31L95 50ZM21 31L35 50L50 12L65 50L79 31ZM35 50L79 31M65 50L21 31')+
           ink('M1 57L6 50L11 57ZM89 57L94 50L99 57Z')+
           [[6,50],[21,31],[50,12],[79,31],[94,50],[35,50],[65,50]].map(([x,y])=>dot(x,y)).join('');
+      case 'glass-bridge':
+        return path('M2 55H98M5 55Q50 -8 95 55M12 55Q50 8 88 55')+
+          repeat(11,i=>{
+            const t=(i+1)/12;
+            return fine(`M${5+90*t} ${55-126*t*(1-t)}L${12+76*t} ${55-94*t*(1-t)}`);
+          })+ink('M3 55H14V59H3ZM86 55H97V59H86Z');
+      case 'floralis':
+        return path('M6 15L22 8L37 16L50 10L63 16L78 8L94 15L55 57H45ZM6 15V57H94V15M22 8L47 57M37 16L49 57M63 16L51 57M78 8L53 57')+
+          fine('M15 25L29 21L40 27L50 22L60 27L71 21L85 25M24 35L36 34L44 38L50 35L56 38L64 34L76 35M34 45L43 44L50 47L57 44L66 45');
+      case 'dove-wave':
+        return repeat(5,i=>path(`M4 ${12+i*2}C26 ${12+i*2} 34 ${24+i*4} 50 ${24+i*4}S74 ${12+i*2} 96 ${12+i*2}`))+
+          path('M27 28V55M73 28V55M8 55H92');
       case 'notra':
         return path('M10 12H90V17H10ZM17 17L28 58M83 17L72 58M21 17C28 17 29 47 39 47H61C71 47 72 17 79 17M28 58Q50 8 72 58')+
           repeat(9,i=>fine(`M${26+i} ${22+2.8*i}l-5 2M${74-i} ${22+2.8*i}l5 2`))+

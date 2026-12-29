@@ -44,7 +44,7 @@
 }
 .chart-axis svg {width:.45em;flex:none}
 .chart-axis:is(:hover,:focus-visible,[aria-expanded=true]) {color:var(--red)}
-.chart-axis:focus-visible,.chart-menu button:focus-visible {outline:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.19em}
+.chart-axis:focus-visible,.chart-menu button:focus-visible {outline:none;text-decoration:underline;text-decoration-thickness:1px}
 .chart-axis[aria-expanded=true] svg {transform:rotate(180deg)}
 .axis-x {left:50%;top:calc(100% + var(--foot) * .68);transform:translate(-50%,-50%)}
 .axis-y {top:50%;left:calc(var(--axis-font) * .65 - var(--side));transform:translate(-50%,-50%) rotate(-90deg)}

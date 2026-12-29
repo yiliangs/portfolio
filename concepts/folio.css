@@ -2,6 +2,7 @@
 :root {--mono: 'Cascadia Mono',Consolas,monospace; --serif: 'Times New Roman',Times,serif; --sans: 'Helvetica Neue',Arial,sans-serif; --pad:clamp(22px,4vw,86px)}
 body {margin:0;font:16px var(--sans);background:var(--bg);color:var(--ink)}
 button,a {font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0;text-decoration:none}
+:where(a,button,summary) {text-decoration-skip-ink:auto;text-underline-offset:.14em}
 button:focus-visible,a:focus-visible,canvas:focus-visible {outline:2px dashed currentColor;outline-offset:4px}
 h1,h2,p {margin:0;font-weight:400}
 svg {display:block}
@@ -11,7 +12,7 @@ header {top:4.4svh}
 footer {bottom:4.4svh}
 nav {display:flex;gap:clamp(24px,3vw,66px)}
 nav button {display:flex;align-items:center;gap:8px;padding:9px 0}
-nav button:hover {text-decoration:underline;text-underline-offset:4px}
+nav button:hover {text-decoration:underline}
 small,.mono {font:400 clamp(10px,.8vw,14px)/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 dialog {border:0;background:var(--bg);color:var(--ink);width:min(660px,100vw);height:100dvh;max-height:none;max-width:none;margin:0 0 0 auto;padding:0;overscroll-behavior:contain}
 dialog[open] {animation:slide .32s cubic-bezier(.22,.78,.12,1)}
@@ -22,8 +23,37 @@ article {padding:20px 8% 60px}
 article h2 {font:normal clamp(46px,6vw,76px)/.97 var(--display);letter-spacing:-.055em;margin:16px 0 24px}
 article video,article img {display:block;max-height:60svh;width:100%;object-fit:contain;margin:20px auto}
 article p {font:normal clamp(20px,2vw,24px)/1.38 var(--sans);letter-spacing:-.025em;margin:26px 0}
-article a,article>button,.links button {display:inline-flex;align-items:center;gap:12px;border-bottom:1px solid;padding-bottom:4px}
+article a,article>button,.links button {display:inline-flex;align-items:center;gap:12px;text-decoration:underline 1px;padding-bottom:5px}
 .by {line-height:1.4}
+article .by:has(+ .project-pi) {margin-bottom:.2em;text-wrap:balance}
+.project-pi {margin-bottom:2em;font:var(--minor);line-height:1.25;color:var(--accent)}
+.project-figure {margin:clamp(40px,7svh,80px) 0}
+.project-figure h3 {margin:0 0 .58em;font:400 clamp(31px,3.4vw,52px)/1.05 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.project-tiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(4px,.75vw,10px);margin-bottom:16px}
+.project-tiles button {background:#fff;cursor:zoom-in}
+.project-tiles button:first-child:nth-last-child(odd) {grid-column:1/-1}
+.project-tiles img {margin:0;aspect-ratio:16/9;max-height:none}
+.project-tiles[data-layout="matrix"] {grid-template-columns:repeat(3,minmax(0,1fr))}
+.project-tiles[data-layout="matrix"] button:first-child {grid-column:auto}
+.project-tiles[data-layout="matrix"] img {aspect-ratio:1.55}
+.project-tiles[data-layout="wide"] {grid-template-columns:1fr}
+.project-tiles[data-layout="wide"] img {aspect-ratio:2.55}
+.project-tiles[data-layout="portrait"] img {aspect-ratio:4/5}
+.project-tiles[data-layout="dark"] button {background:black}
+.project-tiles[data-layout="dark"] img {aspect-ratio:1.22}
+.project-figure small {display:block;margin-bottom:.75em}
+.project-figure figcaption {max-width:42em;font:400 clamp(18px,1.6vw,23px)/1.35 var(--book,serif)}
+.project-figure.compact .project-tiles {grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}
+.project-figure.compact figcaption {font-size:1rem;color:var(--accent)}
+.project-figure.compact h3 {font-size:clamp(26px,2.4vw,36px)}
+.project-credit {border-top:1px solid;padding-top:1.2em;margin-bottom:1.4em;font:var(--minor);line-height:1.45}
+dialog.project-viewer {width:100%;height:100dvh;margin:0;background:#171715;color:#fff;cursor:zoom-out;animation:none}
+.project-viewer img {display:block;width:100%;height:100%;object-fit:contain}
+.project-viewer button {color:#fff;padding:12px 16px;font:16px var(--sans)}
+.project-viewer .viewer-close {position:absolute;right:14px;top:14px;background:#171715e6}
+.project-viewer nav {position:absolute;inset:auto 0 max(14px,env(safe-area-inset-bottom));margin:auto;width:fit-content;align-items:center;gap:.5em;background:#171715e6;cursor:auto;font:14px var(--sans);font-variant-numeric:tabular-nums}
+.project-viewer nav button {font-size:21px}
+body:has(.project-viewer[open]) {overflow:hidden}
 .links {display:flex;gap:20px}
 .rows button {text-align:left;display:grid;width:100%;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:23px 0;border-top:1px solid;border-color:color-mix(in srgb, currentColor 30%,transparent)}
 .rows button:hover,.tools button:hover,article a:hover {color:var(--accent)}

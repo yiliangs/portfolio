@@ -42,7 +42,7 @@
 }
 .sign-reading div {display:flex;gap:1em}
 .sign-reading button {padding:.75em 0}
-.sign-reading button[aria-pressed="true"] {color:var(--red);text-decoration:underline;text-underline-offset:4px}
+.sign-reading button[aria-pressed="true"] {color:var(--red);text-decoration:underline}
 @media(max-width:370px){
   .sign-reading {flex-wrap:wrap}
   .sign-reading div {gap:.7em}
