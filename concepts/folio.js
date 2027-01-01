@@ -195,27 +195,30 @@ function profileMarkup(){
       <p>yiliangsh@gmail.com</p>`;
 }
 function workMarkup(w,names=groups){
+  return `<small>${names[w.group]} &nbsp; / &nbsp; ${w.year}</small><h2 id="title">${w.name}</h2><div class="by">${w.by}</div>
+      ${workBody(w)}`;
+}
+function workBody(w){
   const href=w.url||(w.pdf&&asset(w,w.pdf));
-    const label=w.resource||(w.pdf?'Read the paper (PDF)':w.group===2?'Read the essay':'View repository');
-    const media=w.video?`<video controls playsinline preload="none" poster="${asset(w)}" src="${asset(w,w.video)}" aria-label="${w.name}"></video>`:
-      w.image?`<img src="${asset(w)}" alt="${w.alt||w.name}">`:'';
-    const figure=f=>typeof f==='string'?`<img src="${asset(w,f)}" alt="">`:
-      `<figure class="project-figure${f.compact?' compact':''}">
-        ${f.heading?`<h3>${f.heading}</h3>`:''}
-        <div class="project-tiles" data-layout="${f.layout||'standard'}">${f.tiles.map(([file,alt])=>
-          `<button type="button" aria-label="Enlarge image. ${alt}" aria-haspopup="dialog">
-            <img loading="lazy" src="${asset(w,file)}" alt="${alt}">
-          </button>`).join('')}</div>
-        <figcaption><small>${f.label}</small>${f.caption}</figcaption>
-      </figure>`;
-    return `<small>${names[w.group]} &nbsp; / &nbsp; ${w.year}</small><h2 id="title">${w.name}</h2><div class="by">${w.by}</div>
-      ${w.pi?`<div class="project-pi">PSL principal investigator · ${w.pi}</div>`:''}
-      ${media}<p>${w.text}</p>
-      ${w.contribution?`<p>${w.contribution}</p>`:''}
-      ${w.more?w.more.map(figure).join(''):''}
-      ${w.credit?`<div class="project-credit">${w.credit}</div>`:''}
-      ${href?`<a href="${href}">${label} ${arrow}</a>`:''}
-      ${related(w)}`;
+  const label=w.resource||(w.pdf?'Read the paper (PDF)':w.group===2?'Read the essay':'View repository');
+  const media=w.video?`<video controls playsinline preload="none" poster="${asset(w)}" src="${asset(w,w.video)}" aria-label="${w.name}"></video>`:
+    w.image?`<img src="${asset(w)}" alt="${w.alt||w.name}">`:'';
+  const figure=f=>typeof f==='string'?`<img src="${asset(w,f)}" alt="">`:
+    `<figure class="project-figure${f.compact?' compact':''}">
+      ${f.heading?`<h3>${f.heading}</h3>`:''}
+      <div class="project-tiles" data-layout="${f.layout||'standard'}">${f.tiles.map(([file,alt])=>
+        `<button type="button" aria-label="Enlarge image. ${alt}" aria-haspopup="dialog">
+          <img loading="lazy" src="${asset(w,file)}" alt="${alt}">
+        </button>`).join('')}</div>
+      <figcaption><small>${f.label}</small>${f.caption}</figcaption>
+    </figure>`;
+  return `${w.pi?`<div class="project-pi">PSL principal investigator · ${w.pi}</div>`:''}
+    ${media}<p>${w.text}</p>
+    ${w.contribution?`<p>${w.contribution}</p>`:''}
+    ${w.more?w.more.map(figure).join(''):''}
+    ${w.credit?`<div class="project-credit">${w.credit}</div>`:''}
+    ${href?`<a href="${href}">${label} ${arrow}</a>`:''}
+    ${related(w)}`;
 }
 function enlargeTile(button){
   const tiles=[...button.closest('article').querySelectorAll('.project-tiles button')];

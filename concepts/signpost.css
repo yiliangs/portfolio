@@ -56,7 +56,7 @@
 .sign-samples {justify-content:space-between;font:14px var(--mono);white-space:pre;border-bottom:1px solid var(--rule)}
 .sign-growth .pond-stops {justify-content:space-between}
 .sign-letters {width:100%;margin:4em auto}
-.sign-letters summary {width:var(--measure);margin:auto;cursor:pointer;color:var(--red);font:italic clamp(22px,2.3vw,32px)/1.25 var(--book)}
+.sign-letters summary {width:var(--article-measure);margin:auto;cursor:pointer;color:var(--red);font:italic clamp(22px,2.3vw,32px)/1.25 var(--book)}
 @media(max-width:650px){
   .sign-dabs .sign-pair {grid-template-columns:1fr 1fr;gap:3px}
   .sign-dabs .sign-pair i {font-size:clamp(13px,3.7vw,16px);margin:0;text-align:center}

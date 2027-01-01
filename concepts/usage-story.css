@@ -1,44 +1,11 @@
-.river-leaf:has(.usage-story) {--article-width:756px}
 .usage-story {
   --usage-rust:#a04929;
   --usage-rule:#c5c4ba;
   --usage-green:#28534c;
   --usage-label:400 clamp(12px,1.08vw,15px)/1.4 var(--mono);
 }
-.river-leaf article.usage-story {padding-top:clamp(105px,13svh,155px)}
-.river-leaf article.usage-story h2 {
-  font-size:clamp(46px,7.8vw,73px);
-  text-wrap:balance;
-  margin:.34em 0 .19em;
-}
-.river-leaf .usage-story .by {color:var(--accent);margin-bottom:1em}
-.river-leaf article.usage-story > p a {display:inline;padding:0;text-underline-offset:.14em;text-decoration-color:var(--usage-rule)}
-.river-leaf article.usage-story p {
-  font:400 clamp(21px,1.9vw,25px)/1.44 var(--book);
-  letter-spacing:0;
-  margin:1em 0;
-  text-wrap:pretty;
-}
-.river-leaf article.usage-story .usage-lede {
-  font:400 clamp(29px,3vw,39px)/1.12 var(--display);
-  letter-spacing:-.022em;
-}
-.usage-story .usage-lede em {color:#d64d3e;white-space:nowrap}
-.usage-story h3 {
-  font:400 clamp(37px,4vw,54px)/1.04 var(--display);
-  letter-spacing:-.033em;
-  margin:1.5em 0 .45em;
-  text-wrap:balance;
-}
-.usage-story figure {margin:clamp(32px,4vw,54px) 0}
-.usage-story .usage-lede+.usage-wide {margin-top:22px}
-.river-leaf article.usage-story .usage-lede {margin:.7em 0}
-.usage-story figcaption {
-  font:italic clamp(18px,1.55vw,21px)/1.32 var(--book);
-  color:#52544f;
-  margin-top:.75em;
-  text-wrap:pretty;
-}
+.usage-story figure {max-width:800px}
+.usage-story figcaption {margin-top:.75em}
 .usage-pair {border-block:1px solid var(--usage-rule);padding:17px 0 20px}
 .usage-row,.usage-axis {display:flex;align-items:baseline;justify-content:space-between}
 .usage-row small,.usage-axis,.usage-row span,.usage-switch button {font:var(--usage-label)}
@@ -66,16 +33,7 @@
 .usage-screen img {display:block;width:100%;max-height:none;margin:0;outline:1px solid var(--usage-rule);outline-offset:-1px}
 .usage-compare img {outline:none}
 .usage-compare [hidden] {display:none}
-.usage-story .usage-source {
-  position:static;
-  display:block;
-  border-top:1px solid var(--usage-rule);
-  padding:1.35em 0 0;
-  margin:4em 0 2em;
-  color:#51534e;
-}
-.river-leaf article.usage-story .usage-source p {font:400 clamp(17px,1.45vw,20px)/1.4 var(--book);max-width:none;margin:.5em 0}
-.usage-source a {display:inline-flex;gap:.32em;padding:0;text-underline-offset:.15em}
+.usage-source a svg {display:inline;vertical-align:middle}
 @media(max-width:480px){
   .usage-row b {font-size:22px}
   .usage-switch button {padding:.5em .65em}
@@ -98,12 +56,7 @@
 .usage-zoom button {display:block;padding:12px 6px;margin-left:auto;font:var(--usage-label)}
 .usage-zoom div {overflow:auto;max-height:calc(94dvh - 60px);overscroll-behavior:contain}
 .usage-story .usage-zoom img {display:block;margin:0 auto;width:auto;max-width:max(100%,1050px);max-height:none}
-@media(min-width:940px){
-  .usage-story .usage-wide {
-    width:min(1100px,90vw);margin-inline:calc((100% - min(1100px,90vw))/2);
-  }
-  .usage-wide figcaption {max-width:756px;margin-inline:auto}
-}
+.usage-story .usage-wide {max-width:none}
 .usage-originals .usage-enlarge::after {
   content:'Enlarge calendar +';display:block;margin-top:.5em;
   font:var(--usage-label);color:var(--usage-green);text-align:right;
@@ -146,7 +99,7 @@
 /* Session calendar. Keep axes and cursor fixed while exchanging the marks. */
 .usage-originals {margin:2em 0;border-block:1px solid var(--usage-rule)}
 .usage-originals summary {font:var(--usage-label);cursor:pointer;padding:16px 0}
-.usage-originals .usage-screen {margin-top:0}
+.usage-originals .usage-screen {margin:0 auto var(--article-space)}
 .uc-page {
   --uc-paper:#152726;--uc-text:#faf4e5;--uc-faint:#b5c4ba;--uc-line:#40504b;--uc-hot:#ffb978;
   --uc-mono:400 clamp(11px,1vw,14px)/1.35 var(--mono);
@@ -251,7 +204,7 @@
   .uc-days,.uc-columns {gap:2px}
 }
 @media(max-width:650px){
-  .usage-explorer {margin-inline:-13px!important}
+  .river-leaf .usage-story .usage-explorer {margin-inline:-13px}
   .usage-explorer figcaption {margin-inline:13px}
   .uc-page {--uc-axis:23px;padding:14px 10px 8px}
   .uc-key {margin:12px 0 17px;font-size:10px;gap:6px 9px}

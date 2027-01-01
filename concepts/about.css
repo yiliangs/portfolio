@@ -74,9 +74,9 @@
 .sky canvas {position:absolute;inset:0;display:block;width:100%;height:100%;z-index:-1}
 .sky .wind {touch-action:pinch-zoom}
 .sky-copy {margin:19svh 0 9svh var(--pad);width:min(39vw,74svh);pointer-events:none;animation:river-page .53s ease both}
-.sky-copy h2 {font:400 min(5.75vw,9.5svh)/1.05 var(--display);margin:0 0 .46em -.04em;letter-spacing:-.048em;white-space:nowrap}
+.sky-copy h2 {font:400 min(5.75vw,9.5svh,68px)/1.05 var(--display);margin:0 0 .46em -.04em;letter-spacing:-.048em;white-space:nowrap}
 .sky-copy h2 em {font:italic .98em/1 var(--book);letter-spacing:-.055em}
-.sky-copy p {font:400 clamp(17px,1.93vw,max(20px,3.12svh))/1.26 var(--book);letter-spacing:-.014em;max-width:20.4em;text-wrap:pretty}
+.sky-copy p {font:400 clamp(17px,1.93vw,clamp(20px,3.12svh,26px))/1.26 var(--book);letter-spacing:-.014em;max-width:20.4em;text-wrap:pretty}
 .sky-copy p+p {margin-top:.72em}
 .sky-copy p a {text-decoration:underline;text-decoration-color:#98948c;text-underline-offset:.14em;text-decoration-thickness:1px}
 .sky-copy a {pointer-events:auto}

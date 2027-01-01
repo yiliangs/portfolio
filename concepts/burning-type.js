@@ -1,21 +1,15 @@
 const burningStory={id:'burning-story',slug:'burning-type',group:3,year:2026,image:'hero.png',
   name:'The fine print caught fire',caption:'For a day in September, the small print on my website was fireproof.'};
 
-function mountBurningStory(leaf,credit,section){
+function mountBurningStory(article){
   const controls=(label,max,value)=>`<div class="pond-controls">
     <button type="button">Play</button>
     <input type="range" min="0" max="${max}" value="${value}" aria-label="${label}"><output></output>
   </div>`;
   const caption=(n,text)=>`<figcaption><i>Fig. ${n}</i><span>${text}</span></figcaption>`;
-  const article=document.createElement('article');
-  article.className='pond-story burn-story';
-  article.innerHTML=`
-    ${credit}
-    <div class="pond-heading">
-      <h2 id="title">The fine print <em>caught fire</em></h2>
-      <time datetime="2026-09">September 2026</time>
-    </div>
-    <p class="pond-lead">On September 7 I fixed a small problem with my website. The fine print wouldn’t catch fire.</p>
+  article.classList.add('pond-story', 'burn-story');
+  article.insertAdjacentHTML('beforeend',`
+    <p class="article-lead">On September 7 I fixed a small problem with my website. The fine print wouldn’t catch fire.</p>
     <p>The headline went up beautifully. Run the mouse across “The reasoning behind the building” and the letters would turn gold. Linger over a word and a hole would open in the roll of parchment behind it.</p>
     <p>A little way down the same sheet I’d written a few lines about what I do for a living. I could hold the mouse over that paragraph all afternoon. The letters lit up just the same.</p>
     <p>The only way to burn my bio was to set fire to the headline and wait.</p>
@@ -27,7 +21,7 @@ function mountBurningStory(leaf,credit,section){
       <figcaption><i>Fig. 1</i><span>Come in from below. Sweep across “computation,” then come back and linger on it. Once you see the first brown mark, move the pointer away. Watch what happens to the letters and to the fine lines behind them.</span></figcaption>
     </figure>
 
-    <h3><span>01</span>How hot is gold?</h3>
+    <h3>How hot is gold?</h3>
     <p>Run the pointer along a line and stop halfway. For a moment you can tell which way you came. The letters brighten quickly and give up the light rather slowly. Hold still and the pool of gold goes on widening and narrowing, once every 3.4 seconds.</p>
     <p>Each letter has a brightness between zero and one. I use that number to mix the ink toward gold and draw a soft gold shadow around it. Then I pass the very same number, along with the position of the letter, to the sheet behind it.</p>
     <p>How much of that gold can I get away with? I’ve taken one word out of the paragraph and put a meter under the <em>u</em>.</p>
@@ -58,7 +52,7 @@ function mountBurningStory(leaf,credit,section){
     <p>My mistake in September was to ask for the brightness of every letter when I drew the glow, and only the ones in the headline when I went looking for heat. I put the paragraph on the list. Now I had a hundred little sources of heat where I’d had none.</p>
     <p>It got warm.</p>
 
-    <h3><span>02</span>A hundred matches</h3>
+    <h3>A hundred matches</h3>
     <p>Imagine lighting a hundred matches. Hold all the heads together and you’ve got a rather alarming object in your hand. Lay them out an inch apart and the first match has very little to contribute to the last one.</p>
     <p>I’d been counting matches.</p>
     <p>Behind each large letter I picked out six spots to heat. Each spot could warm a little patch of the sheet. Where the patches overlapped, the heat added up. To keep a long word from going up too quickly, I turned down the strength of each spot as their number grew.</p>
@@ -101,7 +95,7 @@ function mountBurningStory(leaf,credit,section){
     <p>At headline size I can get six points on the <em>g</em>. Some of them miss the ink altogether. I’ve taken the middle 70 percent of the letter’s width and just under half the height of its line as a quick estimate of where the ink is. The <em>i</em> gives the game away. I’ve left the dot off.</p>
     <p>Each point warms a little oval. As the type gets smaller, the ovals start landing on top of one another. At 15 pixels, one point will do. I can put the other five back in the box.</p>
 
-    <h3><span>03</span>One more sixtieth</h3>
+    <h3>One more sixtieth</h3>
     <p>Here’s one match. I’ve taken a small patch of the roll, made the grain even and put one bright spot in the middle. I’m going to take it away after nine sixtieths of a second. Then I’ll do it again and let it stay for ten.</p>
     <figure class="heat-study">
       <div class="pond-tools" role="group" aria-label="Time the spot stays lit">
@@ -128,7 +122,7 @@ function mountBurningStory(leaf,credit,section){
     <p>Follow the square just to the right. At step 10 it reads 0.069. At step 45 it reads 0.224. There’s that number again. I haven’t moved the match over. The paper has lit the paper.</p>
     <p>At step 100 the middle is gone. A square can still give off heat for a second after it burns through. In the shorter exposure, by this time you’d have a hard time telling me where I’d held the match.</p>
 
-    <h3><span>04</span>A moving contour map</h3>
+    <h3>A moving contour map</h3>
     <p>There are two kinds of ink on the roll. A fire is a good way to tell them apart.</p>
     <p>Leave the pointer outside the picture for a moment. Pick one of the faint lines curling around my name and follow it. The ends of the roll wind and unwind a little out of step with one another. There’s a draught across the middle. Neither quite accounts for what the line is doing. Every so often a loop pinches shut and disappears.</p>
     <p>On a site plan I can draw a contour by joining all the points at the same elevation. Raise the water in a valley and the shoreline draws one for me. Keep raising it and a hill becomes an island, then a smaller island, then a point.</p>
@@ -148,7 +142,7 @@ function mountBurningStory(leaf,credit,section){
     <p>Press <em>Original cut</em>. Switch between the two motions and nothing happens. They start on the same drawing. Now jump to 12 seconds and try that switch again. Imagine walking from A to A′.</p>
     <p>On my first walk, with <em>Slide only</em>, I start ankle deep in water. I’m on dry land almost immediately and I can walk the rest of the way to A′. With <em>Slide and slice</em> I start on dry land and cross the shoreline four times. I’d have put the bridge in quite the wrong place.</p>
     <p><em>Slide only</em> pulls a finished map under the cut. In <em>Slide and slice</em> I go just as far sideways and a little deeper into the block. The hill that made a particular loop may be lower there, or have two summits. A little island can disappear without ever reaching the edge of the page.</p>
-    <h3><span>05</span>Which clock runs backwards?</h3>
+    <h3>Which clock runs backwards?</h3>
     <p>Let a letter burn a hole across one of those lines. The line stops at the scorched edge. I draw it as part of the paper, so it browns, chars and goes with the sheet. The letter that started the fire is still there, perfectly legible over the hole.</p>
     <p>Let the sheet go altogether. There’s a pause of a little over a second, just long enough to see the headline, my name and the paragraph hanging in the air.</p>
     <p>Each square remembers when it burned through. I run that clock backwards at 4.4 times the speed, so the last part to go is the first to come back. If you started at “computation,” that word will be among the last to get its paper back.</p>
@@ -166,13 +160,12 @@ function mountBurningStory(leaf,credit,section){
     </figure>
     <p>Pick a bend near the dot of the <em>i</em>. With <em>Rewind both</em> the new line fits the tracing so well it’s hard to see that there are two of them. Switch to <em>Paper only</em> and the tracing comes loose.</p>
     <p>That’s the one I kept. While the paper was gone, the hills kept moving. You get the same sentence back, on a slightly different map.</p>
-    <aside class="pond-notes">
+    <aside class="article-notes">
       <h4>Notes on the roll</h4>
       <p>Figure 1 uses the original <a href="../src/text-rippling.js">letter glow</a> and <a href="../parchment.js">parchment</a>. Figure 2 lets the glow settle at each position. The red curve gives the heat input before neighboring letters contribute and before the limit on the hottest square.</p>
       <p>Figures 3 and 4 use even grain and 60 steps a second. The hundred points have a brightness of 0.775 and sit one or three squares apart. Figure 3b uses a 437 by 700 pixel reference sheet. The single point in Figure 4 is at full brightness. The two timed heat studies run at quarter speed.</p>
       <p>Figures 5 and 6 use the roll’s contour calculation on a flat sheet. I’ve darkened the lines to make them easier to follow. In the <a href="../concepts/burn-studies.js">last study</a> the whole word lights up at once. The paper catches at one point beneath it. Both replays use the same record of the fire.</p>
-    </aside>
-    <div class="pond-end"><button data-page="return">${arrow} Back to ${section}</button><button data-page="home">Visit the river ${arrow}</button></div>`;
+    </aside>`);
   const controller=new AbortController();
   const frame=article.querySelector('iframe');
   const crop=new ResizeObserver(([{target:hero}])=>{
@@ -189,7 +182,6 @@ function mountBurningStory(leaf,credit,section){
   // Do not let a jump to a later figure accept an input before its
   // event handlers and first frame are ready.
   article.querySelectorAll('.burn-plate button,.burn-plate input').forEach(el=>el.disabled=true);
-  leaf.append(article);
   const study=article.querySelector('.heat-study');
   const players=studyPlayers();
   import('../concepts/burn-studies.js').then(({mountStudies,createHeatField})=>{

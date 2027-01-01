@@ -7,7 +7,7 @@
   --pad:clamp(24px,4.25vw,96px);
   --top:max(24px,5svh);
   --caption:italic clamp(19px,1.85vw,39px)/1.06 var(--book);
-  --minor:400 clamp(17px,1.5vw,30px)/1 var(--book);
+  --minor:400 clamp(17px,1.5vw,22px)/1.15 var(--book);
 }
 /* Only the river and sky occupy a single viewport. Let the browser
    scroll normally when a list, article or longer profile replaces them. */
@@ -25,17 +25,17 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 [data-portfolio="river"] .sky .about-contact {flex-wrap:wrap;row-gap:.6em}
 .river-cover {position:absolute;inset:0;isolation:isolate}
 .river-cover .current {position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
-.river-mast {position:absolute;left:var(--pad);top:var(--top);display:flex;align-items:center;gap:1.1em;font:var(--minor);z-index:2}
-.river-mast button {padding:.42em 0;position:relative;text-decoration:underline transparent 1px;transition:text-decoration-color .25s}
+.river-mast {--mast-pad:.42em;position:absolute;left:var(--pad);top:var(--top);display:flex;align-items:center;gap:1.1em;font:var(--minor);z-index:2}
+.river-mast button {padding:var(--mast-pad) 0;position:relative;text-decoration:underline transparent 1px;transition:text-decoration-color .25s}
 .river-mast button:is(:hover,:focus-visible,[aria-current]) {text-decoration-color:currentColor}
 /* Reserve the height of the masthead buttons before navigation mounts. */
-.river main>.river-mast {min-height:1.84em}
+.river main>.river-mast {min-height:calc(1lh + 2 * var(--mast-pad))}
 .river-fallback {padding:calc(var(--top) + 4rem) var(--pad);max-width:50rem;font:1.2rem/1.4 var(--book)}
 .river-fallback a {text-decoration:underline;text-underline-offset:.15em}
 .river-fallback li+li {margin-top:.7em}
 .river-mast .river-name {text-underline-offset:.17em;font:400 1.37em/1 var(--display);letter-spacing:-.03em;padding:0}
 .river-mast span {width:3.5em;height:1px;background:currentColor;opacity:.65}
-.river-cover nav {position:absolute;display:flex;flex-direction:column;align-items:flex-start;left:calc(var(--pad) - .05em);top:16.5%;gap:0;font-size:min(5.3vw,8.4svh)}
+.river-cover nav {position:absolute;display:flex;flex-direction:column;align-items:flex-start;left:calc(var(--pad) - .05em);top:16.5%;gap:0;font-size:min(5.3vw,8.4svh,60px)}
 .river [data-type="serif"] {--menu-font:400 1.13em/.87 var(--display);--tracking:-.045em}
 .river [data-type="sans"] {--menu-font:300 1em/.98 "Segoe UI Light","Segoe UI","Helvetica Neue",sans-serif;--tracking:-.067em}
 .river [data-type="condensed"] {--menu-font:400 1.04em/.94 "Barlow Condensed","Arial Narrow",sans-serif;--tracking:-.034em}
@@ -67,7 +67,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
   --above:max(100px,16.5svh);
   --below:5.6svh;
   padding:var(--above) var(--pad) var(--below);min-height:100svh;
-  display:flex;flex-direction:column;align-items:flex-start;font-size:min(6.35vw,10svh)
+  display:flex;flex-direction:column;align-items:flex-start;font-size:min(5.7vw,9svh,60px)
 }
 .river-spread h2 {position:relative;z-index:1;font:var(--menu-font);letter-spacing:var(--tracking);margin-left:-.05em}
 .river-spread h2 sup {font-size:.29em;top:0}
@@ -105,32 +105,13 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-next {position:relative;margin-top:auto;font:var(--minor);padding:.4em 0}
 .river-next svg,.river-entries h3 svg {transition:transform .25s}
 .river-next:hover svg,.river-entries h3 button:hover svg {transform:translateX(.3em)}
-.river-leaf {--article-width:960px}
 .river-leaf > .river-mast:has(+ article) {left:max(var(--pad), (100% - var(--article-width)) / 2)}
-.river-leaf article {max-width:var(--article-width);padding:max(120px,18svh) 0 12svh;margin:auto;width:calc(100% - 2 * var(--pad));animation:river-page .46s ease both}
 .river-turn {position:fixed;inset:0;height:100svh;overflow:hidden;pointer-events:none;z-index:2}
 .river-cover:has(+ .river-leaf .to-river) {isolation:auto}
 .river-turn.to-river {z-index:1}
 .river-leaf:has(.river-turn) .river-mast {z-index:3}
 .river-turn:has(article) {background:var(--bg)}
 .river-turn > canvas {position:absolute;inset:0;width:100%;height:100%}
-.river-leaf article.through-banks,.river-turn article {animation:none}
-.river-leaf article h2 {font-size:clamp(50px,6.7vw,132px);letter-spacing:-.05em;line-height:.94;margin:.24em 0}
-.river-credit {display:flex;align-items:center;font:var(--minor);gap:1.2em}
-.river-credit time {color:var(--accent)}
-.river-leaf .back svg {transform:rotate(180deg)}
-.river-leaf .back:hover {text-decoration:underline}
-.river-leaf article p {font:400 clamp(22px,2.1vw,32px)/1.28 var(--book);max-width:33em}
-.river-leaf .by {margin-bottom:2em;font:var(--minor);line-height:1.25}
-.river-leaf .related button {font:var(--minor)}
-.training-study h3 {margin:1.5em 0 .5em;font:400 clamp(34px,4vw,56px)/1 var(--display);letter-spacing:-.035em}
-.training-study details {font:var(--minor);border-block:1px solid #cecec6}
-.training-study summary {cursor:pointer;padding:.8em 0}
-.training-study summary:hover {text-decoration:underline}
-.training-study video {margin-top:0;aspect-ratio:16/9}
-.training-study figure {margin:2em 0}
-.training-study img {height:auto;max-height:none;margin:0}
-.training-study figcaption {margin-top:.65em;max-width:38em;font:var(--minor);line-height:1.25;color:var(--accent)}
 .river main.profiling {height:auto;min-height:100svh}
 .river-cover.at-profile {position:relative;min-height:100svh}
 .river-cover.at-profile :is(nav,.line,.river-type) {display:none}
@@ -158,12 +139,12 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 }
 @keyframes river-page {from{opacity:0;transform:translateY(9px)}}
 @media (max-aspect-ratio:1/1) {
-  .river-cover nav {font-size:min(8.8vw,7.1svh);top:15%}
+  .river-cover nav {font-size:min(8.8vw,7.1svh,60px);top:15%}
   .river-cover .line {font-size:clamp(16px,2.8vw,26px)}
 }
 @media(max-width:800px),(max-aspect-ratio:4/5) {
   .river {--top:max(18px,3svh)}
-  .river-spread {--above:clamp(84px,12svh,142px);--below:5svh;font-size:min(13vw,8.3svh)}
+  .river-spread {--above:clamp(84px,12svh,142px);--below:5svh;font-size:min(13vw,8.3svh,60px)}
   .river-spread h2 {margin-left:0}
   .river-plate {position:relative;width:calc(100% + 2 * var(--pad));height:auto;margin:1svh calc(-1 * var(--pad)) 0}
   .river-plate canvas:first-child {height:clamp(145px,28svh,56vw)}
@@ -182,7 +163,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
   .river-cover .line br {display:none}
 }
 @media(min-aspect-ratio:2/1) {
-  .river-cover nav {font-size:8svh}
+  .river-cover nav {font-size:min(8svh,60px)}
   .river-cover .line {font-size:max(16px,3svh)}
 }
 @media(max-height:580px) and (min-width:801px) {
@@ -270,6 +251,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
   .river-grid section {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
   .river-grid .river-entries section>button {grid-template-columns:1fr;gap:.22em;font-size:clamp(18px,4.8vw,25px)}
   .river-grid time {grid-area:3/1}
+  .river-grid section:not(.single-row)>button {grid-template-rows:auto 1fr auto;align-items:start}
   .river-grid .river-thumb {aspect-ratio:1.32;margin-bottom:.25em}
   .river-grid .single-row>button:first-child {grid-column:1/-1;grid-template-columns:1fr auto}
   .river-grid .single-row>button:first-child .river-thumb {aspect-ratio:1.7}
@@ -284,4 +266,10 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
   .river-views {gap:.82em}
   .river-views button {min-width:42px;justify-content:center}
   .river-views button::before {display:none}
+}
+
+@media(max-width:360px){
+  .river-heading {flex-direction:column;align-items:start}
+  .river-views {gap:1em}
+  .river-views button {min-width:0}
 }

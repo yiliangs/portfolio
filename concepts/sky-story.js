@@ -2,26 +2,18 @@ const skyStory={id:'sky-story',slug:'river-sky',group:3,year:2026,image:'hero.pn
   name:'The river that became a cloud',
   caption:'Seven missing birds and a small patch of dry land that turns black on the way to About.'};
 
-function mountSkyStory(leaf,credit,section){
+function mountSkyStory(article){
   const file=name=>asset(skyStory,name);
   const cap=(n,text)=>`<figcaption><i>Fig. ${n}</i><span>${text}</span></figcaption>`;
-  const heading=(n,text)=>`<h3><span>${n}</span>${text}</h3>`;
   const choices=(label,items)=>`<div class="pond-tools" role="group" aria-label="${label}">${items.map(([key,text],i)=>
     `<button type="button" data-layer="${key}" aria-pressed="${!i}">${text}</button>`).join('')}</div>`;
   const controls=(label,max,value,reverse=false)=>`<div class="pond-controls">
     <button type="button">Play</button>${reverse?'<button type="button" data-reverse>Reverse</button>':''}
     <input type="range" aria-label="${label}" min="0" max="${max}" value="${value}"><output></output>
   </div>`;
-  const article=document.createElement('article');
-  article.className='pond-story sky-story';
-  article.innerHTML=`
-    ${credit}
-    <div class="pond-heading">
-      <h2 id="title">The river that <em>became a cloud</em></h2>
-      <time datetime="2026-12">December 2026</time>
-    </div>
-    <nav class="pond-series" aria-label="Pond essays"><a href="#river/tangents/swimming">I · Swimming</a><a href="#river/tangents/koi-pond">II · Pixelation</a><i>III · Sky</i></nav>
-    <p class="pond-lead">There are seven birds in this picture of my About page. I picked a bad time to take it.</p>
+  article.classList.add('pond-story', 'sky-story');
+  article.insertAdjacentHTML('beforeend',`
+    <p class="article-lead">There are seven birds in this picture of my About page. I picked a bad time to take it.</p>
     <figure class="sky-count">
       ${choices('Position of the flock',[['about','Behind the cloud'],['front','In front of it']])}
       <img src="${file('about.png')}" width="1200" height="720" alt="The About page. A low cloud beneath the email address completely hides the flock.">
@@ -31,7 +23,7 @@ function mountSkyStory(leaf,credit,section){
     <p>Then there’s the matter of how far below my email address a bird ought to fly.</p>
     <p>On a wide screen there’s a nice stretch of open paper under the two paragraphs. The flock comes in from the left, flies along the bottom of the text and turns up past the last few words. Narrow the window and “Chicago” might go down a line. At some point the birds have to go down a line too.</p>
 
-    ${heading('01','On my way to GitHub')}
+    <h3>On my way to GitHub</h3>
     <p>The page measures down to the bottom of the links. In Figure 1 that leaves plenty of room for the birds to start about five sixths of the way down the window. If the writing gets in the way, the flight path drops. On a phone the sky gets a row of its own.</p>
     <p>On the river I have to feed the fish to get their attention. Here I can cause quite a commotion on my way to GitHub.</p>
     <p>Leave the cursor in the path of the flock. The birds will make a little room for it. Now try putting the cursor in exactly the same place in a hurry.</p>
@@ -63,7 +55,7 @@ bird.y += clearance</code></pre>
     <p>Suppose the bird is three squares short of the right edge of the text and twelve short of the bottom. It goes three squares to the right <em>and</em> three down. That gets it just clear of the right edge. A bird already outside the rectangle gets zero. There’s a little margin built into both edges for the wings.</p>
     <p>Somehow, in the course of writing two paragraphs about my work in architecture, I’ve drawn a setback around my email address.</p>
 
-    ${heading('02','How much cloud is in the way?')}
+    <h3>How much cloud is in the way?</h3>
     <p>There are four banks of cloud on the page. To draw one, start with a short sloping line. Give it a little more room above than below and let it taper off at either end. Bend the whole thing in a few places. That gets you a reasonably good potato.</p>
     <p>For the wisps, I stretch a pattern of random grays over the drawing. One of the coarser patterns starts with a grid just six cells across and 47 tall. The gray changes gradually from one grid point to the next. Walk across it and very little happens. Walk down it and you’re in and out of several streaks before you get very far.</p>
     <p>Put the birds back behind the cloud. The first thing to come out the other side is a very short gray dash.</p>
@@ -78,7 +70,7 @@ bird.y += clearance</code></pre>
     <p>The drawing keeps a density for each square of sky. Its square root gives the thickness of that little slice of cloud. A density of 0.64 gives a thickness of 0.8, centered at 0.5. The near face is at 0.1 and the far face at 0.9. A wing at 0.3 has a quarter of the thickness in front of it.</p>
     <p>That would hide 0.64 × ¼, or 16 percent of the mark, in an even cloud. The code puts a little more of the stuff near the front in some places and near the back in others. Each square of the wing gets its own look through the mist. A gap stays with the cloud as the bird flies by.</p>
 
-    ${heading('03','A second use for the cloud')}
+    <h3>A second use for the cloud</h3>
     <p>Now go back to the <a href="#river">homepage</a>. There’s a dark river running from the lower left to the upper right, more or less along the route the birds just took. Click About and the water seems to lift off the page.</p>
     <figure class="sky-trip">
       ${choices('Transition layers',[['trip','Both pages'],['mist','Ink alone'],['even','No scatter']])}
@@ -92,7 +84,7 @@ bird.y += clearance</code></pre>
     <p>Where should the river go next? For the birds I needed to know how much cloud was in the way. Here I’m after a different drawing of the very same cloud. How dark did it come out on paper?</p>
     <p>When you click About, the page takes a reading of the sky it’s about to show you. A dark patch of cloud gives the ink somewhere to collect. A pale one lets the paper show through.</p>
 
-    ${heading('04','A little rain on dry land')}
+    <h3>A little rain on dry land</h3>
     <p>Take the square marked <i>A</i> below. It’s a little over two river squares up the bank. At the same address on the About page there’s a dark fold in a cloud.</p>
     <figure class="sky-detail">
       ${choices('Detail of the temporary ink',[['mist','With scatter'],['even','No scatter']])}
@@ -114,20 +106,17 @@ const sky = Math.max(-1, Math.min(1, (ink - 34) / 34))</code></pre>
     <p>The last term breaks up the stripe. A square gets a small fixed nudge, <i>ξ</i>. Some of it is luck and some comes from two sets of long, wavy stripes, so a few neighbors tend to go together. The multiplier is zero at either end and reaches one halfway through. The nudge also affects how soon the ink thins out.</p>
     <p>There are two ways for a square to go clear. The moving edge can pass it, as it does at <i>B</i>. Or it can stay well inside a dark cloud and simply run out of ink. That’s what happens at <i>A</i>. By then you can see the real cloud underneath.</p>
 
-    ${heading('05','On the way back')}
+    <h3>On the way back</h3>
     <p>There’s one thing you can do on the site that you can’t quite do with the film in Figure 4. Start at the river, click About and, before my name has finished appearing in large type, click my name in small type at the top.</p>
     <p>The sheet of ink has a single clock. After the second click, each frame subtracts a little time where it used to add it. Change your mind half a second into the trip and it takes half a second to get home.</p>
     <p>The birds have their own clock. Keep an eye on the one out in front. The river comes back down. The bird carries on uphill.</p>
 
-    <aside class="pond-notes">
+    <aside class="article-notes">
       <h4>Notes on the studies</h4>
       <p>All five studies use a 1,200 × 720 window. Figure 1 changes only the depth of the birds. Figure 2 runs the <a href="#river/about">About page</a> flight code in clear air at 60 steps a second. Both runs start 10.6 seconds into the loop. The quick cursor travels from (320, 680) to (740, 421) in 25 steps and stays there. The still cursor spends the whole flight at (740, 421).</p>
       <p>Figure 3 samples the undisturbed flight every 0.05 seconds, starting six seconds into the 24-second loop. Figures 4 and 5 share 49 samples of the <a href="../concepts/sky.js">transition</a>. The film replays those samples in either direction, including the birds. In the two ink studies, a silhouette of the <a href="../concepts/river-ink.js">river</a> stands in for the homepage until the ink takes over at frame 7. The enlarged view reads the opacity directly from each frame.</p>
     </aside>
-    <p class="pond-next"><a href="#river/tangents/koi-pond">← II · Growing a koi from a riverbank</a></p>
-    <div class="pond-end"><button data-page="return">${arrow} Back to ${section}</button><button data-page="home">Visit the river ${arrow}</button></div>
-  `;
-  leaf.append(article);
+    <p class="pond-next"><a href="#river/tangents/koi-pond">← II · Growing a koi from a riverbank</a></p>`);
   return skyFigures(article,file);
 }
 

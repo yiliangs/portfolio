@@ -1,5 +1,5 @@
 // Anonymized totals by local completion hour, in millions of tokens.
-function mountUsageStory(leaf,credit,work){
+function mountUsageStory(article,work){
   const study=usageStudy(usageSample);
   const third=study.days[3].map(bin=>bin.volume/1000);
   const thirteenth=study.days[13].map(bin=>bin.volume/1000);
@@ -73,12 +73,9 @@ function mountUsageStory(leaf,credit,work){
       </div>
     </figure>`;
   }
-  leaf.insertAdjacentHTML('beforeend',`
-    <article class="usage-story">
-      ${credit}
-      <h2 id="title">How to draw a working day</h2>
-      <div class="by">Agent Usage Stat &nbsp; / &nbsp; Developed May–September 2026</div>
-      <p class="usage-lede">I wanted to know <em>how</em> I worked with coding agents. The tools I found kept telling me <em>how much</em>.</p>
+  article.classList.add('usage-story');
+  article.insertAdjacentHTML('beforeend',`
+      <p class="article-lead">I wanted to know <em>how</em> I worked with coding agents. The tools I found kept telling me <em>how much</em>.</p>
       <p><a href="https://ccusage.com/guide/">ccusage</a> could tell me how many tokens I’d used in a single conversation or over a whole month, and what they would have cost me at API rates. <a href="https://github.com/Maciek-roboblog/Claude-Code-Usage-Monitor">Claude Code Usage Monitor</a> could tell me how fast I was going through my allowance and when I was likely to run out.</p>
       <p>For a while I found it quite entertaining to compare that hypothetical bill with my monthly subscription fee. Going by the vendor’s own price list, I could get a rough idea of how heavily my usage was being subsidized.</p>
       <p>The trouble was that if I explained a job badly and the agent had to do the whole thing over again, my subscription looked like an even better deal. I’d have liked to know which jobs I kept having to explain twice. Then I could try giving better instructions and see whether it helped.</p>
@@ -166,19 +163,18 @@ function mountUsageStory(leaf,credit,work){
       ${waiting()}
       <p>If I reply at eight, I may well have slept through the four hours the agent spent waiting. I’d go back and read the question I answered at 4:05. If I’ve answered it several nights running, I’d put the answer in my instructions and see whether I still get asked.</p>
       <p>Even then I’d miss the case of the bug at eleven. I could sit there till midnight waiting to see if my fix worked, without the agent ever asking me a thing.</p>
-      <footer class="usage-source">
-        <small>About the figures</small>
+      <aside class="article-notes usage-source">
+        <h4>About the figures</h4>
         <p>November 30 to December 27, 2026, local time. The sample covers 110 sessions, with no records for December 16–21. I grouped tokens, including cached input, by the hour each turn finished. The calendar clips sessions to the four weeks and rounds their boundaries outward to quarter hours. The figures use project aliases and rounded values.</p>
         <p><a href="${work.url}">Source code ${arrow}</a></p>
-      </footer>
-      ${related(work)}
-    </article>`);
+      </aside>
+      ${related(work)}`);
 
-  mountUsageCalendar(leaf.querySelector('.usage-explorer'),study);
-  mountUsageClock(leaf.querySelector('.usage-survival'),study);
-  mountProjectMix(leaf.querySelector('.usage-mixture'),study);
+  mountUsageCalendar(article.querySelector('.usage-explorer'),study);
+  mountUsageClock(article.querySelector('.usage-survival'),study);
+  mountProjectMix(article.querySelector('.usage-mixture'),study);
 
-  const pair=leaf.querySelector('.usage-pair');
+  const pair=article.querySelector('.usage-pair');
   function switchView(figure,draw){
     const buttons=[...figure.querySelectorAll('.usage-switch button')];
     function choose(index){
@@ -199,7 +195,7 @@ function mountUsageStory(leaf,credit,work){
       ? 'Without that session, December 13 has almost twice the volume of December 3.'
       : 'The rust bars show one session. Both days use the same scale. An hour counts if a turn finished in it.';
   });
-  for(const figure of leaf.querySelectorAll('.usage-views,.usage-compare')){
+  for(const figure of article.querySelectorAll('.usage-views,.usage-compare')){
     switchView(figure,index=>{
       [...figure.querySelector('[aria-live]').children].forEach((panel,i)=>panel.hidden=i!==index);
     });
@@ -208,10 +204,10 @@ function mountUsageStory(leaf,credit,work){
   viewer.className='usage-zoom';
   viewer.setAttribute('aria-label','Enlarged chart');
   viewer.innerHTML='<button type="button">Close</button><div></div>';
-  leaf.querySelector('.usage-story').append(viewer);
+  article.append(viewer);
   viewer.querySelector('button').onclick=()=>viewer.close();
   viewer.onclick=event=>{if(event.target===viewer)viewer.close()};
-  for(const picture of leaf.querySelectorAll('.usage-screen picture')){
+  for(const picture of article.querySelectorAll('.usage-screen picture')){
     const image=picture.querySelector('img');
     const zoom=document.createElement('button');
     zoom.type='button';
@@ -228,7 +224,7 @@ function mountUsageStory(leaf,credit,work){
       frame.scrollTop=0;
     };
   }
-  const peak=leaf.querySelector('.usage-peaks');
+  const peak=article.querySelector('.usage-peaks');
   const omit=peak.querySelector('select');
   function updatePeak(){
     const index=Number(omit.value);

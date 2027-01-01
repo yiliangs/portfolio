@@ -436,34 +436,10 @@ function river(signal){
     }
     const section=parts[0]==='graph'?'Graph':labels[group]||'Index';
     const heading=graphGroup>=0?labels[graphGroup]+' / Graph':section;
-    const title=piece?.name||(current.startsWith('about')?'About':heading);
-    document.title=title+' / Yiliang Shao';
+    if(!piece)document.title=(current.startsWith('about')?'About':heading)+' / Yiliang Shao';
     leaf.innerHTML=masthead(current);
     if(piece){
-      const credit=`<div class="river-credit"><button class="back" data-page="return">${arrow} ${section}</button><time>${piece.year}</time></div>`;
-      if(piece===motionStory){
-        stopStory=mountMotionStory(leaf,credit,section);
-      }else if(piece===pondStory){
-        stopStory=mountPondStory(leaf,credit,section);
-      }else if(piece.slug==='website-renovation-signpost'){
-        stopStory=mountSignpost(leaf,credit,section);
-      }else if(piece.slug==='agent-usage-stat'){
-        mountUsageStory(leaf,credit,{...piece,related:relatedWorks(piece)});
-      }else if(piece===skyStory){
-        stopStory=mountSkyStory(leaf,credit,section);
-      }else if(piece===burningStory){
-        stopStory=mountBurningStory(leaf,credit,section);
-      }else{
-        const related=relatedWorks(piece);
-        leaf.insertAdjacentHTML('beforeend',`<article>${workMarkup({...piece,related},labels)}</article>`);
-        const page=leaf.querySelector('article');
-        page.querySelector('small').outerHTML=credit;
-        if(piece===paper)addTrainingStudy(page);
-      }
-      if(piece===motionStory||piece===pondStory){
-        leaf.querySelector('.pond-series').insertAdjacentHTML('beforeend',
-          '<a href="#river/tangents/river-sky">III · Sky</a>');
-      }
+      stopStory=openArticle(piece,section);
       if(preview){
         turn=projectTurn(leaf,null,progress);
         turn.start(preview);
@@ -497,6 +473,36 @@ function river(signal){
     ))||leaf.querySelector('h2');
     if(target.tagName==='H2')target.tabIndex=-1;
     target.focus();
+  }
+  function openArticle(piece,section){
+    const page=document.createElement('article');
+    const tangent=piece.group===pondStory.group;
+    const work=piece.related?{...piece,related:relatedWorks(piece)}:piece;
+    const story=tangentStories[piece.slug];
+    const label=tangent?'Process notes':articleKind(piece);
+    const back=`<button class="back" data-page="return">${arrow} ${section}</button>`;
+    page.className=tangent?'tangent':'project';
+    page.setAttribute('aria-labelledby','title');
+    page.innerHTML=`
+      <div class="river-credit">${back}${pondSeries(piece)}<i>${label}</i></div>
+      ${articleHeading(piece,tangent)}`;
+    document.title=page.querySelector('h2').textContent+' / Yiliang Shao';
+    leaf.append(page);
+    let stop;
+    if(story?.mount){
+      stop=story.mount(page,work);
+    }else{
+      const lead=riverCaptions[piece.slug];
+      if(tangent&&lead)page.insertAdjacentHTML('beforeend',`<p class="article-lead">${lead}</p>`);
+      page.insertAdjacentHTML('beforeend',workBody(work));
+      if(piece===paper)addTrainingStudy(page);
+    }
+    page.insertAdjacentHTML('beforeend',`
+      <div class="article-end">
+        <button data-page="return">${arrow} Back to ${section}</button>
+        <button data-page="home">Visit the river ${arrow}</button>
+      </div>`);
+    return stop;
   }
   function addTrainingStudy(page){
     page.querySelector('p').insertAdjacentHTML('afterend',`
@@ -634,6 +640,63 @@ function riverViewSwitch(active,chart=false){
     ${chart?`<button data-view="chart" aria-pressed="${active==='chart'}">Chart</button>`:
       `<button data-view="graph" aria-pressed="${active==='graph'}" class="graph-link">Graph</button>`}
   </div>`;
+}
+
+function articleKind(piece){
+  if(piece.pi)return 'Architecture';
+  if(piece.slug==='floorcheck')return 'Preprint';
+  if(piece.slug==='resibench')return 'Benchmark';
+  if(piece.kind==='Essay')return 'Substack';
+  return piece.kind;
+}
+
+// Italics mark emphasis. The available width determines where a title wraps.
+const tangentStories={
+  swimming:{title:'The koi that <em>missed lunch</em>',mount:mountMotionStory},
+  'koi-pond':{title:'Growing a koi <em>from a riverbank</em>',mount:mountPondStory},
+  'river-sky':{title:'The river that <em>became a cloud</em>',mount:mountSkyStory},
+  'burning-type':{title:'The fine print <em>caught fire</em>',mount:mountBurningStory},
+  'website-renovation-signpost':{title:'The bright end <em>of the line</em>',mount:mountSignpost},
+  'long-mission-orchestrator':{title:'Long Mission <em>Orchestrator</em>'},
+  'agent-usage-stat':{title:'How to draw <em>a working day</em>',mount:mountUsageStory},
+  'knowledge-ratchet':{title:'Knowledge <em>Ratchet</em>'},
+  'rhino-worktree-launcher':{title:'Rhino Worktree <em>Launcher</em>'}
+};
+
+function pondSeries(piece){
+  const parts=[[motionStory,'I · Swimming'],[pondStory,'II · Pixelation'],[skyStory,'III · Sky']];
+  if(!parts.some(([story])=>story===piece))return '';
+  return `<nav class="pond-series" aria-label="Pond essays">${parts.map(([story,label])=>
+    story===piece?`<i aria-current="page">${label}</i>`:`<a href="#river/tangents/${story.slug}">${label}</a>`
+  ).join('')}</nav>`;
+}
+
+function articleHeading(piece,tangent){
+  const title=tangentStories[piece.slug]?.title||piece.name;
+  return `<div class="article-heading">
+    <h2 id="title">${title}</h2>
+    ${articleCredit(piece,tangent)}
+  </div>`;
+}
+
+function articleCredit(piece,tangent){
+  if(piece.slug==='agent-usage-stat'){
+    return `<div class="by">${piece.name}<i>Developed May–September 2026</i></div>`;
+  }
+  const {slug,year,day}=piece;
+  const month=indexMonths[slug];
+  const date=month?new Date(indexTimestamp(piece)).toLocaleDateString('en-US',{
+    timeZone:'UTC',month:'long',year:'numeric',day:day?'numeric':undefined
+  }):year;
+  const iso=month?`${year}-${pad(month)}${day?'-'+pad(day):''}`:year;
+  const time=`<time datetime="${iso}">${date}</time>`;
+  if(!tangent){
+    const by=piece.by.replace(' · '+date,'');
+    return `<div class="by">${by}</div>${time}`;
+  }
+  const story=tangentStories[slug];
+  const by=story?.mount?story.by:piece.by;
+  return by?`<div class="by">${by}${time}</div>`:time;
 }
 
 // Date the work itself. A later release or portal entry can postdate it.

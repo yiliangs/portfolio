@@ -2,20 +2,12 @@ const motionStory={id:'motion-story',slug:'swimming',group:3,year:2026,image:'he
   name:'The koi that missed lunch',
   caption:'Two fish, one pellet, and the cost of facing the wrong way.'};
 
-function mountMotionStory(leaf,credit,section){
+function mountMotionStory(article){
   const cap=(n,text)=>`<figcaption><i>Fig. ${n}</i><span>${text}</span></figcaption>`;
-  const heading=(n,text)=>`<h3><span>${n}</span>${text}</h3>`;
   const choice=(key,names,selected)=>names.map((label,i)=>`<button type="button" data-${key}="${i}" aria-pressed="${i===selected}">${label}</button>`).join('');
-  const article=document.createElement('article');
-  article.className='pond-story motion-story';
-  article.innerHTML=`
-    ${credit}
-    <div class="pond-heading">
-      <h2 id="title">The koi that <em>missed lunch</em></h2>
-      <time datetime="2026-09">September 2026</time>
-    </div>
-    <nav class="pond-series" aria-label="Pond essays"><i>I · Swimming</i><a href="#river/tangents/koi-pond">II · Pixelation</a></nav>
-    <p class="pond-lead">I’d have put my money on the gold one. It’s nearly six pixels closer to lunch.</p>
+  article.classList.add('pond-story', 'motion-story');
+  article.insertAdjacentHTML('beforeend',`
+    <p class="article-lead">I’d have put my money on the gold one. It’s nearly six pixels closer to lunch.</p>
     <figure class="motion-trial">
       <div class="pond-tools" role="group" aria-label="Gold koi’s starting direction">${choice('start',['Facing away','Facing the food'],0)}</div>
       <canvas width="1440" height="720" aria-label="A gold koi to the right and a plain fish at lower left approach the same pellet. Dotted lines trace their paths."></canvas>
@@ -28,7 +20,7 @@ function mountMotionStory(leaf,credit,section){
     <p>With a whole school milling about, it was hard to see why a particular fish won. So here’s a small experiment with the original pond code. Clear out the rocks and lily pads, keep two fish and drop a single pellet between them. The gold one starts 56 pixels away. The other has 61.6 pixels to go.</p>
     <p>In the first run the plain fish gets there in 0.55 seconds. Watch the little hook in the gold fish’s trail. For the first few frames it’s actually getting <em>farther</em> from the food.</p>
 
-    ${heading('01','The price of a U-turn')}
+    <h3>The price of a U-turn</h3>
     <p>Try drawing that turn with a paper cutout. Put a pin through its nose, then rotate the fish half a turn. The tail sweeps out a semicircle about 75 pixels long. It looks like a windshield wiper.</p>
     <figure class="motion-turn">
       <div class="pond-tools" role="group" aria-label="Body construction">${choice('shape',['Rigid','Trailing','Swimming'],2)}<button data-spine aria-pressed="true">Hide spine</button></div>
@@ -46,7 +38,7 @@ joint.y = previous.y + dy * scale</code></pre>
     <p>There’s one awkward case. If two points land on top of each other, the distance is zero. Before dividing, the pond checks for that and lays the link straight back along the fish’s heading.</p>
     <p>The order matters. By the time the loop gets to a joint, <code>previous</code> has already moved and <code>joint</code> hasn’t. That tiny bit of history is enough to leave the tail pointing back along the path the head took.</p>
 
-    ${heading('02','Swimming in a straight line')}
+    <h3>Swimming in a straight line</h3>
     <p>A chain of seven links does a lovely U-turn. Pull it straight for a few seconds and it does a very good impression of a stick.</p>
     <p>Switch to <em>Swimming</em> in Figure 2. Each point gets nudged sideways, perpendicular to the chain at that point. The nudge travels down the body. Its size depends on the strength of the beat <i>A</i> and how far through the beat the fish is, its phase <i>φ</i>. Let <i>s</i> run from zero at the nose to one at the base of the tail.</p>
     <div class="pond-math">y(s) = A (0.2 − 0.6s + 1.4s²) <wbr>sin(φ − 1.8πs)</div>
@@ -59,7 +51,7 @@ joint.y = previous.y + dy * scale</code></pre>
     <p>That sideways movement only happens when the fish is drawn. The next frame starts from the plain chain again. Otherwise yesterday’s wag would be part of today’s posture.</p>
     <p>The outline gets its own pass. Find the new sideways direction at each point on the bent spine and step out on both sides by half the local width. That gives the two flanks. The gold patches use the same moving frame of reference. A spot on a shoulder goes around the bend with the shoulder.</p>
 
-    ${heading('03','Coasting')}
+    <h3>Coasting</h3>
     <p>One thing I like about the losing fish is what it does with the rest of the second. It carries on past the spot where lunch used to be, with remarkably little effort.</p>
     <figure class="motion-coast">
       <canvas width="1440" height="590" aria-label="The speed and tail beat amplitude of the gold koi over a one-second glide, each relative to its starting value."></canvas>
@@ -71,12 +63,12 @@ joint.y = previous.y + dy * scale</code></pre>
     <div class="pond-math">v(t) = v₀ e<sup>−t/1.4</sup> <span>A(t) = A₀ e<sup>−t/0.35</sup></span></div>
     <p>After one second the fish still has about half its speed and just six percent of its swing. The tail settles while the body slips ahead. The two little fins behind the head keep sculling, a bit wider as the fish slows down.</p>
 
-    ${heading('04','What counts as a bite?')}
+    <h3>What counts as a bite?</h3>
     <p>In the first run, step from 0.53 to 0.55 seconds. The pellet disappears while there’s still a gap between it and the winner. The dashed circle gives away the trick.</p>
     <p>The pond measures from the head of the chain. A fish gets the food as soon as that point comes within 0.3 times its length plus four pixels. For these two fish that’s 11.2 pixels. The plain fish is 10.7 pixels away and the gold one is still 12.6 away. The pellet comes out of the list and a little ring goes out across the water.</p>
     <p>Turn the gold fish around at the start and it wins in half a second. Same drop, same two starting positions. I like that the answer to “which one’s closer?” depends on whether you’re asking with a ruler or a stopwatch.</p>
 
-    ${heading('05','An address worth remembering')}
+    <h3>An address worth remembering</h3>
     <p>Put the rest of the school back and something else becomes visible. Drag a short line of food across the pond. Then leave the mouse alone for a bit.</p>
     <figure class="motion-live" id="pond">
       <canvas width="1000" height="540" aria-label="Original pond simulation. Click the water or drag to feed the school."></canvas>
@@ -91,14 +83,11 @@ joint.y = previous.y + dy * scale</code></pre>
       ${cap(6,'The original homepage. The gap between Research and Development was a particularly good place to drop food.')}
     </figure>
     <p>On the homepage, a 24-pixel fish is about as long as the word “the” in this sentence. When it came time to rebuild the site, I wanted to keep that little gesture. There was one complication. In the new river a fish might be only a handful of squares long.</p>
-    <aside class="pond-notes">
+    <aside class="article-notes">
       <h4>Notes on the studies</h4>
       <p>Figures 1, 2 and 4 replay a controlled run of the <a href="../concepts/pond-archive.js">archived pond code</a> at 60 steps a second. The <a href="../concepts/koi-motion.js">experiment</a> uses seed 19 and turns off spontaneous stops and detours. The rigid and trailing views are redrawings of the same recorded poses. Figure 3 isolates the wave on a straight chain.</p>
     </aside>
-    <p class="pond-next"><a href="#river/tangents/koi-pond">II · Growing a koi from a riverbank →</a></p>
-    <div class="pond-end"><button data-page="return">${arrow} Back to ${section}</button><button data-page="home">Visit the river ${arrow}</button></div>
-  `;
-  leaf.append(article);
+    <p class="pond-next"><a href="#river/tangents/koi-pond">II · Growing a koi from a riverbank →</a></p>`);
   return motionFigures(article);
 }
 

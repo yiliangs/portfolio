@@ -1,0 +1,117 @@
+// Run with Playwright on NODE_PATH against the built portfolio served locally.
+// node concepts/article-test.cjs http://127.0.0.1:8876/
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+
+async function inspectArticles(page,url){
+  await page.goto(url+'?view=grid#river/index');
+  // Both sides use the first column of the same tile. Only the interior can have gaps.
+  for(const file of ['dither.png','dither-small.png']){
+    const continuous=await page.evaluate(async src=>{
+      const tile=new Image();
+      tile.src=src;
+      await tile.decode();
+      const canvas=document.createElement('canvas');
+      canvas.width=1;
+      canvas.height=tile.height;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(tile,0,0);
+      const edge=ctx.getImageData(0,0,1,tile.height).data;
+      return edge[3]===255&&edge.every((value,i)=>value===edge[i%4]);
+    },url+'assets/koi-pond/'+file);
+    assert.ok(continuous,file+' needs a solid, uniform outside column');
+  }
+  const slugs=await page.locator('.river-grid .river-thumb').evaluateAll(items=>items.map(item=>item.dataset.work));
+  assert.ok(slugs.includes('agent-usage-stat')&&slugs.includes('swimming'));
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  for(const [width,height] of [[1440,900],[768,1024],[390,844],[320,640]]){
+    await page.setViewportSize({width,height});
+    let standard;
+    for(const slug of slugs){
+      await page.goto(url+'?view=grid#river/index/'+slug);
+      await page.locator('article .article-end').waitFor();
+      const result=await page.evaluate(async()=>{
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        await document.fonts.ready;
+        const article=document.querySelector('.river-leaf>article');
+        const box=element=>element.getBoundingClientRect();
+        const mast=box(document.querySelector('.river-leaf .river-mast'));
+        const credit=box(article.querySelector('.river-credit'));
+        const title=article.querySelector('h2');
+        const prose=article.querySelector(':scope>p:not(.article-lead)');
+        const issues=[];
+        if(mast.bottom>credit.top||credit.bottom>box(title).top)issues.push('overlapping header');
+        if(Math.abs(mast.left-credit.left)>1)issues.push('masthead misaligned');
+        if(article.matches('.tangent')){
+          if(!article.querySelector('.article-lead'))issues.push('missing opening');
+          const emphasis=title.querySelector('em');
+          if(emphasis&&getComputedStyle(emphasis).display!=='inline')issues.push('forced title break');
+          const lineHeight=parseFloat(getComputedStyle(title).lineHeight);
+          if(article.classList.contains('pond-story')&&innerWidth>=1280&&box(title).height>lineHeight+1){
+            issues.push('unexpected desktop title wrap');
+          }
+          for(const heading of article.querySelectorAll(':scope>h3')){
+            const number=getComputedStyle(heading,'::before');
+            if(parseFloat(number.height)>parseFloat(number.lineHeight)+1)issues.push('stacked section number');
+          }
+          const frame=box(article.querySelector('.article-heading'));
+          for(const img of article.querySelectorAll('img[src$="/current-portal.png"]')){
+            const r=box(img);
+            if(r.left!==frame.left||r.right!==frame.right||Math.abs(r.height-r.width*770/1265)>1||
+               getComputedStyle(img).objectFit!=='cover'||getComputedStyle(img).objectPosition!=='0% 50%'){
+              issues.push('original homepage crop or alignment');
+            }
+          }
+          for(const callout of article.querySelectorAll(':scope>.article-lead,:scope>.pond-callout')){
+            const type=getComputedStyle(callout);
+            const rect=box(callout);
+            if(rect.left!==frame.left||rect.right!==frame.right)issues.push('callout outside title frame');
+            const gutter=parseFloat(type.paddingLeft);
+            if(Math.abs(rect.left+gutter-box(prose).left)>1&&gutter>24){
+              issues.push('callout text outside reading column');
+            }
+            if(type.color===getComputedStyle(prose).color||type.fontStyle!=='italic'){
+              issues.push('missing callout typography on '+callout.className);
+            }
+            for(const pseudo of ['::before','::after']){
+              const layer=getComputedStyle(callout,pseudo);
+              if(!layer.backgroundImage.includes('/dither')||layer.imageRendering!=='pixelated'||
+                 layer.animationName!=='none'||layer.pointerEvents!=='none'){
+                issues.push('missing static pixel fade on '+pseudo);
+              }
+              if(layer[pseudo==='::before'?'left':'right']!=='0px'||parseFloat(layer.width)>=gutter){
+                issues.push('misaligned callout fade on '+pseudo);
+              }
+            }
+          }
+        }
+        for(const item of article.querySelectorAll('h2,h3,p,figure,figcaption,button,video,canvas,summary,img,input,select,a')){
+          const rect=box(item);
+          if(rect.width && (rect.left < -1||rect.right > innerWidth+1))issues.push(item.tagName+'.'+item.className);
+        }
+        const style=getComputedStyle(prose);
+        return {issues,frame:[mast.left,credit.top,credit.width,getComputedStyle(title).fontSize,
+          box(prose).left,box(prose).width,style.fontFamily,style.fontSize,style.lineHeight]};
+      });
+      if(!standard)standard=result.frame;
+      assert.ok(parseFloat(result.frame[3])<=68,'Desktop title exceeds 68px');
+      if(result.issues.length)errors.push([width,slug,result.issues]);
+      assert.deepEqual(result.frame,standard,width+'px '+slug);
+    }
+    console.log(slugs.length+' articles at '+width+'px');
+  }
+  await page.locator('.article-end [data-page=return]').click();
+  await page.locator('.river-grid').waitFor();
+  assert.deepEqual(errors,[]);
+}
+
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME});
+  try{
+    const page=await browser.newPage({reducedMotion:'reduce'});
+    await page.route('https://**',route=>route.abort());
+    const url=process.argv[2].replace(/\/?$/,'/');
+    await inspectArticles(page,url);
+  }finally{await browser.close()}
+})();

@@ -3,11 +3,10 @@ const pondStory={id:'pond-story',slug:'koi-pond',group:3,year:2026,day:27,image:
   name:'Growing a koi from a riverbank',
   caption:'The koi were already there. The river started as a game of Minesweeper.'};
 
-function mountPondStory(leaf,credit,section){
+function mountPondStory(article){
   const file=name=>asset(pondStory,name);
   const still=(name,alt)=>`<img loading="lazy" src="${file(name+'.png')}" alt="${alt}">`;
   const cap=(n,text)=>`<figcaption><i>Fig. ${n}</i><span>${text}</span></figcaption>`;
-  const heading=(n,text)=>`<h3><span>${n}</span>${text}</h3>`;
   const film=(label,layers,frame,count=48)=>`<div class="pond-film" data-count="${count}">
     <div class="pond-frames">${layers.map(([src,description])=>`<div><div class="pond-frame" role="img" aria-label="${description}" style="background-image:url('${file(src)}')"></div>${layers.length>1?`<b>${description}</b>`:''}</div>`).join('')}</div>
     <div class="pond-controls"><button type="button" aria-label="Play ${label}">Play</button>
@@ -15,16 +14,9 @@ function mountPondStory(leaf,credit,section){
   </div>`;
   const pose=(i)=>`<div class="pond-pose" style="background-position:${i%4*100/3}% ${i<4?0:100}%"><time>${(i/3).toFixed(2)} s</time></div>`;
   const sample=(n)=>`<button type="button" data-frame="${n}" aria-label="Inspect release frame ${n+1}" style="background-image:url('${file('joined.png')}');background-position:${n%8*100/7}% ${Math.floor(n/8)*20}%"><span>${pad(n+1)}</span></button>`;
-  const article=document.createElement('article');
-  article.className='pond-story';
-  article.innerHTML=`
-    ${credit}
-    <div class="pond-heading">
-      <h2 id="title">Growing a koi <em>from a riverbank</em></h2>
-      <time datetime="2026-12-${pad(pondStory.day)}">December ${pondStory.day}, 2026</time>
-    </div>
-    <nav class="pond-series" aria-label="Pond essays"><a href="#river/tangents/swimming">I · Swimming</a><i>II · Pixelation</i></nav>
-    <p class="pond-lead">My old portfolio had two islands, Research and Development. I’m still trying to figure out which one this essay would go on.</p>
+  article.classList.add('pond-story');
+  article.insertAdjacentHTML('beforeend',`
+    <p class="article-lead">My old portfolio had two islands, Research and Development. I’m still trying to figure out which one this essay would go on.</p>
     <figure class="pond-portal">
       <a href="#river/tangents/swimming"><img src="${file('current-portal.png')}" width="1280" height="770" alt="Read the first pond essay. Small line-drawn fish and gold koi swim around two islands labeled Research and Development."></a>
       ${cap(1,'The original homepage. You can still feed the school in <a href="#river/tangents/swimming">The koi that missed lunch</a>.')}
@@ -33,7 +25,7 @@ function mountPondStory(leaf,credit,section){
     <p>It would’ve been easy enough to add a third island. But even with a pond full of fish, the homepage still felt like two very elaborate buttons. I wanted something more personal, a little closer to a piece of art. So the plan was to start over from scratch.</p>
     <p>Well, almost. I was keeping the koi.</p>
 
-    ${heading('01','A game of Minesweeper')}
+    <h3>A game of Minesweeper</h3>
     <p>I went looking for web design ideas on <a href="https://www.pinterest.com/yiliangsh/web-design/">Pinterest</a>, wandered around for a while, and came back with a game of Minesweeper and some fish.</p>
     <figure class="pond-pair">
       <div>${still('reference-bank','A built-in game of Minesweeper cuts a black, stepped diagonal across the Baby Adult Protection Agency homepage.')}
@@ -49,7 +41,7 @@ function mountPondStory(leaf,credit,section){
       ${cap('2b','A replay from the rebuild. Watch the fish on the left swim up to the edge of the river.')}
     </figure>
 
-    ${heading('02','Getting the land to follow the water')}
+    <h3>Getting the land to follow the water</h3>
     <p>Start with two lines across the screen, eleven points apiece. For any column <i>x</i>, interpolate between the points on either side to get the heights of the upper and lower banks, <i>U</i> and <i>L</i>. Screen coordinates run downhill, so a square between the banks has two positive distances.</p>
     <div class="pond-math">d₁ = y − U(x) <span> d₂ = L(x) − y</span></div>
     <p>That’s enough to get the bends in place. The little ledges and stray squares along the shore come from varying the distances slightly. A hash of each square’s address supplies the same random-looking number on every frame. Otherwise the bank would fizz. The amount of scatter varies along the river, leaving some stretches almost perfectly clean.</p>
@@ -71,7 +63,7 @@ function mountPondStory(leaf,credit,section){
     <p>Why those particular numbers? There’s room to play with them, provided the function keeps going uphill. Differentiate it and take the worst case for both cosine terms. Even then the slope is at least 1 − 0.95 × 0.78 − 0.48 × 0.43 = 0.0526. A higher point stays higher. The two waves steepen and flatten the hillside in bands that follow the existing contours.</p>
     <p>Light the surface from the side and those bands show up as ridges. Figure 3 is deliberately heavy-handed. In the pond itself, the water hovers around 33 on a scale of 0 to 255. Three steps in either direction is about as lively as it gets.</p>
 
-    ${heading('03','How many squares make a fish?')}
+    <h3>How many squares make a fish?</h3>
     <p>Halve the length of a fish and keep the pixels the same size. You’ve just lost about three quarters of the squares you had to draw it with. In a still, some of the smaller koi could pass for commas.</p>
     <figure>
       ${still('route','A coral path loops along the channel, passes under the upper bank and comes back through the water.')}
@@ -89,7 +81,7 @@ function mountPondStory(leaf,credit,section){
     <p>The grid takes a vote at the center of each square. A sliver of tail can run almost the whole way through a square and miss its center. Put the same sliver half a square to the side and it suddenly weighs as much as a shoulder. Hide the spine and you can see the fish gaining and losing weight as it turns.</p>
     <p>The obvious fix is to use smaller squares. Which works beautifully, right up until the fish touches the bank.</p>
 
-    ${heading('04','When does the bank let go?')}
+    <h3>When does the bank let go?</h3>
     <p>Getting a koi to disappear into the bank was easy enough. Draw the fish, hide the parts that fall on land, and let it carry on swimming out of sight. On the way back out, though, it looked exactly like a fish sliding out from under a piece of paper.</p>
     <p>The giveaway was the paper. It sat perfectly still.</p>
     <p>The effect I had in mind was the little neck that forms between two metaballs as they pull apart. The tricky part was keeping the attraction subtle enough that a passing fish could still look like it had somewhere to be.</p>
@@ -116,7 +108,7 @@ function mountPondStory(leaf,credit,section){
     </figure>
     <p>In the actual pond, the calculation runs at the center of each square and only allows a bridge in a narrow strip along the shore. The tip borrows its color from the nearest land. As the neck thins, the markings on the fish come through.</p>
 
-    ${heading('05','The trouble with 45 percent')}
+    <h3>The trouble with 45 percent</h3>
     <p>Matching the pixels at the shore worked a little too well out in open water. A single square could swallow a fin. A forked tail could disappear altogether.</p>
     <p>At first the fine pixels were a quarter of a shore square wide. The koi were so easy to recognize that they’d lost some of their charm. I asked for the pixels to be 80 percent larger, a suspiciously precise number for a decision made by eye. That’s how a square ended up 0.25 × 1.8 = 0.45 of a cell wide.</p>
     <figure class="pond-proof">
@@ -139,7 +131,7 @@ const fine = split &amp;&amp; !bridge</code></pre>
     <p>For example, set the detail value to 0.25. Any threshold below 0.5 passes the test, so about half the eligible cells split. The fish can swim back tomorrow and find the same arrangement. Squares touching land stay whole.</p>
     <p>The first pass turned the koi into big blocks while they were still a fair way offshore. Squeezing the transition into a narrow strip made the fins pop back into focus the instant a fish left the bank. The version here splits the difference. Half the weight comes from a curve based on distance to land. The other half also takes the width of the channel into account.</p>
 
-    ${heading('06','A ripple in two resolutions')}
+    <h3>A ripple in two resolutions</h3>
     <p>Drop a coral square in the middle of the river. Now try one as close to shore as you can get. Pause while the ring is still spreading.</p>
     <figure class="pond-feed">
       <canvas width="980" height="530" aria-label="Interactive pond. Drop food in dark water or use the Feed button."></canvas>
@@ -152,7 +144,7 @@ const fine = split &amp;&amp; !bridge</code></pre>
     <p>For a while the food kept its old pixel size. Next to a small koi in midstream, a pellet was about the size of its head. The food now uses the same detail value as the fish. Each part of a ripple checks the grid as it goes, so a ring can be coarse on the side nearest land and fine on the other.</p>
     <p>For a while during the rebuild, the fish doubled as links. I’d go to feed one and end up in Practice. They’ve been relieved of their navigation duties.</p>
 
-    ${heading('07','What happens when you click a title?')}
+    <h3>What happens when you click a title?</h3>
     <p>By now the two islands had given way to four titles. Research kept its name. Practice took in the work at SOM, Essays got a place of its own, and Tangents finally gave this post somewhere to live.</p>
     <p>There was one snag. In the first working prototype, the river vanished the moment you clicked anything worth reading. I missed it. Could the banks just move over and make room for the work?</p>
     <figure class="pond-navigation">
@@ -165,21 +157,18 @@ const fine = split &amp;&amp; !bridge</code></pre>
     <p>Here <i>s</i> runs from zero to one as the banks move. Each cell has its own fixed value of <i>ξ</i> between −½ and ½. The useful part is 4<i>s</i>(1 − <i>s</i>). It peaks halfway through and drops to zero at both ends. A few squares can get ahead of their neighbors on the way over, and every last one lands where it belongs.</p>
     <p>Click a project and the banks part again, this time traveling right off the screen. The preview and the article often show different crops of the same picture. To avoid a brief double exposure, each tile passes through the color of the paper on the way from one crop to the other. Back runs the whole thing in reverse.</p>
 
-    ${heading('08','One square of water')}
+    <h3>One square of water</h3>
     <p>Most of the pond is easier to judge in motion. The exception, for me, is the instant a fish lets go of the bank.</p>
     <p>There’s a surprisingly practical way to check it. Pick a square of water near the shore and try to feed the fish there. If the bank has stretched out and borrowed that square, it should refuse the pellet. A moment later the same spot should take food again.</p>
     <p>I kept coming back to frames 41 and 42. The white tip of the bank is still there in both. What finally makes the fish look free is one dark square of water.</p>
 
-    <aside class="pond-notes">
+    <aside class="article-notes">
       <h4>Notes on the studies</h4>
       <p>Figure 1 shows the original portfolio. Figure 2a pairs the two Pinterest references. Figure 7 is an early screenshot from the rebuild. The motion studies include replays and reconstructions. The two versions in Figure 8 run at matching timestamps in the same 1,210 × 1,208 window.</p>
       <p>The automated tests check that each koi disappears and reforms, the bank gives back the squares it borrows, and neither size of pixel gets painted over the other. They also check that the fish find their way home after feeding.</p>
       <p>The <a href="../concepts/river-ink.js">pond renderer</a> starts with a canvas one pixel per cell and enlarges it with <a href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/imageSmoothingEnabled">image smoothing turned off</a>. The <a href="../concepts/river-print.js">navigation code</a> handles the moving banks.</p>
     </aside>
-    <p class="pond-next"><a href="#river/tangents/swimming">← I · The koi that missed lunch</a></p>
-    <div class="pond-end"><button data-page="return">${arrow} Back to ${section}</button><button data-page="home">Visit the pond ${arrow}</button></div>
-  `;
-  leaf.append(article);
+    <p class="pond-next"><a href="#river/tangents/swimming">← I · The koi that missed lunch</a></p>`);
   return pondFigures(article);
 }
 

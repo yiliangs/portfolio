@@ -585,13 +585,9 @@
       </div>
       <sc-for list="{{ cvDoc.jobs }}" as="job" hint-placeholder-count="2">
       <section class="cv-job">
-        <!-- tier 1: the employer heads the entry. The org name is one unbreakable run, so it wraps
-             between entities and never mid-name; the location is a run of its own beside it, glued to
-             its unit and muted, and breakable, so the city falls to the next line when the pair does not
-             fit. Held inside the name's own run it was unbreakable, and 'Skidmore, Owings & Merrill
-             (SOM), Chicago, IL' is 381px against the 297px measure a 360px page gives. -->
+        <!-- Keep each employer together when it fits. Long names can wrap inside a narrow column. -->
         <div class="cv-row">
-          <p style="margin:0; font-size:1.05em;"><sc-for list="{{ job.units }}" as="u" hint-placeholder-count="1"><span style="white-space:nowrap; font-weight:700;">{{ u.t }}</span><span style="font-weight:400; color:var(--color-neutral-700);">{{ u.loc }}</span> </sc-for></p>
+          <p style="margin:0; font-size:1.05em;"><sc-for list="{{ job.units }}" as="u" hint-placeholder-count="1"><span style="display:inline-block; max-width:100%; font-weight:700;">{{ u.t }}</span><span style="font-weight:400; color:var(--color-neutral-700);">{{ u.loc }}</span> </sc-for></p>
           <span class="cv-date">{{ job.dates }}</span>
         </div>
         <!-- tier 2: the current title with its own dates, then one faint line of the prior ones -->

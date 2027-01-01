@@ -178,22 +178,15 @@ function signpostStudy(bitmap){
   return {field,frames,stride};
 }
 
-function mountSignpost(leaf,credit,section){
+function mountSignpost(article){
   const cap=(n,text)=>`<figcaption><i>Fig. ${n}</i><span>${text}</span></figcaption>`;
-  const heading=(n,text)=>`<h3><span>${n}</span>${text}</h3>`;
   const timeline=(label,value,max=120)=>`<div class="pond-controls">
     <button type="button">Play</button>
     <input type="range" aria-label="${label}" min="0" max="${max}" value="${value}"><output></output>
   </div>`;
-  const article=document.createElement('article');
-  article.className='pond-story signpost-story';
-  article.innerHTML=`
-    ${credit}
-    <div class="pond-heading">
-      <h2 id="title">The bright end <em>of the line</em></h2>
-      <time datetime="2026-01">January 2026</time>
-    </div>
-    <p class="pond-lead">When you move the mouse away, keep an eye on the spot you leave behind.</p>
+  article.classList.add('pond-story', 'signpost-story');
+  article.insertAdjacentHTML('beforeend',`
+    <p class="article-lead">When you move the mouse away, keep an eye on the spot you leave behind.</p>
     <figure class="sign-live">
       <canvas aria-label="Yiliang Shao’s work. The algorithm is forming itself. So is this site. Move across the letters to erase them, or use the button below."></canvas>
       <div class="pond-tools">
@@ -208,7 +201,7 @@ function mountSignpost(leaf,credit,section){
 
     <p>A clearing opens up. For a little while there’s bare ground where the pointer was. Then a little arm reaches in from the edge. The tip is brighter than the rest of it. It looks for all the world like a creature growing into the space you’ve just made.</p>
 
-    ${heading('01','A typewriter with twelve keys')}
+    <h3>A typewriter with twelve keys</h3>
     <p>Take the sign out for a minute. Start with three little squares, each three cells on a side. Press Play and watch the middle of each square.</p>
     <figure class="sign-seeds">
       <div class="pond-tools" role="group" aria-label="How to draw the field">
@@ -238,7 +231,7 @@ function mountSignpost(leaf,credit,section){
     <p>I divided the interval from zero to 0.4 into twelve equal parts. A cell with 0.20 of <i>V</i> gets the seventh key, an equals sign. At 0.24 it gets a plus. Anything from 11/30 up gets a solid block.</p>
     <p>The first two keys are both spaces. That gives the page a little more black. A cell can be quite busy before it has anything to say.</p>
 
-    ${heading('02','Ink in water')}
+    <h3>Ink in water</h3>
     <p>Try a quick stroke across the picture. Then go back over the same stretch slowly. The quick stroke can vanish almost as soon as you make it. The slow one can still be changing shape long after you’ve lifted your finger.</p>
     <figure class="sign-wake">
       <div class="pond-tools" role="group" aria-label="Cursor study">
@@ -269,7 +262,7 @@ function mountSignpost(leaf,credit,section){
     </figure>
     <p>That extra frame buys the second drop a future. On the left, <i>V</i> spreads out and drains away faster than the reaction can replace it. On the right, enough <i>V</i> gathers to keep making more. Remember the square in <i>UV²</i>.</p>
 
-    ${heading('03','Who gets the empty land?')}
+    <h3>Who gets the empty land?</h3>
     <p>Now put the pattern back. Hold the brush still for 50 frames and take it away. That’s where the clock below starts. Watch the little patch between the two arms.</p>
     <figure class="sign-growth">
       <div class="pond-tools" role="group" aria-label="How to see the clearing">
@@ -311,14 +304,12 @@ function mountSignpost(leaf,credit,section){
         ${cap(7,'One Y, erased completely. At frame 86 its value crosses 0.85, and the letter replaces the shading.')}
       </figure>
     </details>
-    <aside class="pond-notes">
+    <aside class="article-notes">
       <h4>Notes on the studies</h4>
       <p>Figures 1 and 4a use the April 12 brush with a feed rate of 0.037 and a kill rate of 0.060. The extra passes cover radii of 70, 140 and 210 pixels in the original drawing. The warm tint in Figure 4a is a guide to brush contact. It fades independently of the reaction.</p>
       <p>Figures 4b and 5 use those same rates with diffusion held fixed for replay. Figure 4b starts at <i>U</i> = 1 and <i>V</i> = 0. Figure 5 starts with a seeded pattern. The readings are for two cells in that run.</p>
       <p>Figures 2 and 6 use a feed rate of 0.029 and a kill rate of 0.057. Figure 3 uses the rates from Figure 1. The smooth image blends neighboring samples. The type uses each cell’s own value.</p>
-    </aside>
-    <div class="pond-end"><button data-page="return">${arrow} Back to ${section}</button><button data-page="home">Visit the river ${arrow}</button></div>`;
-  leaf.append(article);
+    </aside>`);
   const controls=new AbortController();
   const {signal}=controls;
   signpostLive(article.querySelector('.sign-live'),signal);
