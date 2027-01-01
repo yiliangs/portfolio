@@ -234,6 +234,10 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-thumb[data-work="koi-pond"] img {image-rendering:pixelated;object-fit:contain;background:#21211e}
 .river-thumb[data-work="swimming"] img {object-fit:contain;background:#21221f;object-view-box:inset(16%)}
 .river-thumb[data-work="natalie"] img {object-fit:contain;background:#989ea5}
+.river-thumb[data-work="burning-type"] img {object-fit:contain;background:#e9e3d6}
+.river-thumb[data-work="agent-usage-stat"] {background:#152726}
+.river-thumb[data-work="agent-usage-stat"] img {object-fit:contain}
+.river-grid .river-thumb[data-work="agent-usage-stat"] img {top:7%;height:86%}
 .river-thumb[data-work="rhino-worktree-launcher"] img {object-position:center 20%}
 .river-thumb[data-work="floor-types"] img {object-position:center 65%}
 .river-thumb[data-work="the-paved-world"] img {object-position:51% center}

@@ -1,4 +1,5 @@
-const burningStory={id:'burning-story',slug:'burning-type',group:3,year:2026,image:'hero.png',
+// Headline-size g and its six heat sources from the essay's type study.
+const burningStory={id:'burning-story',slug:'burning-type',group:3,year:2026,image:'glyph.png',
   name:'The fine print caught fire',caption:'For a day in September, the small print on my website was fireproof.'};
 
 function mountBurningStory(article){

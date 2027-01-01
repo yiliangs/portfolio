@@ -55,7 +55,7 @@ function riverThumbnail(work,index){
 }
 
 function riverThumbnailArt(work,stencil=''){
-  const art=work.image?`<img loading="lazy" src="${asset(work)}" alt="">`:planIllustration(work.slug);
+  const art=work.image?`<img loading="lazy" src="${asset(work,riverFigures[work.slug]?.preview)}" alt="">`:planIllustration(work.slug);
   return `<span class="river-thumb" data-work="${work.slug}" aria-hidden="true">${art}${stencil}</span>`;
 }
 
@@ -77,6 +77,62 @@ function planIllustration(slug){
     ${slug==='floorcheck'?`<g transform="translate(21 0)">${room}</g>`:plans}
   </svg>`;
 }
+
+// The list clips pictures to a sloping bank. Fit diagrams and interfaces
+// inside it, using the original margin as the surrounding field. Optional
+// source rectangles isolate the subject from adjacent panels and toolbars.
+const riverFigures={
+  'burning-type':{crop:[510,464,900,1220]},
+  'knowledge-ratchet':{},
+  'rhino-worktree-launcher':{paper:'#16181b'},
+  'agent-usage-stat':{preview:'dial.svg',paper:'#152726',round:true,large:true},
+  'long-mission-orchestrator':{inset:2},
+  'flywheel':{crop:[0,211,956,796],inset:12},
+  'floor-types':{crop:[140,98,866,1210],large:true},
+  'natalie':{},
+  'unit-demising-calculation':{crop:[22,22,1338,852],paper:'#0a0a0a'},
+  'unit-stack-calculation':{crop:[430,0,740,862],paper:'#9ca1a9'},
+  'room-layout-solver':{crop:[435,0,730,938],paper:'#9ca1a9'},
+  'residential-program-responsive-facade-layout':{crop:[532,174,620,482],paper:'#fff'},
+  'ai-layout':{crop:[536,220,932,590],paper:'#9ca3a9'}
+};
+
+function printFigure(plate,image,figure,edges,tiles,columns){
+  const {width:w,height:h,horizontal,step}=edges;
+  const {crop=[0,0,image.width,image.height],paper,inset=0,large,round}=figure;
+  if(paper){
+    plate.fillStyle=paper;
+    plate.fillRect(0,0,w,h);
+  }else{
+    plate.drawImage(image,inset,inset,1,1,0,0,w,h);
+  }
+  const [sx,sy,sw,sh]=crop;
+  // On wide plates the tower can sit farther left, where the lower bank
+  // leaves room for the legend. Keep the round dial centred over the bank.
+  const shift=large&&!round&&w>=h;
+  const cx=w*(horizontal?.5:shift?.62:.66),cy=h*(horizontal?.5:.32);
+  const span=horizontal?.86:large?.68:.54;
+  const rise=horizontal?(large?.86:.74):(large?.60:.50);
+  let scale=Math.min(w*span/sw,h*rise/sh);
+  // Fit inside the permanent cells, with half a tile to spare. The dial
+  // can use the empty corners of its square without losing hour labels.
+  for(let i=0;i<tiles.length;i++){
+    if(tiles[i]===1)continue;
+    const dx=Math.abs(cx+edges.dx-(i%columns+.5)*step)-step;
+    const dy=Math.abs(cy+edges.dy-(Math.floor(i/columns)+.5)*step)-step;
+    const limit=round?Math.hypot(Math.max(0,dx)/sw,Math.max(0,dy)/sh):Math.max(dx/sw,dy/sh);
+    scale=Math.min(scale,2*limit);
+  }
+  const width=sw*scale,height=sh*scale;
+  plate.drawImage(image,sx,sy,sw,sh,cx-width/2,cy-height/2,width,height);
+}
+
+// Place the subject of each photograph in the open part of the bank.
+const riverFocalPoints={
+  'the-paved-world':.72,
+  'everything-was-a-cache':.42,
+  'the-eyeball-line':.33
+};
 
 function riverPrint(canvas,banks,onPrint){
   const ctx=canvas.getContext('2d');
@@ -105,7 +161,8 @@ function riverPrint(canvas,banks,onPrint){
       compose();
     };
     img.onerror=()=>{if(!disposed&&work===w)compose()};
-    img.src=asset(w);
+    // The section shows the unsupported span that the street view cuts off.
+    img.src=asset(w,w.slug==='canti-lever-house'?'fig-10.jpg':riverFigures[w.slug]?.preview);
   }
   function destroy(){
     disposed=true;
@@ -170,10 +227,11 @@ function riverPrint(canvas,banks,onPrint){
     function sweep(now){
       const t=reduced.matches?1:(now-start)/380;
       for(const {x,y,key,at} of fringe){
-        if((inside?at:1-at)>t||tiles[key]===Number(inside))continue;
+        if((inside?at:1-at)>t||Boolean(tiles[key])===inside)continue;
         if(inside)ctx.drawImage(source,x,y,step,step,x,y,step,step);
         else ctx.clearRect(x,y,step,step);
-        tiles[key]=Number(inside);
+        // Hover-only cells are clickable but cannot support a permanent figure.
+        tiles[key]=inside?2:0;
       }
       if(t<1)hoverFrame=requestAnimationFrame(sweep);
     }
@@ -221,6 +279,7 @@ function riverPrint(canvas,banks,onPrint){
     cancelAnimationFrame(frame);
     const {width:w,height:h}=canvas;
     const wide=w>h*1.3;
+    const figure=work.image?.endsWith('.svg')?{inset:8}:riverFigures[work.slug];
     const pixelPond=work.slug==='koi-pond';
     const feeding=image&&(pixelPond||work.slug==='swimming');
     plate.fillStyle=pixelPond?'#21211e':'#21221f';
@@ -246,16 +305,21 @@ function riverPrint(canvas,banks,onPrint){
         plate.drawImage(image,0,0,image.width,image.height/3,x,dy,width,band);
       for(let dy=y+height;dy<h;dy+=band)
         plate.drawImage(image,0,image.height*2/3,image.width,image.height/3,x,dy,width,band);
-    }else if(image&&['natalie','long-mission-orchestrator','knowledge-ratchet'].includes(work.slug)){
-      // These screenshots have a flat field around the interface.
-      plate.drawImage(image,0,0,1,1,0,0,w,h);
-      const scale=Math.min((wide?.87:.55)*w/image.width,.78*h/image.height);
-      const width=image.width*scale,height=image.height*scale;
-      plate.drawImage(image,w*(wide?.5:.65)-width/2,h*(wide?.5:.4)-height/2,width,height);
+    }else if(image&&figure){
+      printFigure(plate,image,figure,edges,tiles,columns);
+    }else if(image&&work.slug==='canti-lever-house'){
+      const width=Math.min(w*(edges.horizontal?1:.77),h*(edges.horizontal?1.7:1.18));
+      plate.fillStyle='#000';
+      plate.fillRect(0,0,w,h);
+      plate.drawImage(image,w*(edges.horizontal?.5:.66)-width/2,0,width,width*image.height/image.width);
+    }else if(image&&work.slug==='additive-effect'){
+      // Keep the rooftop printer in view above the skyline.
+      const scale=Math.max(w*(edges.horizontal?1:1.95)/image.width,h/image.height);
+      plate.drawImage(image,0,0,image.width*scale,image.height*scale);
     }else if(image){
       const scale=Math.max(w/image.width,h/image.height);
       const width=image.width*scale,height=image.height*scale;
-      const center=!wide&&work.slug==='the-paved-world'?.72:.5;
+      const center=edges.horizontal?.5:(riverFocalPoints[work.slug]??.5);
       const x=Math.min(0,w*(wide?.5:.59)-width*center);
       const y=Math.min(0,h*(wide?.5:.43)-height*.5);
       plate.drawImage(image,Math.max(w-width,x),Math.max(h-height,y),width,height);
