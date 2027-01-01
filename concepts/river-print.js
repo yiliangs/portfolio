@@ -89,6 +89,7 @@ const riverFigures={
   'long-mission-orchestrator':{inset:2},
   'flywheel':{crop:[0,211,956,796],inset:12},
   'floor-types':{crop:[140,98,866,1210],large:true},
+  'canti-lever-house':{preview:'fig-10.jpg'},
   'natalie':{},
   'unit-demising-calculation':{crop:[22,22,1338,852],paper:'#0a0a0a'},
   'unit-stack-calculation':{crop:[430,0,740,862],paper:'#9ca1a9'},
@@ -161,8 +162,7 @@ function riverPrint(canvas,banks,onPrint){
       compose();
     };
     img.onerror=()=>{if(!disposed&&work===w)compose()};
-    // The section shows the unsupported span that the street view cuts off.
-    img.src=asset(w,w.slug==='canti-lever-house'?'fig-10.jpg':riverFigures[w.slug]?.preview);
+    img.src=asset(w,riverFigures[w.slug]?.preview);
   }
   function destroy(){
     disposed=true;
@@ -305,13 +305,19 @@ function riverPrint(canvas,banks,onPrint){
         plate.drawImage(image,0,0,image.width,image.height/3,x,dy,width,band);
       for(let dy=y+height;dy<h;dy+=band)
         plate.drawImage(image,0,image.height*2/3,image.width,image.height/3,x,dy,width,band);
-    }else if(image&&figure){
-      printFigure(plate,image,figure,edges,tiles,columns);
     }else if(image&&work.slug==='canti-lever-house'){
-      const width=Math.min(w*(edges.horizontal?1:.77),h*(edges.horizontal?1.7:1.18));
+      // Anchor the podium, 54% down the section, near mid-height on tall
+      // screens. Lift it on wide screens to clear the lower bank.
+      const width=edges.horizontal?w:Math.max(w*1.38,h*1.57);
+      const height=width*image.height/image.width;
+      const podiumY=Math.max(.38,Math.min(.46,.58-.2*w/h));
+      const x=edges.horizontal?0:Math.max(w*.52-width*.584,w*.95-width*.836);
+      const y=edges.horizontal?(h-height)*.55:h*podiumY-height*.54;
       plate.fillStyle='#000';
       plate.fillRect(0,0,w,h);
-      plate.drawImage(image,w*(edges.horizontal?.5:.66)-width/2,0,width,width*image.height/image.width);
+      plate.drawImage(image,x,y,width,height);
+    }else if(image&&figure){
+      printFigure(plate,image,figure,edges,tiles,columns);
     }else if(image&&work.slug==='additive-effect'){
       // Keep the rooftop printer in view above the skyline.
       const scale=Math.max(w*(edges.horizontal?1:1.95)/image.width,h/image.height);

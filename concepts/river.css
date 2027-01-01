@@ -240,6 +240,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-grid .river-thumb[data-work="agent-usage-stat"] img {top:7%;height:86%}
 .river-thumb[data-work="rhino-worktree-launcher"] img {object-position:center 20%}
 .river-thumb[data-work="floor-types"] img {object-position:center 65%}
+.river-thumb[data-work="canti-lever-house"] img {object-position:center 55%}
 .river-thumb[data-work="the-paved-world"] img {object-position:51% center}
 @media(max-width:960px),(max-aspect-ratio:6/5) {
   .river-grid {display:flex;gap:3svh}
