@@ -1,34 +1,12 @@
-// Checks that the site declares a favicon, and that the file behind the declaration is the solid black disc
-// it is meant to be.
-//
-// Two rules, on either side of the build.
-//
-// The source rule is that the declaration lives in the <helmet> block of design/Portfolio.dc.html. Nothing
-// else reaches the head: build-dc.mjs writes index.html from a fixed skeleton and copies the helmet into it
-// verbatim, so a link typed into index.html survives exactly until the next `npm run build`. The check reads
-// both files and requires the built head to carry what the source declares, which is the only way a forgotten
-// rebuild shows up before the page does.
-//
-// The asset rule is what the icon has to be. A tab renders it at 16 CSS pixels, where a shape either reads at
-// a glance or is noise, so the mark is one disc: a square viewBox, a single circle centred in it, painted
-// solid black, its radius held at DISC of the box half-width. That fraction is the whole of the drawing.
-// Carried to full bleed the disc stops reading as a mark and becomes the tile it is painted on, since a tab
-// slot is itself close to square; carried much below where it stands it is a dot with a margin. Hollowed,
-// tinted or accompanied is likewise a different mark, and this check is where all of it gets said, because
-// at 16px none of it is something the eye reliably catches on the page.
-//
-// Declaring the icon at all is the point of the exercise: with no rel="icon" in the head a browser falls back
-// to requesting /favicon.ico, which this site does not serve, and every page load takes a 404 for it.
-//
-// Run with `npm run check`. Exits non-zero and prints every failure it found.
-
+// Check the shared favicon declaration and the approved Zero 2 outline.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const SRC = 'design/Portfolio.dc.html';
 const BUILT = 'index.html';
-// the disc's radius as a fraction of the box half-width: 15 percent off full bleed
-const DISC = 0.85;
+// Pin the chosen outline independently of SVG formatting and theme colors.
+const OUTLINE_SHA256 = '84f77dd477167d2f6baa6de4f21389c16de8cfbbbe7882b7be0c5da715546609';
 
 const failures = [];
 const fail = (msg) => failures.push(msg);
@@ -81,57 +59,33 @@ if (built.length && href && built[0].getAttribute('href') !== href) {
     ': the built pair is stale, run `npm run build`');
 }
 
-// ---------------------------------------------------------------- the asset rule: a solid black disc
-
-const path = href ? href.replace(/^\.?\//, '').replace(/[?#].*$/, '') : null;
-if (path && !existsSync(path)) {
-  fail('the icon link points at ' + href + ', which is not a file in the repository');
-} else if (path && path.endsWith('.svg')) {
-  const doc = new dom.window.DOMParser().parseFromString(readFileSync(path, 'utf8'), 'image/svg+xml');
+// Check the SVG as served, including the transparent margin and both ink colors.
+if (href && href !== './favicon.svg') {
+  fail('The portal should use ./favicon.svg, the same file as the CV and research pages');
+} else if (!existsSync('favicon.svg')) {
+  fail('Missing favicon.svg');
+} else {
+  const doc = new dom.window.DOMParser().parseFromString(readFileSync('favicon.svg', 'utf8'), 'image/svg+xml');
   const svg = doc.documentElement;
-  if (svg.nodeName !== 'svg') {
-    fail(path + ' does not parse as SVG');
+  if (svg.localName !== 'svg' || svg.getAttribute('viewBox') !== '0 0 16 16') {
+    fail('Expected the 16 by 16 viewBox used by the Zero 2 contour');
+  }
+  const marks = [...svg.children].filter(el => !['style', 'title', 'desc'].includes(el.localName));
+  const outline = marks[0];
+  if (marks.length !== 1 || outline.localName !== 'path') {
+    fail('The favicon should paint a single path');
   } else {
-    // title, desc, metadata and defs paint nothing; everything else in the root is a mark on the tab
-    const NOT_PAINTED = new Set(['title', 'desc', 'metadata', 'defs', 'style']);
-    const painted = [...svg.children].filter((el) => !NOT_PAINTED.has(el.nodeName.toLowerCase()));
-    const box = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
-
-    if (box.length !== 4 || box.some((n) => !Number.isFinite(n))) {
-      fail(path + ' has no usable viewBox, so what the disc is measured against is undefined');
-    } else if (box[2] !== box[3]) {
-      fail(path + ' has a ' + box[2] + ' by ' + box[3] + ' viewBox. A tab slot is square and a disc in a ' +
-        'rectangle is scaled into it off-centre or short of the edges');
+    const data = outline.getAttribute('d') || '';
+    if (createHash('sha256').update(data).digest('hex') !== OUTLINE_SHA256) {
+      fail('The favicon path differs from the selected Zero 2 outline');
     }
-    if (painted.length !== 1 || painted[0].nodeName.toLowerCase() !== 'circle') {
-      fail(path + ' paints ' + (painted.length === 1 ? 'a <' + painted[0].nodeName + '>' : painted.length +
-        ' shapes') + '. The mark is one circle and nothing else');
-    } else if (box.length === 4 && box[2] === box[3]) {
-      const disc = painted[0];
-      const num = (name) => Number(disc.getAttribute(name));
-      const [x, y, w] = box;
-      const want = { cx: x + w / 2, cy: y + w / 2, r: (w / 2) * DISC };
-      for (const [name, value] of Object.entries(want)) {
-        if (Math.abs(num(name) - value) > 1e-6) {
-          fail(path + ' has ' + name + '="' + disc.getAttribute(name) + '" where a disc at ' + DISC * 100 +
-            '% of a ' + w + ' unit box wants ' + Number(value.toFixed(4)) + '. The disc is centred and inset ' +
-            'by a fixed fraction: full bleed reads as a tile rather than a mark, and the ring of clear space ' +
-            'is what makes it a drawn circle at 16px');
-        }
-      }
-      // an absent fill is black by the SVG initial value, so only a stated one can be wrong
-      const fill = (disc.getAttribute('fill') || '#000000').trim().toLowerCase();
-      if (!['#000', '#000000', 'black', 'rgb(0,0,0)', 'rgb(0, 0, 0)'].includes(fill)) {
-        fail(path + ' fills the disc with ' + fill + ', not black');
-      }
-      for (const name of ['opacity', 'fill-opacity']) {
-        const value = disc.getAttribute(name) ?? svg.getAttribute(name);
-        if (value != null && Number(value) !== 1) {
-          fail(path + ' sets ' + name + '="' + value + '". The disc is solid: a tab composites it over ' +
-            'whatever chrome the browser is painting, which is not a ground this repo controls');
-        }
-      }
+    if (outline.getAttributeNames().some(name => name !== 'd')) {
+      fail('The path should inherit its color from the SVG and have no additional attributes');
     }
+  }
+  const css = svg.querySelector('style')?.textContent.replace(/\s/g, '');
+  if (svg.getAttribute('fill') !== '#1d1e1c' || css !== '@media(prefers-color-scheme:dark){svg{fill:#f4f3ee}}') {
+    fail('Expected dark ink in light mode and light ink in dark mode');
   }
 }
 
@@ -142,5 +96,4 @@ if (failures.length) {
   for (const f of failures) console.error('  - ' + f);
   process.exit(1);
 }
-console.log('check-favicon: the helmet and ' + BUILT + ' both declare ' + href + ', a solid black disc at ' +
-  DISC * 100 + '% of its box');
+console.log('check-favicon: ' + BUILT + ' uses the Zero 2 contour in both color schemes');
