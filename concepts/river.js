@@ -55,7 +55,6 @@ function river(signal){
       ${introduction()}
       <nav aria-label="Portfolio sections">${typeOrder.map(id=>`<button data-page="group${id}"><span>${labels[id]}</span><sup aria-hidden="true">${entries(id).length}</sup></button>`).join('')}</nav>
       <p class="line">How much of a building is decided <br>by the tools we use to draw it?</p>
-      <button class="flow"></button>
       <label class="river-type" title="Navigation typeface">Aa
         <select aria-label="Navigation typeface">
           <option value="serif">Centaur</option>
@@ -77,8 +76,7 @@ function river(signal){
   typeface.onchange=()=>{main.dataset.type=typeface.value};
   typeface.onchange();
   const leaf=main.querySelector('.river-leaf');
-  const pause=main.querySelector('.flow');
-  let current='',paused=reduced.matches,frame=0,stamp,seconds=3.6,focusFrom,spread,returning,turn;
+  let current='',frame=0,stamp,seconds=3.6,focusFrom,spread,returning,turn;
   let stopStory,crossing,lastSize,skyPage,skyTurn;
   let initial=true;
   const gridView=()=>new URLSearchParams(location.search).get('view')==='grid';
@@ -141,7 +139,7 @@ function river(signal){
   function advance(now){
     frame=0;
     if(!onCover()||document.hidden||signal.aborted)return;
-    if(paused){
+    if(reduced.matches){
       if(dirty)paint();
       return;
     }
@@ -158,10 +156,7 @@ function river(signal){
     cancelAnimationFrame(frame);
     frame=0;
     stamp=null;
-    pause.setAttribute('aria-label',paused?'Play river':'Pause river');
-    pause.title=pause.getAttribute('aria-label');
-    pause.innerHTML=`<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="${paused?'M3 1v14l11-7z':'M3 2h3v12H3zm7 0h3v12h-3z'}"/></svg>`;
-    if(onCover()&&!returning&&(!paused||dirty)&&!document.hidden)frame=requestAnimationFrame(advance);
+    if(onCover()&&!returning&&(!reduced.matches||dirty)&&!document.hidden)frame=requestAnimationFrame(advance);
   }
   function locate(e){
     const r=canvas.getBoundingClientRect();
@@ -203,7 +198,6 @@ function river(signal){
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
     if(press?.id===e.pointerId)press=null;
   };
-  pause.onclick=()=>{paused=!paused;playback()};
   const observer=new ResizeObserver(size);
   observer.observe(canvas);
   observer.observe(caption);
@@ -223,7 +217,7 @@ function river(signal){
   // Graph to Grid can change both the query and the hash. Back and
   // Forward then fire popstate without a hashchange.
   window.addEventListener('popstate',render,{signal});
-  reduced.addEventListener('change',()=>{paused=reduced.matches;playback()},{signal});
+  reduced.addEventListener('change',playback,{signal});
   // A deep link can open directly on a story. The observer will measure
   // the hidden cover, but its drawing can wait until the first trip home.
   playback();
@@ -405,7 +399,7 @@ function river(signal){
         }
       });
       skyTurn.play(up);
-      document.title=up?'About / Yiliang Shao':'Yiliang Shao / River';
+      document.title=up?'About / Yiliang Shao':homeTitle;
       if(up){
         const heading=leaf.querySelector('h2');
         heading.tabIndex=-1;
@@ -427,7 +421,7 @@ function river(signal){
         document.title='About / Yiliang Shao';
         intro.querySelector('h2').focus({preventScroll:true});
       }else{
-        document.title='Yiliang Shao / River';
+        document.title=homeTitle;
         const back=focusFrom?.isConnected?focusFrom:cover.querySelector('[data-page="about"]');
         back?.focus({preventScroll:true});
         if(origin)moveSection(origin);

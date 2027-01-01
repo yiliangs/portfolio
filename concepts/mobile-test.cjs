@@ -26,6 +26,7 @@ async function check(browser,url){
   const about=page.locator('.river-cover [data-page=about]');
   const settled=()=>page.waitForSelector('main:not(.sky-travel)');
   await page.goto(url);
+  assert.equal(await page.title(),'Yiliang Shao');
   // Phones can fall back to Times, which sets the caption wider than Garamond.
   await page.addStyleTag({content:'body.river{--display:"Times New Roman";--book:"Times New Roman"}'});
   const phones=[[393,675],[375,548],[320,480],[320,568],[667,320],[844,390]];
@@ -50,7 +51,9 @@ async function check(browser,url){
     assert.ok(clear,'Water behind the caption at '+w+'x'+h);
   }
   await resize(390,844);
-  await page.locator('.river-cover .flow').tap();
+  assert.equal(await page.locator('.river-cover .flow').count(),0);
+  // Keep the pellets still while checking the swipe trail.
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.evaluate(()=>{
     window.cancelled=false;
     document.addEventListener('pointercancel',()=>window.cancelled=true);
@@ -66,9 +69,12 @@ async function check(browser,url){
     return rows.size>30;
   });
   assert.equal(await page.evaluate(()=>window.cancelled||scrollY!==0),false);
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await about.tap();
   await page.waitForSelector('.sky');
   await settled();
+  assert.equal(await page.locator('.sky .flow').count(),0);
+  assert.equal(await page.title(),'About / Yiliang Shao');
   assert.equal(await page.getByText('Pond archive').count(),0);
   await page.waitForFunction(()=>{
     const c=document.querySelector('.clouds');
@@ -89,6 +95,7 @@ async function check(browser,url){
   await home.tap();
   await page.waitForURL('**/#river');
   await settled();
+  assert.equal(await page.title(),'Yiliang Shao');
   await page.setViewportSize({width:844,height:390});
   await page.waitForFunction(()=>document.documentElement.scrollHeight===innerHeight);
   await about.tap();

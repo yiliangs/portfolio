@@ -9,7 +9,6 @@ function mountSky(leaf,arrow){
       <p>I’m interested in the decisions we make when we draw, and the ones our tools quietly make for us. I <a href="#river/research">study</a> some of them and <a href="#river/essays">write</a> about others.</p>
       <div class="about-contact"><a href="mailto:yiliangsh@gmail.com">yiliangsh@gmail.com ${arrow}</a><a href="https://github.com/yiliangs">GitHub ${arrow}</a>${publicSite?'<a href="./cv.html">CV '+arrow+'</a>':''}</div>
     </div>
-    <button class="flow" type="button"></button>
   </section>`);
   return skyRenderer(leaf.querySelector('.sky'));
 }
@@ -36,7 +35,7 @@ function skyRenderer(sky,study){
   }));
   let pointer=null,radius,copyRight,copyBottom;
   function point(e){
-    if(!e.isPrimary||paused||document.hidden)return;
+    if(!e.isPrimary||reduced.matches||document.hidden)return;
     const box=wind.getBoundingClientRect();
     if(!box.width||!box.height)return;
     pass({
@@ -104,15 +103,14 @@ function skyRenderer(sky,study){
     };
   }
   const cloud=sky.querySelector('.clouds'),bg=cloud.getContext('2d');
-  const pause=sky.querySelector('.flow');
   const controller=new AbortController();
   const {signal}=controller;
   const paper=document.createElement('canvas');
   const ink=paper.getContext('2d');
-  let last,raf,time=10.6,paused=reduced.matches;
+  let last,raf,time=10.6;
   let worker,busy=false,ready=false,generation=0,lastSize;
   // Still plates and reduced motion need their complete first frame synchronously.
-  if(!paused&&skySource&&typeof Worker!=='undefined'){
+  if(!reduced.matches&&skySource&&typeof Worker!=='undefined'){
     try{
       worker=new Worker(skySource);
       worker.onmessage=({data})=>present(data);
@@ -433,16 +431,13 @@ function skyRenderer(sky,study){
     cancelAnimationFrame(raf);
     last=undefined;
     leave();
-    pause.setAttribute('aria-label',paused?'Play sky':'Pause sky');
-    pause.innerHTML=`<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="${paused?'M3 1v14l11-7z':'M3 2h3v12H3zm7 0h3v12h-3z'}"/></svg>`;
-    if(!paused&&!document.hidden)raf=requestAnimationFrame(tick);
+    if(!reduced.matches&&!document.hidden)raf=requestAnimationFrame(tick);
   }
-  pause.onclick=()=>{paused=!paused;sync()};
   const observer=new ResizeObserver(resize);
   observer.observe(cloud);
   observer.observe(sky.querySelector('.sky-copy'));
   document.addEventListener('visibilitychange',sync,{signal});
-  reduced.addEventListener('change',()=>{paused=reduced.matches;sync()},{signal});
+  reduced.addEventListener('change',sync,{signal});
   sync();
   function cloudMap(){
     // A navigation click can precede the first ResizeObserver callback.

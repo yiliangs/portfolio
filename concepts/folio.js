@@ -133,6 +133,7 @@ const groupNav=groups.map((name,i)=>`<button data-page="group${i}">${name}</butt
 const nav = `<nav>${groupNav}<button data-page="about">About</button></nav>`;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const publicSite = document.body.dataset.portfolio==='river';
+const homeTitle = 'Yiliang Shao';
 const routes = publicSite ? {river} : { section, connections, editions, ascii, river };
 let controller;
 let onKey;
@@ -164,7 +165,8 @@ function render() {
   const route = Object.hasOwn(routes, id) ? id : 'section';
   main.className='';
   document.body.className = route;
-  document.title = 'Yiliang Shao / ' + ({section:'Field Guide', connections:'Connections', editions:'Collection', ascii:'In Type',river:'River'})[route];
+  const study = {section:'Field Guide', connections:'Connections', editions:'Collection', ascii:'In Type'}[route];
+  document.title = study ? homeTitle + ' / ' + study : homeTitle;
   onKey = routes[route](controller.signal);
   if(onKey?.visit&&parts.length)onKey.visit(parts);
 }

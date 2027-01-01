@@ -50,9 +50,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-cover nav sup {top:.04em;left:100%;opacity:0;transition:opacity .28s}
 .river-cover nav button:is(:hover,:focus-visible) sup {opacity:1}
 .river-cover .line,.river-plate span {position:absolute;bottom:6.1%;right:var(--pad);font:var(--caption);letter-spacing:-.02em;text-align:left}
-.river-cover .flow,.river-type {position:absolute;bottom:calc(6% - 12px);height:42px;width:42px;display:grid;place-items:center;color:white;mix-blend-mode:difference}
-.river-cover .flow {left:calc(var(--pad) - 12px)}
-.river-type {left:calc(var(--pad) + 27px);font:22px var(--display)}
+.river-type {position:absolute;bottom:calc(6% - 12px);left:calc(var(--pad) + 27px);height:42px;width:42px;display:grid;place-items:center;color:white;mix-blend-mode:difference;font:22px var(--display)}
 .river-type select {position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .river-type:focus-within {outline:1px solid}
 
@@ -76,7 +74,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-return {position:absolute;inset:0;background:var(--bg);pointer-events:none}
 .river-return canvas:first-child {position:absolute}
 .river-return:where(:not(.with-title))~nav,.river-return~.line {animation:river-page .32s calc(.22s - var(--return-elapsed)) both}
-.river-return~.flow,.river-return~.river-type {animation:river-page .24s calc(.6s - var(--return-elapsed)) both}
+.river-return~.river-type {animation:river-page .24s calc(.6s - var(--return-elapsed)) both}
 .river-crossing {position:fixed;inset:0;width:100vw;height:100svh;pointer-events:none}
 .river-crossing+span,.river-plate:has(.river-crossing)~.river-next {animation:river-page .32s .54s both}
 .river-plate:has(.river-crossing)~.river-entries {animation-delay:.43s}
@@ -135,7 +133,6 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
   .river-intro h2 {font-size:min(13.2vw,9svh)}
   .river-intro p {font-size:clamp(19px,4.2vw,27px);max-width:28em}
   .river-contact {position:static;margin-top:auto;align-self:end;padding-top:max(238px,32svh);font-size:clamp(18px,4.3vw,26px)}
-  .at-profile .flow {bottom:calc(4svh - 6px)}
 }
 @keyframes river-page {from{opacity:0;transform:translateY(9px)}}
 @media (max-aspect-ratio:1/1) {
