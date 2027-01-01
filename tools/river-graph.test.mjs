@@ -25,6 +25,76 @@ function openIndex(reduceMotion=true,production=false){
   return {window,notes,one,all};
 }
 
+test('Agent Usage Stat isolates one session without changing the comparison day',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    const entry=one('.river-thumb[data-work="agent-usage-stat"]').closest('button');
+    assert.equal(entry.querySelector('time').getAttribute('datetime'),'2026-08');
+    entry.click();
+    assert.match(one('.usage-story .by').textContent,/Developed May–September 2026/);
+    assert.match(one('.usage-source').textContent,/November 30 to December 27, 2026/);
+    const readCount=()=>Number(one('.uc-status strong').textContent);
+    assert.equal(all('.uc-day').length,28);
+    assert.equal(readCount(),18);
+    one('[data-set=mode] [data-index="1"]').click();
+    assert.equal(readCount(),5);
+    one('[data-set=mode] [data-index="2"]').click();
+    assert.equal(readCount(),2);
+    one('[data-jump="3,15"]').click();
+    assert.equal(readCount(),18);
+    one('[data-set=mode] [data-index="0"]').click();
+    one('[data-jump="13,4"]').click();
+    one('[data-set=scale] [data-index="1"]').click();
+    assert.equal(all('.uc-day').length,7);
+    const sunday=all('.uc-day:last-child i').filter(el=>parseFloat(el.style.top)===0);
+    assert.equal(sunday.length,4);
+    assert.equal(new Set(sunday.map(el=>el.style.left)).size,4);
+    one('.uc-follow').click();
+    assert.equal(all('.uc-day:has(.uc-long)').length,4);
+    assert.equal(one('.uc-reading strong').textContent,'97%');
+    one('.uc-presets [value="15"]').click();
+    assert.equal(one('.uc-reading strong').textContent,'17%');
+    const mix=one('.usage-mixture input');
+    for(const [value,peak,night] of [
+      ['0','12:00','9%'],['60','12:00','48%'],['61','23:00','48%'],['100','23:00','74%']
+    ]){
+      mix.value=value;
+      mix.dispatchEvent(new window.Event('input'));
+      assert.equal(one('.uc-balance output').textContent,peak+' peak');
+      assert.ok(one('.uc-balance span').textContent.startsWith(night));
+    }
+    for(const figure of all('.usage-views')){
+      for(const button of figure.querySelectorAll('.usage-switch button')){
+        button.click();
+        assert.equal(button.getAttribute('aria-pressed'),'true');
+        assert.equal(figure.querySelectorAll('[aria-live] > div:not([hidden])').length,1);
+      }
+    }
+    assert.equal(all('.usage-margins .usage-late').length,10);
+    const omit=one('.usage-peaks select');
+    assert.match(one('.usage-peaks output').textContent,/4 p.m. leads/);
+    omit.value='0';
+    omit.dispatchEvent(new window.Event('change'));
+    assert.match(one('.usage-peaks output').textContent,/3 p.m. leads/);
+    const labels=()=>all('.usage-trace .usage-row span').map(el=>el.textContent);
+    const before=['705.2M · 24 hours','704.3M · 13 hours'];
+    assert.deepEqual(labels(),before);
+    one('.usage-pair button:last-child').click();
+    assert.deepEqual(labels(),['357.7M · 15 hours',before[1]]);
+    one('.usage-pair button:first-child').click();
+    assert.deepEqual(labels(),before);
+    one('.usage-compare button:last-child').click();
+    assert.match(one('.usage-compare [aria-live] > div:not([hidden])').textContent,/18 afternoons/);
+    for(const image of all('.usage-screen img,.usage-screen source')){
+      const path=image.getAttribute('src')||image.getAttribute('srcset');
+      assert.match(path,/^\.\.\/assets\/agent-usage-stat\/[\w-]+\.png$/);
+      assert.ok(readFileSync('concepts/'+path).length>0);
+    }
+    one('.usage-story .back').click();
+    assert.ok(one('.river-thumb[data-work="agent-usage-stat"]'));
+  }finally{window.close()}
+});
+
 test('The public portal offers Chart and leaves Graph in the study',()=>{
   const {window,one,all}=openIndex(true,true);
   try{

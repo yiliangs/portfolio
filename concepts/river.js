@@ -447,6 +447,8 @@ function river(signal){
         stopStory=mountPondStory(leaf,credit,section);
       }else if(piece.slug==='website-renovation-signpost'){
         stopStory=mountSignpost(leaf,credit,section);
+      }else if(piece.slug==='agent-usage-stat'){
+        mountUsageStory(leaf,credit,{...piece,related:relatedWorks(piece)});
       }else if(piece===skyStory){
         stopStory=mountSkyStory(leaf,credit,section);
       }else if(piece===burningStory){
@@ -641,7 +643,7 @@ const indexMonths={
   'knowledge-ratchet':8, // v0.3.0
   'website-renovation-signpost':1,
   'rhino-worktree-launcher':8, // v1.0
-  'agent-usage-stat':4,
+  'agent-usage-stat':8, // Pattern view, August 31, 2026 (ea15c8d)
   'prototype-to-massing':10, // arXiv:2610.14098
   'floor-types':8, // the August manuscript
   'timber-stm':11, notra:11,

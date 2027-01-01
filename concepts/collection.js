@@ -225,9 +225,9 @@ const collection = {
       "kind": "Side project",
       "year": 2026,
       "by": "Designer and developer",
-      "image": "hero.png",
-      "alt": "One month of sessions as a wall-clock field: a column a day, a stripe per model family, shaded by token velocity.",
-      "text": "A private desktop atlas of my coding-agent sessions. Hooks capture each session as it ends, a local ledger keeps totals and never a prompt, and the views turn the ledger into rhythms: days, weeks, clocks, projects and model families, with the API-equivalent cost as one column among many.",
+      "image": "session-calendar.png",
+      "alt": "Four weeks of coding sessions. The line at four in the morning crosses eighteen dates. Only five have a turn finish in that hour.",
+      "text": "I wanted to know how I worked with coding agents. The tools I found kept telling me how much. I was curious whether I worked later now that so much of my work could carry on without me.",
       "url": "https://github.com/yiliangs/agent-usage-stat"
     },
     {

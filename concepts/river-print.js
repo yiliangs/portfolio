@@ -1,7 +1,7 @@
 // The short line occupies the same corner as the question on the cover.
 const riverCaptions={
   'website-renovation-signpost':'A holding page that redraws itself while you wait.',
-  'agent-usage-stat':'A month of work, drawn one day per column.',
+  'agent-usage-stat':'How to draw a working day when several agents share the same hour.',
   'rhino-worktree-launcher':'Opening Rhino on the exact branch I want to test.',
   'knowledge-ratchet':'A shared memory for the things my agents keep relearning.',
   'long-mission-orchestrator':'What has to be decided before I leave an agent to work alone?',
