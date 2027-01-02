@@ -41,10 +41,16 @@
 .nu-tools>span,.nu-board output,.nu-slots,.nu-motion label {font:400 .93em/1.4 var(--mono)}
 .nu-tools button,.nu-foot button {
   min-height:40px;padding:0 1.15em;border-radius:24px;white-space:nowrap;
-  border:1px solid #96988e;background:var(--bg);
+  --oval-inset:-2px;--oval-edge:#96988e;--oval-paper:var(--bg);
+  border:1px solid var(--oval-edge);background:var(--oval-paper);
 }
-.nu-tools button:is(:hover,[aria-pressed=true]),.nu-foot button:hover {background:#22231f;color:#f8f7ef;border-color:#22231f}
+.nu-tools button:is(:hover,[aria-pressed=true]),.nu-foot button:hover {
+  --oval-edge:#22231f;--oval-paper:#22231f;color:#f8f7ef;
+}
 .nu-tools button:disabled {opacity:.55}
+/* Reserve the longer label so changing the action also preserves its contour. */
+.nu-drawing .nu-tools>button,.nu-tools .nu-zoom {box-sizing:content-box;min-height:38px;min-width:6em}
+.nu-tools .nu-zoom {min-width:5em}
 .nu-stack .nu-tools {margin-bottom:12px}
 .nu-board {background:#eeeee7;color:#292a26;padding:clamp(14px,5cqw,38px)}
 .nu-board output {display:block;text-align:center}
@@ -159,7 +165,7 @@
 .natalie-story .nu-trace {width:min(100%,856px)}
 .nu-trace .nu-tools {margin-bottom:14px;gap:8px;flex-wrap:wrap}
 .nu-trace [role=group] {display:flex;gap:5px}
-.nu-trace button[aria-pressed=false]:hover {background:#e3e4dc;color:#22231f;border-color:#686a61}
+.nu-trace button[aria-pressed=false]:hover {--oval-paper:#e3e4dc;--oval-edge:#686a61;color:#22231f}
 .nu-trace [data-lines] {display:none;stroke:currentColor;stroke-width:1.45}
 .nu-trace [data-lines=down],.nu-trace [data-lines=eight] {color:#81e2ff}
 .nu-trace [data-lines=across],.nu-trace [data-lines=four] {color:#ff855a}

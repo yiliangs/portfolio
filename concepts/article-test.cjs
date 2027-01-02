@@ -41,6 +41,40 @@ async function inspectArticles(page,url){
         const title=article.querySelector('h2');
         const prose=article.querySelector(':scope>p:not(.article-lead)');
         const issues=[];
+        const ovals=article.querySelectorAll('.nu-tools button:not([data-stage]),.nu-foot button,.mm-terms button');
+        if(ovals.length){
+          // ResizeObserver paints after layout, including controls revealed on mobile.
+          const painted=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          await painted();
+          const paths=()=>Array.from(ovals).filter(b=>box(b).width).map(b=>getComputedStyle(b,'::before').clipPath);
+          const initial=paths();
+          if(initial.some(d=>!d.startsWith('path('))||new Set(initial).size!==initial.length){
+            issues.push('missing or repeated Freehand outline');
+          }
+          if(article.querySelector('.nu-chapters .freehand-oval'))issues.push('shaped a plain chapter link');
+          const toggle=article.querySelector('.nu-grid .nu-tools > button,.mm-terms button:nth-child(2)');
+          if(toggle){
+            toggle.click();
+            await painted();
+            if(paths().some((d,i)=>d!==initial[i]))issues.push('outline changed on selection');
+          }
+        }
+        const shaped=article.querySelectorAll('.river-credit .back,.pond-story .article-playback');
+        let previous;
+        for(const control of shaped){
+          const contour=getComputedStyle(control,'::before').clipPath;
+          if(!contour.startsWith('polygon(')||contour===previous)issues.push('missing or repeated control contour');
+          previous=contour;
+        }
+        const directions=article.querySelectorAll('.motion-trial [data-start]');
+        if(directions.length&&innerWidth<=650){
+          for(const button of directions){
+            if(box(button).height!==44||getComputedStyle(button,'::before').height!=='30px'){
+              issues.push('compact direction label or tap area');
+            }
+            if(box(button).top!==box(directions[0]).top)issues.push('wrapped direction choices');
+          }
+        }
         for(const button of article.querySelectorAll('button.article-playback')){
           const icon=button.querySelector('svg[aria-hidden="true"]');
           const label=button.getAttribute('aria-label');

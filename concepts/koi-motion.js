@@ -4,7 +4,18 @@ const motionStory={id:'motion-story',slug:'swimming',group:3,year:2026,image:'he
 
 function mountMotionStory(article){
   const cap=(n,text)=>`<figcaption><i>Fig. ${n}</i><span>${text}</span></figcaption>`;
-  const choice=(key,names,selected)=>names.map((label,i)=>`<button type="button" data-${key}="${i}" aria-pressed="${i===selected}">${label}</button>`).join('');
+  // The pellet stays on the left in both views. Only the gold fish turns.
+  const direction=`<svg viewBox="0 0 42 18" aria-hidden="true">
+    <circle cx="4" cy="9" r="3" fill="var(--pellet)"/>
+    <g fill="currentColor">
+      <path d="M11 3l8 4c10-4 16-3 22 2-6 5-12 6-22 2l-8 4 3-6z"/>
+      <path d="M29 6l-3-5 7 5v6l-7 5 3-5z"/>
+      <path d="M20 8q7-3 12-1l-2 5q-5 0-10-2z" fill="#dfad5c"/>
+    </g>
+  </svg>`;
+  const choice=(key,names,selected)=>names.map((label,i)=>
+    `<button type="button" class="pond-choice" data-${key}="${i}" aria-pressed="${i===selected}">${key==='start'?direction:''}${label}</button>`
+  ).join('');
   article.classList.add('pond-story', 'motion-story');
   article.insertAdjacentHTML('beforeend',`
     <p class="article-lead">I’d have put my money on the gold one. It’s nearly six pixels closer to lunch.</p>
@@ -13,7 +24,10 @@ function mountMotionStory(article){
       <canvas width="1440" height="720" aria-label="A gold koi to the right and a plain fish at lower left approach the same pellet. Dotted lines trace their paths."></canvas>
       <div class="pond-controls"><button type="button"></button>
         <input type="range" min="0" max="48" value="0" aria-label="Time in the feeding trial"><output></output></div>
-      <div class="motion-score"><span></span><span></span><strong aria-live="polite"></strong></div>
+      <div class="motion-score">
+        <span>Plain <b></b> px</span><span>Gold <b></b> px</span>
+        <strong aria-live="polite"></strong>
+      </div>
       ${cap(1,'Press Play, then turn the gold fish around and run it again. Both fish are 24 pixels long and start at 42 pixels a second. The replay runs at quarter speed.')}
     </figure>
     <p>On the old portfolio you could spend quite a while feeding the fish without ever finding out what I do for a living. I know because I did.</p>
@@ -23,7 +37,7 @@ function mountMotionStory(article){
     <h3>The price of a U-turn</h3>
     <p>Try drawing that turn with a paper cutout. Put a pin through its nose, then rotate the fish half a turn. The tail sweeps out a semicircle about 75 pixels long. It looks like a windshield wiper.</p>
     <figure class="motion-turn" data-interactive>
-      <div class="pond-tools" role="group" aria-label="Body construction">${choice('shape',['Rigid','Trailing','Swimming'],2)}<button data-spine aria-pressed="true">Hide spine</button></div>
+      <div class="pond-tools" role="group" aria-label="Body construction">${choice('shape',['Rigid','Trailing','Swimming'],2)}<button class="pond-toggle" data-spine aria-pressed="true">Spine</button></div>
       <div class="pond-poses">${Array.from({length:8},(_,i)=>`<div><canvas width="540" height="460" aria-label="Gold koi at ${(i*.05).toFixed(2)} seconds"></canvas><time>${(i*.05).toFixed(2)} s</time></div>`).join('')}</div>
       ${cap(2,'The first 350 milliseconds of the losing run, recentered on the body. Switch between the three drawings of each pose. The coral square marks the nose. Each dot is a joint.')}
     </figure>
@@ -72,7 +86,7 @@ joint.y = previous.y + dy * scale</code></pre>
     <p>Put the rest of the school back and something else becomes visible. Drag a short line of food across the pond. Then leave the mouse alone for a bit.</p>
     <figure class="motion-live" data-interactive id="pond">
       <canvas width="1000" height="540" aria-label="Original pond simulation. Click the water or drag to feed the school."></canvas>
-      <div class="pond-tools"><button data-drop>Feed the koi</button><button data-memory aria-pressed="false">Show memory</button><button data-live></button></div>
+      <div class="pond-tools"><button data-drop>Feed the koi</button><button class="pond-toggle" data-memory aria-pressed="false">Memory</button><button data-live></button></div>
       ${cap(5,'The original simulation in open water, with the navigation islands taken out. Turn on memory to see the places where the fish have eaten. Try feeding them twice in almost the same spot.')}
     </figure>
     <p>A fish can pick up the nearest pellet within 240 pixels, even behind its back. Its neighbors get less attention. There’s a 60-degree blind spot behind it, and it generally keeps tabs on just four nearby fish. It turns to swim alongside the close ones and tries to catch up with the more distant ones. At very close range, getting out of each other’s way takes priority.</p>
@@ -136,7 +150,6 @@ function motionFigures(article){
       button.onclick=()=>{
         const on=button.getAttribute('aria-pressed')!=='true';
         button.setAttribute('aria-pressed',String(on));
-        button.textContent=button.textContent.replace(on?'Show':'Hide',on?'Hide':'Show');
         update(on);
       };
     }
@@ -151,6 +164,7 @@ function motionFigures(article){
     }
     let trial=0;
     const distance=f=>Math.hypot(f.x-300,f.y-200);
+    const [plain,golden,result]=article.querySelectorAll('.motion-score b,.motion-score strong');
     const seek=panel('.motion-trial','feeding trial',15,(g,n)=>{
       const run=trials[trial].frames,frame=run[n];
       clear(g);
@@ -167,12 +181,14 @@ function motionFigures(article){
         g.fillStyle=red;g.beginPath();g.arc(300,200,2.4,0,Math.PI*2);g.fill();
       }
       g.restore();
-      const [left,right,result]=get('.motion-score').children;
-      left.textContent='Plain · '+distance(frame.fish[1]).toFixed(1)+' px';
-      right.textContent='Gold · '+distance(frame.fish[0]).toFixed(1)+' px';
+      plain.textContent=distance(frame.fish[1]).toFixed(1);
+      golden.textContent=distance(frame.fish[0]).toFixed(1);
       const bite=run.find(a=>a.eaten);
       const status=frame.eaten?(distance(bite.fish[0])<11.2?'Gold':'Plain')+' wins · '+bite.t.toFixed(2)+' s':'Bite radius · 11.2 px';
-      if(result.textContent!==status)result.textContent=status;
+      if(result.textContent!==status){
+        result.textContent=status;
+        result.classList.toggle('winner',!!frame.eaten);
+      }
       return frame.t.toFixed(2)+' s';
     });
     choose('[data-start]',i=>{trial=i;seek(0)});

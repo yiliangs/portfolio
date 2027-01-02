@@ -48,7 +48,7 @@ function mountPondStory(article){
     <p>I like the dithering here. The first attempt at adding a little gray softened the very edge I wanted to keep. What looked better was letting the light change <em>on either side</em> of that edge. A square still has to pick a side.</p>
     <figure class="pond-relief" data-interactive>
       <div class="pond-tools" role="group" aria-label="Terrain layer">
-        ${['Cut','Noise','Height','Light'].map((label,i)=>`<button type="button" aria-pressed="${i===3}" data-field="${i}">${label}</button>`).join('')}
+        ${['Cut','Noise','Height','Light'].map((label,i)=>`<button type="button" class="pond-choice" aria-pressed="${i===3}" data-field="${i}">${label}</button>`).join('')}
       </div>
       <div class="pond-fields">${['mask','noise','valley','relief'].map((name,i)=>`<div ${i===3?'':'hidden'}>${still(name,['Only the two binary regions','Unrelated patches of brightness over both banks','Land rising with distance from the river','Shaded ridges curving along the channel'][i])}</div>`).join('')}</div>
       ${cap(3,'Try Noise, then Height, then Light. Noise reconstructs an early attempt. The other views come from the pond code. In Light, the contrast is turned up fivefold on land and sevenfold on the water so the ridges and ripples are easier to see.')}
@@ -72,7 +72,7 @@ function mountPondStory(article){
     <p>Each route is a closed Catmull–Rom spline. There’s a small trap here. Give the fish the same amount of time between each pair of control points and it’ll speed up wherever the points are far apart. The fix is to measure the route once. Divide each span into 64 intervals, add up the short straight lengths, and use that table to look up a position by <a href="https://splines.readthedocs.io/en/latest/euclidean/re-parameterization.html">distance traveled</a>. A lap takes about 65 seconds, with a slight variation in pace.</p>
     <p>The <a href="#river/tangents/swimming">original fish</a> could pick a direction and swim off. In a narrow river, that would leave a lot of fish on dry land. Here the loops bring them back into view. Underneath the squares there’s still a smooth curve from nose to tail. How much of that curve survives the grid?</p>
     <figure class="pond-turns" data-interactive>
-      <div class="pond-tools" role="group" aria-label="Pixel size"><button data-grid="whole" aria-pressed="false">Shore grid</button><button data-grid="adaptive" aria-pressed="true">Adaptive grid</button><button type="button" data-trace aria-pressed="true">Hide spine</button></div>
+      <div class="pond-tools" role="group" aria-label="Pixel size"><button class="pond-choice" data-grid="whole" aria-pressed="false">Shore grid</button><button class="pond-choice" data-grid="adaptive" aria-pressed="true">Adaptive grid</button><button type="button" class="pond-toggle" data-trace aria-pressed="true">Spine</button></div>
       <div class="pond-poses" role="img" aria-label="Eight poses on a selectable grid. The coral spine stays fixed when the grid changes.">
         ${Array.from({length:8},(_,i)=>pose(i)).join('')}
       </div>
@@ -207,7 +207,6 @@ function pondFigures(article){
   trace.onclick=()=>{
     const show=trace.getAttribute('aria-pressed')!=='true';
     trace.setAttribute('aria-pressed',String(show));
-    trace.textContent=show?'Hide spine':'Show spine';
     article.querySelector('.pond-poses').classList.toggle('bare',!show);
   };
   const fields=article.querySelectorAll('.pond-fields>div');

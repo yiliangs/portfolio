@@ -6,7 +6,7 @@ function mountSkyStory(article){
   const file=name=>asset(skyStory,name);
   const cap=(n,text)=>`<figcaption><i>Fig. ${n}</i><span>${text}</span></figcaption>`;
   const choices=(label,items)=>`<div class="pond-tools" role="group" aria-label="${label}">${items.map(([key,text],i)=>
-    `<button type="button" data-layer="${key}" aria-pressed="${!i}">${text}</button>`).join('')}</div>`;
+    `<button type="button" class="pond-choice" data-layer="${key}" aria-pressed="${!i}">${text}</button>`).join('')}</div>`;
   const controls=(label,max,value,reverse=false)=>`<div class="pond-controls">
     <button type="button"></button>${reverse?'<button type="button" data-reverse>Reverse</button>':''}
     <input type="range" aria-label="${label}" min="0" max="${max}" value="${value}"><output></output>

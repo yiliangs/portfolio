@@ -16,7 +16,7 @@
   display:grid;grid-template-columns:var(--panel) minmax(0,1fr);
   align-items:start;padding:1.5em var(--gutter);gap:0 3%;
 }
-.mm-topics {background:#f1eadd}
+.mm-topics {--topic-paper:#f1eadd;background:var(--topic-paper)}
 .mm-index {background:#e1e9e3}
 .mm-report {background:#cbdbd2}
 .mm-heading {font:400 clamp(23px,2.2vw,29px)/1.15 var(--book);letter-spacing:-.025em}
@@ -38,8 +38,8 @@
   font:var(--kr-code);background:transparent;border:0;
   text-decoration:underline;text-decoration-color:#a09784;text-underline-offset:.27em;
 }
-.mm-terms button[aria-pressed=true] {border-radius:3em;text-decoration:none}
-.mm-terms button:hover {border-radius:3em}
+.mm-terms button:hover {--oval-edge:var(--kr-green);--oval-paper:var(--topic-paper);border-radius:3em}
+.mm-terms button[aria-pressed=true] {--oval-edge:var(--kr-green);--oval-paper:var(--kr-green);border-radius:3em;text-decoration:none}
 .mm-level button.mm-on-path,.mm-level button:hover {border-color:var(--kr-green);box-shadow:inset 0 0 0 1px var(--kr-green)}
 .mm-level button[aria-pressed=true] {background:var(--kr-green);color:white;border-color:var(--kr-green)}
 .mm-results {display:grid;gap:38px}

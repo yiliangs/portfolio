@@ -828,12 +828,12 @@ const collection = {
       "name": "Rhino AI Harness",
       "kind": "Platform",
       "year": 2026,
-      "by": "Yiliang Shao · Co-developer · SOM",
+      "by": "Vence Cai and Yiliang Shao · SOM",
       "caption": "When a script works, why ask the agent to write it again?",
       "image": "library.svg",
       "alt": "A modeling request produces a script. A second model reuses the saved script directly.",
       "text": "A designer asks an agent to make something in Rhino. The geometry stays in the model. The instructions for making it can easily disappear into a conversation.",
-      "contribution": "At SOM I co-developed a workspace that connects Rhino to a designer’s choice of AI agent. We gave Python scripts and Grasshopper definitions a library of their own. When the same task comes up on another model, the designer can find the script, inspect it and run it again without another model call.",
+      "contribution": "Vence Cai started Rhino AI Harness at SOM. I joined later as a co-developer. The workspace connects Rhino to a designer’s choice of AI agent. We gave Python scripts and Grasshopper definitions a library of their own. When the same task comes up on another model, the designer can find the script, inspect it and run it again without another model call.",
       "link": "flywheel"
     },
     {

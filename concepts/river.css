@@ -26,16 +26,26 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 [data-portfolio="river"] .sky .about-contact {flex-wrap:wrap;row-gap:.6em}
 .river-cover {position:absolute;inset:0;isolation:isolate}
 .river-cover .current {position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
-.river-mast {--mast-pad:.42em;position:absolute;left:var(--pad);top:var(--top);display:flex;align-items:center;gap:1.1em;font:var(--minor);z-index:2}
-.river-mast button {padding:var(--mast-pad) 0;position:relative;text-decoration:underline transparent 1px;transition:text-decoration-color .25s}
+.river-mast {
+  position:absolute;left:var(--pad);top:var(--top);z-index:2;
+  display:flex;align-items:center;gap:clamp(14px,1.85vw,26px);
+  font:500 clamp(16px,1.35vw,19px)/1.2 var(--article-font);white-space:nowrap;
+}
+.river-mast button {min-height:40px;position:relative;padding:.14em 0 0;text-decoration:underline transparent 1px;text-underline-offset:.2em}
+.river-mast button:not(.river-name) {text-decoration-color:#aaa99c}
 .river-mast button:is(:hover,:focus-visible,[aria-current]) {text-decoration-color:currentColor}
+.river-mast [aria-current] {font-weight:700}
 /* Reserve the height of the masthead buttons before navigation mounts. */
-.river main>.river-mast {min-height:calc(1lh + 2 * var(--mast-pad))}
+.river main>.river-mast {min-height:40px}
 .river-fallback {padding:calc(var(--top) + 4rem) var(--pad);max-width:50rem;font:1.2rem/1.4 var(--book)}
 .river-fallback a {text-decoration:underline;text-underline-offset:.15em}
 .river-fallback li+li {margin-top:.7em}
-.river-mast .river-name {text-underline-offset:.17em;font:400 1.37em/1 var(--display);letter-spacing:-.03em;padding:0}
-.river-mast span {width:3.5em;height:1px;background:currentColor;opacity:.65}
+.river-mast .river-name {text-underline-offset:.17em;font:650 clamp(22px,2.3vw,31px)/1 var(--article-font);letter-spacing:-.05em;word-spacing:.05em;padding:.12em 0 0}
+.river-mast span {width:1px;height:1.05em;background:currentColor;opacity:.32}
+@media(max-width:360px){
+  .river-mast:has([data-page="graph"]) {gap:8px;font-size:15px}
+  .river-mast:has([data-page="graph"]) span {display:none}
+}
 .river-cover nav {position:absolute;display:flex;flex-direction:column;align-items:flex-start;left:calc(var(--pad) - .05em);top:16.5%;gap:0;font-size:min(5.3vw,8.4svh,60px)}
 .river [data-type="serif"] {--menu-font:400 1.13em/.87 var(--display);--tracking:-.045em}
 .river [data-type="sans"] {--menu-font:300 1em/.98 "Segoe UI Light","Segoe UI","Helvetica Neue",sans-serif;--tracking:-.067em}
@@ -312,8 +322,6 @@ button.index-label:is(:hover,:focus-visible) {text-decoration:underline}
 }
 @media(max-width:640px) {
   .river-cover nav {font-size:min(10.65vw,6.7svh)}
-  .river-mast {gap:.78em}
-  .river-mast span {width:clamp(18px,10vw,48px)}
   /* Reflow the question to leave more of the lower bend visible. */
   .river-cover .line {width:41%;bottom:4.5%;font-size:clamp(14px,4.15vw,18px);text-wrap:balance}
   .river-cover .line br {display:none}

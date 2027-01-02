@@ -137,13 +137,7 @@
   .graph-note div {display:grid;gap:.4em}
 }
 @media(max-width:540px){
-  .river-mast {gap:.6em}
-  .river-mast span {width:5vw}
   .river-heading {flex-wrap:wrap}
   .river-views {gap:.6em}
   .river-heading h2 {font-size:min(11.5vw,1.13em)}
-}
-@media(max-width:360px){
-  .river-mast {font-size:15px}
-  .river-mast span {display:none}
 }

@@ -487,7 +487,7 @@ function river(signal){
     const work=piece.related?{...piece,related:relatedWorks(piece)}:piece;
     const story=tangentStories[piece.slug];
     const label=tangent&&piece.kind!=='Film'?'Process notes':articleKind(piece);
-    const back=`<button class="back" data-page="return">${arrow} ${section}</button>`;
+    const back=`<button class="back" data-page="return" aria-label="Back to ${section}">${arrow} ${section}</button>`;
     page.className=tangent?'tangent':'project';
     page.setAttribute('aria-labelledby','title');
     page.innerHTML=`
@@ -504,13 +504,15 @@ function river(signal){
       page.insertAdjacentHTML('beforeend',workBody(work));
       if(piece===paper)addTrainingStudy(page);
     }
+    assignControlContours(page);
+    const ovals=observeFreehandOvals(page);
     labelArticleFigures(page);
     page.insertAdjacentHTML('beforeend',`
       <div class="article-end">
         <button data-page="return">${arrow} Back to ${section}</button>
         <button data-page="home">Visit the river ${arrow}</button>
       </div>`);
-    return stop;
+    return ()=>{ovals?.disconnect();stop?.()};
   }
   function addTrainingStudy(page){
     page.querySelector('p').insertAdjacentHTML('afterend',`
@@ -936,6 +938,121 @@ function riverViewSwitch(active,chart=false){
     ${chart?`<button data-view="chart" aria-pressed="${active==='chart'}">Chart</button>`:
       `<button data-view="graph" aria-pressed="${active==='graph'}" class="graph-link">Graph</button>`}
   </div>`;
+}
+
+// Use the four approved profiles. Angles run clockwise from the top. Depth is
+// a percentage of the radius, and width is the angle at half that depth.
+const controlContours=[
+  {depth:9, width:27,angle:52},
+  {depth:14,width:18,angle:146,echo:7,other:29},
+  {depth:11,width:22,angle:249,echo:7,other:83},
+  {depth:13,width:14,angle:313,echo:5,other:185}
+].map(controlContour);
+
+function assignControlContours(article){
+  // Draw once on opening. The button survives changes to its playback glyph.
+  const buttons=article.querySelectorAll('.river-credit .back,.pond-story .article-playback');
+  let previous;
+  for(const button of buttons){
+    const choices=controlContours.filter(shape=>shape!==previous);
+    const shape=choices[Math.floor(Math.random()*choices.length)];
+    button.style.setProperty('--control-contour',shape);
+    previous=shape;
+  }
+}
+
+function controlContour({depth,width,angle,echo=0,other=0}){
+  const rad=Math.PI/180;
+  const points=[];
+  for(let degrees=0;degrees<360;degrees+=2){
+    const t=degrees*rad;
+    const inset=(a,w)=>Math.pow(.5,(1-Math.cos(t-a*rad))/(1-Math.cos(w*rad)));
+    const radius=1-(depth*inset(angle,width)+echo*inset(other,24))/100;
+    points.push([radius*Math.sin(t),-radius*Math.cos(t)]);
+  }
+  // Match the area and centroid of a 30px disc in a 32px box.
+  let twiceArea=0,cx=0,cy=0;
+  points.forEach(([x,y],i)=>{
+    const [u,v]=points[(i+1)%points.length];
+    const cross=x*v-y*u;
+    twiceArea+=cross;
+    cx+=(x+u)*cross;
+    cy+=(y+v)*cross;
+  });
+  cx/=3*twiceArea;
+  cy/=3*twiceArea;
+  const scale=100*15/32*Math.sqrt(2*Math.PI/twiceArea);
+  const percent=n=>(50+n*scale).toFixed(2)+'%';
+  return 'polygon('+points.map(([x,y])=>percent(x-cx)+' '+percent(y-cy)).join(',')+')';
+}
+
+function observeFreehandOvals(article){
+  const buttons=article.querySelectorAll('.nu-tools button:not([data-stage]),.nu-foot button,.mm-terms button');
+  if(!buttons.length)return;
+  // A fresh starting phase per visit, then a golden-angle step per button.
+  // Key by button node, independent of its text or icon.
+  const start=Math.random();
+  const seeds=new Map();
+  const observer=new ResizeObserver(entries=>{
+    for(const entry of entries){
+      const button=entry.target;
+      const {inlineSize:width,blockSize:height}=entry.borderBoxSize[0];
+      if(!width||!height)continue;
+      const {outer,inner}=freehandOval(width,height,seeds.get(button));
+      button.style.setProperty('--oval-outer',outer);
+      button.style.setProperty('--oval-inner',inner);
+      button.classList.add('freehand-oval');
+    }
+  });
+  buttons.forEach((button,index)=>{
+    seeds.set(button,(start+index*.61803398875)%1);
+    observer.observe(button,{box:'border-box'});
+  });
+  return observer;
+}
+
+function freehandOval(width,height,seed){
+  const radius=Math.min(width,height)/2-.8;
+  const run=Math.abs(width-height),arc=Math.PI*radius;
+  const length=2*(run+arc),cycles=Math.max(3,Math.round(length/62));
+  const phase=seed*2*Math.PI,offset=(14+13*seed)*Math.PI/180;
+  // Sample in arc length so longer labels get more waves at the same depth.
+  const count=Math.max(120,Math.ceil(length));
+  const wave=Array.from({length:count},(_,i)=>{
+    const t=2*Math.PI*i/count;
+    const variation=.21*Math.sin(t+phase)+.12*Math.cos(2*t+offset)+.035*Math.sin(3*t-phase);
+    const envelope=.78+.13*Math.cos(2*t-phase)+.09*Math.sin(3*t+offset);
+    return Math.sin(cycles*(t+variation)+phase)*envelope;
+  });
+  const mean=wave.reduce((sum,v)=>sum+v,0)/count;
+  const peak=Math.max(...wave.map(v=>Math.abs(v-mean)));
+  const outer=[],inner=[];
+  // Walk the top, right cap, bottom and left cap. Offset both edges of
+  // the 1px stroke along the same normal, keeping the label and hit box fixed.
+  wave.forEach((value,i)=>{
+    const s=(length*i/count+run/2)%length;
+    let x,angle;
+    if(s<run){
+      x=s-run/2;angle=0;
+    }else if(s<run+arc){
+      x=run/2;angle=(s-run)/radius;
+    }else if(s<2*run+arc){
+      x=1.5*run+arc-s;angle=Math.PI;
+    }else{
+      x=-run/2;angle=Math.PI+(s-2*run-arc)/radius;
+    }
+    const r=radius-.6*(value-mean)/peak;
+    const nx=Math.sin(angle),ny=-Math.cos(angle);
+    function point(distance){
+      let u=x+nx*distance,v=ny*distance;
+      if(width<height)[u,v]=[-v,u];
+      return (width/2+1+u).toFixed(2)+' '+(height/2+1+v).toFixed(2);
+    }
+    outer.push(point(r+.5));
+    inner.push(point(r-.5));
+  });
+  const path=points=>'path("M'+points.join('L')+'Z")';
+  return {outer:path(outer),inner:path(inner)};
 }
 
 function labelArticleFigures(article){
