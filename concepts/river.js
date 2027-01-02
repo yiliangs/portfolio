@@ -729,7 +729,10 @@ function river(signal){
       // A new page can appear under a stationary mouse.
       const hit=unified?row.parentElement:row;
       hit.onpointermove=e=>{if(e.pointerType!=='touch')select(row)};
-      hit.addEventListener('focusin',()=>select(row));
+      // Changing the mobile caption during a tap can move the link before pointer release.
+      hit.addEventListener('focusin',e=>{
+        if(!unified||e.target.matches(':focus-visible'))select(row);
+      });
       if(grid)continue;
       const leave=()=>{if(row===active)clearHighlight()};
       hit.onpointerleave=leave;

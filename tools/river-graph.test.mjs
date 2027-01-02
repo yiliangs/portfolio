@@ -461,6 +461,20 @@ test('Index merges all sections by month and links each label back to its own se
   }finally{window.close()}
 });
 
+test('The Index keeps the preview steady during a pointer tap and follows keyboard focus',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    one('[data-view="list"]').click();
+    const initial=one('.index-work.selected');
+    const row=all('.index-work[data-page]').find(link=>link!==initial);
+    const label=row.nextElementSibling;
+    label.dispatchEvent(new window.FocusEvent('focusin',{bubbles:true}));
+    assert.equal(one('.index-work.selected'),initial);
+    label.focus();
+    assert.equal(one('.index-work.selected'),row);
+  }finally{window.close()}
+});
+
 test('Focus reveals one month or two duration endpoints within the current section',()=>{
   const {window,one,all}=openIndex(true,true);
   try{
