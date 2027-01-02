@@ -17,7 +17,8 @@ async function checkPause(browser,mobile){
   const press=control=>mobile?control.tap():control.click();
   await figure.evaluate(el=>el.scrollIntoView({block:'center'}));
   if(!mobile)await press(play);
-  assert.equal(await play.innerText(),'Play');
+  assert.equal(await play.getAttribute('aria-label'),'Play');
+  assert.equal(await play.locator('svg[aria-hidden="true"] path').count(),1);
 
   // Compare the entire untinted field after a round trip through the tabs.
   const layer=mode=>figure.locator('[data-mode="'+mode+'"]');

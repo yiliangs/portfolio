@@ -1,6 +1,7 @@
 // Each note reads in either direction. The links themselves come from the
 // article footers, with the separately published River essays included below.
 const riverNotes=[
+  ['natalie','natalie-ui','Natalie’s command bar opens Unit Stack, then becomes the navigation for its two panels.','Interface design'],
   ['stackmix','natalie','The apartment solver behind Natalie also runs in a browser, where a design team can test a different mix during a meeting.','Browser and plug-in'],
   ['rhino-agent-harness','rhino-worktree-launcher','The harness lets an agent work on a Rhino model. The launcher lets an agent test the tools that run inside Rhino.','Agents in Rhino'],
   ['stackmix','unit-stack-calculation','StackMix lets the team try a change in apartment mix in a browser. The stacking tool solves the same problem inside Rhino.','One solver, two hosts'],
@@ -65,6 +66,7 @@ const graphWorks={
   sync:['synchronisation-to-the-rhino-ecosystem','Rhino Sync'],
   blocks:['linkage-to-rhino-blocks','Rhino Blocks'],
   natalie:['natalie','Natalie'],
+  bar:['natalie-ui','Natalie UI'],
   units:['unit-demising-calculation','Dividing a floor'],
   stack:['unit-stack-calculation','Unit Stack'],
   types:['floor-types','Floor Types'],
@@ -86,6 +88,7 @@ const graphWorks={
 };
 const graphPlates={
   Practice:{
+    bar:[52,32,44,49],
     wheel:[6,9,24,31],harness:[20,17,45,4],mix:[89,48,79,93],
     truss:[6,57,20,4], house:[16,36,22,17],
     sync:[33,41,19,40], blocks:[31,80,21,54],
@@ -107,12 +110,14 @@ const graphPlates={
     price:[71,63,68,56],cache:[21,79,23,73],usage:[92,90,77,90]
   },
   Tangents:{
+    bar:[78,12,82,55],
     bitflip:[29,95,20,93],wheel:[69,94,50,43],harness:[94,57,78,26],
     sign:[6,59,37,7],fire:[18,85,17,21],pond:[25,47,51,23],swim:[38,14,79,9],sky:[37,79,74,36],
     paved:[62,7,19,45],mission:[55,42,32,58],ratchet:[52,77,22,78],
     usage:[75,72,70,77],launcher:[79,32,69,60],natalie:[96,7,84,44],price:[93,92,81,93]
   },
   All:{
+    bar:[50,49,42,41],
     additive:[9,12,51,97],harness:[93,34,18,12],mix:[93,77,54,24],
     bitflip:[28,94,17,90],wheel:[66,5,51,5],
     house:[6,35,17,78],truss:[20,33,50,84],table:[30,20,81,78],
@@ -531,6 +536,9 @@ function riverVignette(slug){
         return [0,1,2].map(i=>`<g transform="translate(${11+i*27} ${i===1?6:29})">`+
           path('M0 0H24V29H0ZM4 5H20V23H4Z')+ink('M0 0H24V4H0ZM4 21H20V24H4Z')+
           fine('M8 5V21M12 5V21M16 5V21')+'</g>').join('')+path('M23 29V19H38M62 19H77V29');
+      case 'natalie-ui':
+        return path('M18 39V10H82V39ZM18 19H82M39 19V39M52 19V39M70 19V39M9 44H91a7 7 0 0 1 0 14H9a7 7 0 0 1 0-14Z')+
+          ink('M41 47H61a4 4 0 0 1 0 8H41a4 4 0 0 1 0-8Z')+[12,24,76,88].map(x=>dot(x,51,2)).join('');
       case 'natalie':
         return path('M8 15V7H16M84 7H92V15M8 51V59H16M84 59H92V51')+
           ink('M23 12H37L68 46V17L60 14V12H80V14L72 17V55H66L32 18V50L41 53V55H20V53L28 50V17L23 14Z')+

@@ -8,7 +8,6 @@
 .sign-live .pond-tools,.sign-wake .pond-tools {border-bottom:1px solid var(--rule)}
 .sign-live [data-reset],.sign-wake [data-reset] {margin-left:auto}
 .signpost-story .pond-controls output {min-width:6em;text-align:right}
-.signpost-story .pond-controls button {min-width:3.5em}
 .signpost-story input:focus-visible {outline:2px solid var(--red);outline-offset:3px}
 .sign-reading {display:flex;justify-content:space-between;align-items:center;min-height:46px;font:italic var(--caption-type);border-bottom:1px solid var(--rule)}
 .sign-reading output {font:14px var(--mono)}

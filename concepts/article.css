@@ -24,6 +24,12 @@
   :root {--article-title:clamp(34px,10.5vw,46px)}
 }
 
+.river-leaf button.article-playback {
+  box-sizing:border-box;display:inline-grid;place-items:center;flex:none;
+  width:44px;height:44px;min-width:0;padding:0;
+}
+.article-playback svg {display:block;pointer-events:none}
+
 /* The same frame surrounds every work, including articles opened from the Index. */
 .river-leaf article {
   max-width:var(--article-width);

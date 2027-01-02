@@ -4,7 +4,7 @@ const burningStory={id:'burning-story',slug:'burning-type',group:3,year:2026,ima
 
 function mountBurningStory(article){
   const controls=(label,max,value)=>`<div class="pond-controls">
-    <button type="button">Play</button>
+    <button type="button"></button>
     <input type="range" min="0" max="${max}" value="${value}" aria-label="${label}"><output></output>
   </div>`;
   const caption=(n,text)=>`<figcaption><i>Fig. ${n}</i><span>${text}</span></figcaption>`;
@@ -110,7 +110,7 @@ function mountBurningStory(article){
         <div class="heat-key"><span>0 · Cold</span><span>Warm</span><span>0.22 · Kindled</span><span>1 · Gone</span></div>
       </div>
       <div class="pond-controls">
-        <button data-play>Play</button>
+        <button type="button" data-play></button>
         <input type="range" aria-label="Simulation step" min="0" max="150" value="100">
         <output></output>
       </div>
@@ -183,6 +183,10 @@ function mountBurningStory(article){
   // Do not let a jump to a later figure accept an input before its
   // event handlers and first frame are ready.
   article.querySelectorAll('.burn-plate button,.burn-plate input').forEach(el=>el.disabled=true);
+  // The contour studies load only as they approach the viewport.
+  for(const button of article.querySelectorAll('.pond-controls button')){
+    setPlaybackAction(button,'Play',button.nextElementSibling.getAttribute('aria-label'));
+  }
   const study=article.querySelector('.heat-study');
   const players=studyPlayers();
   import('../concepts/burn-studies.js').then(({mountStudies,createHeatField})=>{
@@ -251,7 +255,7 @@ function heatMap(figure,createHeatField,signal){
   function pause(){
     clearInterval(timer);
     timer=0;
-    play.textContent='Play';
+    setPlaybackAction(play,'Play',slider.getAttribute('aria-label'));
   }
   function jump(n){initial=false;pause();show(n)}
   for(const button of choices)button.onclick=()=>{
@@ -265,7 +269,7 @@ function heatMap(figure,createHeatField,signal){
     if(timer)return pause();
     if(initial||slider.value===slider.max)show(0);
     initial=false;
-    play.textContent='Pause';
+    setPlaybackAction(play,'Pause',slider.getAttribute('aria-label'));
     timer=setInterval(()=>{
       show(Number(slider.value)+1);
       if(slider.value===slider.max)pause();

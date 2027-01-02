@@ -9,7 +9,7 @@ function mountPondStory(article){
   const cap=(n,text)=>`<figcaption><i>Fig. ${n}</i><span>${text}</span></figcaption>`;
   const film=(label,layers,frame,count=48)=>`<div class="pond-film" data-count="${count}">
     <div class="pond-frames">${layers.map(([src,description])=>`<div><div class="pond-frame" role="img" aria-label="${description}" style="background-image:url('${file(src)}')"></div>${layers.length>1?`<b>${description}</b>`:''}</div>`).join('')}</div>
-    <div class="pond-controls"><button type="button" aria-label="Play ${label}">Play</button>
+    <div class="pond-controls"><button type="button" aria-label="Play ${label}"></button>
       <input type="range" aria-label="${label} frame" min="0" max="${count-1}" value="${frame}"><output></output></div>
   </div>`;
   const pose=(i)=>`<div class="pond-pose" style="background-position:${i%4*100/3}% ${i<4?0:100}%"><time>${(i/3).toFixed(2)} s</time></div>`;
@@ -137,7 +137,7 @@ const fine = split &amp;&amp; !bridge</code></pre>
       <canvas width="980" height="530" aria-label="Interactive pond. Drop food in dark water or use the Feed button."></canvas>
       <div class="pond-tools">
         <button type="button" data-feed>Feed the koi</button>
-        <button type="button" data-pause>Pause</button>
+        <button type="button" data-pause></button>
       </div>
       ${cap(9,'The river in the rebuilt portfolio. Click the water to feed the koi, or drag a short trail across the current.')}
     </figure>
@@ -327,8 +327,7 @@ function studyPlayers(){
     function sync(){
       cancelAnimationFrame(frame);
       stamp=null;
-      button.textContent=playing?'Pause':'Play';
-      button.setAttribute('aria-label',button.textContent+' '+label);
+      setPlaybackAction(button,playing?'Pause':'Play',label);
       if(playing&&onscreen&&!document.hidden&&!signal.aborted)frame=requestAnimationFrame(tick);
     }
     function run(value){playing=value;sync()}

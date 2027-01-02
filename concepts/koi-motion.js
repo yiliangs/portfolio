@@ -11,7 +11,7 @@ function mountMotionStory(article){
     <figure class="motion-trial" data-interactive>
       <div class="pond-tools" role="group" aria-label="Gold koi’s starting direction">${choice('start',['Facing away','Facing the food'],0)}</div>
       <canvas width="1440" height="720" aria-label="A gold koi to the right and a plain fish at lower left approach the same pellet. Dotted lines trace their paths."></canvas>
-      <div class="pond-controls"><button type="button">Play</button>
+      <div class="pond-controls"><button type="button"></button>
         <input type="range" min="0" max="48" value="0" aria-label="Time in the feeding trial"><output></output></div>
       <div class="motion-score"><span></span><span></span><strong aria-live="polite"></strong></div>
       ${cap(1,'Press Play, then turn the gold fish around and run it again. Both fish are 24 pixels long and start at 42 pixels a second. The replay runs at quarter speed.')}
@@ -45,7 +45,7 @@ joint.y = previous.y + dy * scale</code></pre>
     <p>It’s tempting to start the wave at zero and let it grow steadily toward the tail. That pins the nose in place. Here the nose gets a fifth of the tail’s swing, and the quietest spot is a little way back, at <i>s</i> = 3/14. The head can wag slightly while the shoulders stay fairly steady.</p>
     <figure class="motion-wave">
       <canvas width="1440" height="690" aria-label="A straight fish with eight joints. Dashed guides show the limits of the sideways movement."></canvas>
-      <div class="pond-controls"><button>Play</button><input aria-label="Phase of the tail beat" type="range" min="0" max="360" value="65"><output></output></div>
+      <div class="pond-controls"><button></button><input aria-label="Phase of the tail beat" type="range" min="0" max="360" value="65"><output></output></div>
       ${cap(3,'One beat, with the fish held in place. Slide through a full cycle and follow the last dot. The guides mark the widest swing on either side of the resting spine.')}
     </figure>
     <p>That sideways movement only happens when the fish is drawn. The next frame starts from the plain chain again. Otherwise yesterday’s wag would be part of today’s posture.</p>
@@ -55,7 +55,7 @@ joint.y = previous.y + dy * scale</code></pre>
     <p>One thing I like about the losing fish is what it does with the rest of the second. It carries on past the spot where lunch used to be, with remarkably little effort.</p>
     <figure class="motion-coast">
       <canvas width="1440" height="590" aria-label="The speed and tail beat amplitude of the gold koi over a one-second glide, each relative to its starting value."></canvas>
-      <div class="pond-controls"><button>Play</button><input aria-label="Glide time" type="range" min="30" max="90" value="60"><output></output></div>
+      <div class="pond-controls"><button></button><input aria-label="Glide time" type="range" min="30" max="90" value="60"><output></output></div>
       ${cap(4,'From 0.50 to 1.50 seconds in the first run. Both curves start at 100 percent. The inset follows the same fish, with its actual posture at the selected instant.')}
     </figure>
     <p>The fish swims in short bursts. A typical burst lasts one to three beats. A hard reversal can start with a single emphatic stroke, called a C-start in the code. For three tenths of a second the head is allowed to turn much faster than usual.</p>
@@ -72,7 +72,7 @@ joint.y = previous.y + dy * scale</code></pre>
     <p>Put the rest of the school back and something else becomes visible. Drag a short line of food across the pond. Then leave the mouse alone for a bit.</p>
     <figure class="motion-live" data-interactive id="pond">
       <canvas width="1000" height="540" aria-label="Original pond simulation. Click the water or drag to feed the school."></canvas>
-      <div class="pond-tools"><button data-drop>Feed the koi</button><button data-memory aria-pressed="false">Show memory</button><button data-live>Pause</button></div>
+      <div class="pond-tools"><button data-drop>Feed the koi</button><button data-memory aria-pressed="false">Show memory</button><button data-live></button></div>
       ${cap(5,'The original simulation in open water, with the navigation islands taken out. Turn on memory to see the places where the fish have eaten. Try feeding them twice in almost the same spot.')}
     </figure>
     <p>A fish can pick up the nearest pellet within 240 pixels, even behind its back. Its neighbors get less attention. There’s a 60-degree blind spot behind it, and it generally keeps tabs on just four nearby fish. It turns to swim alongside the close ones and tries to catch up with the more distant ones. At very close range, getting out of each other’s way takes priority.</p>
@@ -93,6 +93,11 @@ joint.y = previous.y + dy * scale</code></pre>
 
 function motionFigures(article){
   const {player,stop,signal}=studyPlayers();
+  const controls=article.querySelectorAll('.pond-controls button,[data-live]');
+  for(const button of controls){
+    setPlaybackAction(button,'Play');
+    button.disabled=true;
+  }
   import('./pond-archive.js').then(P=>{
     if(signal.aborted)return;
     const trials=[feedingTrial(P),feedingTrial(P,true)];
@@ -231,6 +236,7 @@ function motionFigures(article){
     }
     draw(0);
     const live=player(canvas,draw,get('[data-live]'),'original pond',!reduced.matches);
+    for(const button of controls)button.disabled=false;
     function refresh(){draw(0);if(!reduced.matches)live.run(true)}
     toggle('[data-memory]',on=>{memory=on;draw(0)});
     get('[data-drop]').onclick=()=>{P.dropTreat(school,500,270);refresh()};

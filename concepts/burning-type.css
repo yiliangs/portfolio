@@ -41,7 +41,6 @@
 .burn-plate .study-tail {margin-left:auto}
 .burn-plate .pond-stops {justify-content:center;gap:1.65em}
 .burn-plate .pond-controls output {min-width:5em;text-align:right}
-.burn-plate .pond-controls button {min-width:3.5em}
 .burn-plate input:focus-visible {outline:1px solid var(--red);outline-offset:2px}
 .burn-readings {display:flex;justify-content:space-between;align-items:center;min-height:45px;font:var(--caption-type)}
 .burn-readings output,.match-pair output {font:14px var(--mono);margin-left:.4em}
@@ -77,6 +76,8 @@
   .burn-story .clock-study .pond-tools {font-size:clamp(13px,3.6vw,16px)}
 }
 @media(max-width:390px){
+  .heat-study .pond-tools {font-size:14px;gap:.55em}
+  .heat-study .heat-phase {white-space:nowrap}
   .burn-readings {margin-inline:12px}
   .burn-readings output {font-size:11px;margin-left:0}
   .burn-story .burn-plate .pond-tools {margin-inline:12px;column-gap:.65em}

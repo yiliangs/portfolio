@@ -181,7 +181,7 @@ function signpostStudy(bitmap){
 function mountSignpost(article){
   const cap=(n,text)=>`<figcaption><i>Fig. ${n}</i><span>${text}</span></figcaption>`;
   const timeline=(label,value,max=120)=>`<div class="pond-controls">
-    <button type="button">Play</button>
+    <button type="button"></button>
     <input type="range" aria-label="${label}" min="0" max="${max}" value="${value}"><output></output>
   </div>`;
   article.classList.add('pond-story', 'signpost-story');
@@ -192,7 +192,7 @@ function mountSignpost(article){
       <div class="pond-tools">
         <button type="button" data-erase>Rub out my name</button>
         <button type="button" data-reset>Reset</button>
-        <button type="button" data-run>Play</button>
+        <button type="button" data-run></button>
       </div>
       ${cap(1,'My portfolio while it was under construction. Hold the pointer still for a second in the pattern above my name. Pull away and keep watching the spot you left.')}
     </figure>
@@ -245,7 +245,7 @@ function mountSignpost(article){
         <button data-trace>Trace a loop</button>
         <button data-reach aria-pressed="false">Show reach</button>
         <button data-reset>Reset</button>
-        <button data-run>Play</button>
+        <button data-run></button>
       </div>
       ${cap('4a','The warm tint shows where the brush has just touched the grid. Watch the green pattern curl beyond it. Pause and switch to Concentration or Type to see the same instant without the tint.')}
     </figure>
@@ -461,7 +461,7 @@ function signpostTimeline(figure,signal,draw){
   function stop(){
     cancelAnimationFrame(frame);
     frame=0;
-    button.textContent='Play';
+    setPlaybackAction(button,'Play');
   }
   function tick(now){
     if(now-last>=50){
@@ -477,7 +477,7 @@ function signpostTimeline(figure,signal,draw){
     if(firstPlay||slider.value===slider.max)slider.value=0;
     firstPlay=false;
     render();
-    button.textContent='Pause';
+    setPlaybackAction(button,'Pause');
     last=performance.now();
     frame=requestAnimationFrame(tick);
   };
@@ -487,6 +487,7 @@ function signpostTimeline(figure,signal,draw){
     slider.oninput();
   };
   signal.addEventListener('abort',stop);
+  setPlaybackAction(button,'Play');
   render();
   return render;
 }
@@ -680,7 +681,7 @@ function signpostLive(figure,signal){
   function playback(){
     cancelAnimationFrame(frame);
     if(paused&&trace<0)point=null;
-    play.textContent=paused?'Play':'Pause';
+    setPlaybackAction(play,paused?'Play':'Pause');
     if(!signal.aborted&&!paused&&visible&&!document.hidden)frame=requestAnimationFrame(run);
   }
   function touch(e){
@@ -728,6 +729,7 @@ function signpostLive(figure,signal){
     };
   }
   const threshold=wake ? .25 : .01;
+  playback();
   const observer=new IntersectionObserver(([entry])=>{
     visible=entry.intersectionRatio>=threshold;
     playback();

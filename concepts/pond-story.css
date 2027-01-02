@@ -43,6 +43,15 @@
 .pond-gap canvas {display:block;width:100%;image-rendering:pixelated}
 .pond-controls {gap:1em;border-block:1px solid var(--rule)}
 .pond-controls button {min-width:3em;text-align:left}
+.pond-story .pond-controls:has(.article-playback) {column-gap:12px}
+.pond-story .article-playback {color:var(--ink);border-radius:50%}
+.pond-story .article-playback svg {
+  box-sizing:content-box;padding:7px;border-radius:50%;background:var(--ink);color:var(--bg,#f4f3ee)
+}
+.pond-story .article-playback:is(:enabled:hover,:focus-visible) svg {background:var(--red)}
+@media(forced-colors:active){
+  .pond-story .article-playback svg {color:ButtonText;background:ButtonFace}
+}
 .pond-controls input {min-width:50px;flex:1;width:100%;margin:0;accent-color:var(--ink);height:36px;cursor:ew-resize;appearance:none;background:transparent}
 .pond-controls input::-webkit-slider-runnable-track {height:1px;background:var(--ink)}
 .pond-controls input::-webkit-slider-thumb {appearance:none;width:13px;height:13px;margin-top:-6px;background:#d64f37;border-radius:0}
@@ -101,7 +110,7 @@
 .sky-sweep :disabled {opacity:.4;cursor:default}
 .sky-story canvas[data-layer="trip"] {image-rendering:auto}
 .sky-story .pond-stops {justify-content:space-between}
-.sky-story .pond-controls button {min-width:3.4em}
+.sky-story .pond-controls button:where(:not(.article-playback)) {min-width:3.4em}
 .sky-story .pond-controls button+button {min-width:0}
 .sky-story .pond-controls {flex-wrap:wrap;gap:0 1em}
 .sky-story .pond-controls output {min-width:5em;text-align:right}

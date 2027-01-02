@@ -8,7 +8,7 @@ function mountSkyStory(article){
   const choices=(label,items)=>`<div class="pond-tools" role="group" aria-label="${label}">${items.map(([key,text],i)=>
     `<button type="button" data-layer="${key}" aria-pressed="${!i}">${text}</button>`).join('')}</div>`;
   const controls=(label,max,value,reverse=false)=>`<div class="pond-controls">
-    <button type="button">Play</button>${reverse?'<button type="button" data-reverse>Reverse</button>':''}
+    <button type="button"></button>${reverse?'<button type="button" data-reverse>Reverse</button>':''}
     <input type="range" aria-label="${label}" min="0" max="${max}" value="${value}"><output></output>
   </div>`;
   article.classList.add('pond-story', 'sky-story');
@@ -31,7 +31,7 @@ function mountSkyStory(article){
       ${choices('Cursor motion',[['still','Still cursor'],['sweep','Quick sweep'],['live','Try it yourself']])}
       <canvas class="wind" hidden width="1200" height="720"></canvas>
       <canvas class="sweep-view" width="990" height="640" aria-label="Birds bend around a stationary coral square or scatter when it sweeps through them. Lines connect each bird to its undisturbed position."></canvas>
-      <div class="pond-controls"><button type="button">Play</button><button type="button" data-reset>Reset</button>
+      <div class="pond-controls"><button type="button"></button><button type="button" data-reset>Reset</button>
         <input type="range" min="0" max="450" value="0" aria-label="Time in the cursor experiment"><output></output></div>
       <div class="pond-stops"><button type="button" data-jump>Jump to 1 s</button><button type="button" data-guides aria-pressed="true">Hide guides</button><span data-distance></span></div>
       ${cap(2,'Play Quick sweep with the guides off and watch the last two birds. Turn the guides back on at one second and switch between the runs. The coral square is the cursor. Each ring marks where a bird would have been if I’d kept my hands off the mouse.')}

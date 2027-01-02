@@ -1,7 +1,7 @@
 function river(signal){
   const labels=typeNames, routes=labels.map(label=>label.toLowerCase());
   // Keep the original collection used by the other studies intact.
-  const stories=[motionStory,pondStory,skyStory,burningStory];
+  const stories=[motionStory,pondStory,skyStory,burningStory,natalieStory];
   const training=bySlug('building-graph-neural-network');
   const paper=bySlug('prototype-to-massing');
   const entries=group=>group===pondStory.group?[...stories,...byGroup(group)]:byGroup(group).filter(w=>w!==training);
@@ -20,6 +20,7 @@ function river(signal){
   }
   function relatedWorks(piece){
     const related=new Set([...piece.related].map(w=>w===training?paper:w));
+    if(piece.slug==='natalie')related.add(natalieStory);
     related.delete(piece);
     return related;
   }
@@ -954,6 +955,53 @@ function labelArticleFigures(article){
   });
 }
 
+/* Lucide Play, Pause, Square and RotateCcw, lucide-react 1.31.0
+ * Copyright (c) 2026 Lucide Icons and Contributors
+ * Permission to use, copy, modify, and/or distribute this software for any
+ * purpose with or without fee is hereby granted, provided that the above
+ * copyright notice and this permission notice appear in all copies.
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ *
+ * Feather (Square and RotateCcw), Copyright (c) 2013-present Cole Bemis
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+const playbackIcons={
+  Play:'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+  Pause:'<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
+  Stop:'<rect width="18" height="18" x="3" y="3" rx="2"/>',
+  Replay:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
+};
+
+function setPlaybackAction(button,action,subject=''){
+  const label=subject?action+' '+subject:action;
+  if(button.title===label&&button.classList.contains('article-playback'))return;
+  button.classList.add('article-playback');
+  button.title=label;
+  button.setAttribute('aria-label',label);
+  button.innerHTML=`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${playbackIcons[action==='Resume'?'Play':action]}</svg>`;
+}
+
 function articleKind(piece){
   if(piece.pi)return 'Architecture';
   if(piece.slug==='floorcheck')return 'Preprint';
@@ -964,6 +1012,7 @@ function articleKind(piece){
 
 // Italics mark emphasis. The available width determines where a title wraps.
 const tangentStories={
+  'natalie-ui':{title:'From toolbar <em>to tower</em>',mount:mountNatalieStory,by:'Natalie’s new UI · Yiliang Shao'},
   bitflip:{title:'<em>BITFLIP</em>'},
   flywheel:{title:'<em>Flywheel</em>'},
   swimming:{title:'The koi that <em>missed lunch</em>',mount:mountMotionStory},
@@ -1010,6 +1059,7 @@ function articleCredit(piece,tangent){
 
 // Date the work itself. A later release or portal entry can postdate it.
 const indexMonths={
+  'natalie-ui':7, // Unit Stack frame and bar transitions, July 2026
   flywheel:12,'additive-effect':4,
   swimming:9, 'koi-pond':12, 'river-sky':12, 'burning-type':9,
   'long-mission-orchestrator':7, // v1.0.1

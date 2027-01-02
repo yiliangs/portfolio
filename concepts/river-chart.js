@@ -19,6 +19,7 @@ const chartPlacements={
   'synchronisation-to-the-rhino-ecosystem':[8,5],
   'linkage-to-rhino-blocks':[7,4],
   natalie:[10,8],
+  'natalie-ui':[5,5],
   'unit-demising-calculation':[9,8],
   'unit-stack-calculation':[10,9],
   'floor-types':[8,9],

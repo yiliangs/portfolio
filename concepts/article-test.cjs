@@ -41,6 +41,18 @@ async function inspectArticles(page,url){
         const title=article.querySelector('h2');
         const prose=article.querySelector(':scope>p:not(.article-lead)');
         const issues=[];
+        for(const button of article.querySelectorAll('button.article-playback')){
+          const icon=button.querySelector('svg[aria-hidden="true"]');
+          const label=button.getAttribute('aria-label');
+          const rect=box(button);
+          if(!icon||!label||label!==button.title||button.textContent.trim())issues.push('playback label or icon missing');
+          if(rect.width!==44||rect.height!==44)issues.push('playback button size changed for '+label);
+          if(icon){
+            const glyph=box(icon);
+            if(Math.abs(glyph.left+glyph.width/2-rect.left-22)>.5||
+               Math.abs(glyph.top+glyph.height/2-rect.top-22)>.5)issues.push('off-center playback icon for '+label);
+          }
+        }
         const pair=article.querySelector('.usage-pair');
         if(pair){
           const label=pair.querySelector('.figure-number');
@@ -70,10 +82,10 @@ async function inspectArticles(page,url){
             issues.push('extra space after figure marker on '+figure.className);
           }
         }
-        for(const figure of article.querySelectorAll('.pond-crossing,.pond-navigation,.sky-flight,.usage-screen,.project-figure')){
+        for(const figure of article.querySelectorAll('.nu-hero,.nu-stack,.nu-sequence,.pond-crossing,.pond-navigation,.sky-flight,.usage-screen,.project-figure')){
           if(figure.querySelector('.figure-tap'))issues.push('marked passive media on '+figure.className);
         }
-        for(const figure of article.querySelectorAll('.pond-gap,.pond-feed,.motion-live,.sky-sweep,.sign-live,.kr-search,.usage-pair')){
+        for(const figure of article.querySelectorAll('.nu-rail,.nu-studio,.pond-gap,.pond-feed,.motion-live,.sky-sweep,.sign-live,.kr-search,.usage-pair')){
           if(!figure.querySelector('.figure-tap[aria-label="Interactive"]'))issues.push('unmarked demo on '+figure.className);
         }
         if(mast.bottom>credit.top||credit.bottom>box(title).top)issues.push('overlapping header');

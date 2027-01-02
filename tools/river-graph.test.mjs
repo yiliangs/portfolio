@@ -26,13 +26,355 @@ function openIndex(reduceMotion=true,production=false){
   return {window,notes,one,all};
 }
 
+test('Natalie UI preserves the hovered cell and compares the initial stack in both measures',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    one('.river-thumb[data-work="natalie-ui"]').closest('button').click();
+    assert.equal(one('.nu-hero button').getAttribute('aria-label'),'Play');
+    for(const button of all('.nu-hero button,.nu-play,.nu-stack button')){
+      assert.equal(button.textContent.trim(),'');
+      assert.equal(button.title,button.getAttribute('aria-label'));
+      assert.ok(button.querySelector('svg[aria-hidden="true"]'));
+    }
+    one('.nu-hero button').click();
+    assert.equal(one('.nu-hero button').getAttribute('aria-label'),'Stop');
+    assert.ok(one('.nu-hero button svg rect[rx="2"]'));
+    one('.nu-hero button').click();
+    assert.ok(one('.nu-hero button svg path'));
+    assert.equal(one('.nu-stack button').getAttribute('aria-label'),'Replay at ¼ speed');
+    assert.match(one('.nu-brief').textContent,/computational design platform.*one of them, Unit Stacking/s);
+    assert.equal(all('.natalie-story [data-replay]').length,2);
+    assert.ok(one('.nu-prologue + p + .nu-index'));
+    assert.equal(one('.nu-type>div:last-of-type small').textContent,'Data');
+    const preview=one('.nu-preview');
+    const stage=one('.nu-stage');
+    const camera=one('.nu-camera');
+    const dock=one('.nu-dock');
+    const framing=camera.style.transform;
+    const steps=all('.nu-preview [data-stage]');
+    assert.deepEqual(steps.map(b=>b.textContent),['Command bar','01 Program','02 Stacking']);
+    Object.defineProperties(stage,{clientWidth:{value:856},clientHeight:{value:1032}});
+    assert.equal(one('.nu-play').getAttribute('aria-label'),'Play');
+    for(const [i,height] of [0,433,908].entries()){
+      steps[i].click();
+      assert.equal(preview.dataset.step,String(i));
+      assert.equal(steps[i].getAttribute('aria-pressed'),'true');
+      assert.equal(parseFloat(one('.nu-rising').style.height),height);
+      assert.equal(camera.style.transform,framing);
+      assert.equal(parseFloat(dock.style.width),i===0?581:792);
+      assert.equal(dock.style.transform,'');
+    }
+    const realFrame=window.requestAnimationFrame;
+    let render;
+    window.requestAnimationFrame=fn=>{render=fn;return 1};
+    steps[0].click();
+    const start=window.performance.now();
+    one('.nu-play').click();
+    assert.equal(one('.nu-play').getAttribute('aria-label'),'Pause');
+    assert.equal(all('.nu-play svg rect').length,2);
+    const sample=ms=>{
+      render(start+ms);
+      const height=parseFloat(one('.nu-rising').style.height);
+      const width=parseFloat(dock.style.width);
+      assert.equal(camera.style.transform,framing);
+      assert.equal(width,parseFloat(one('.nu-rising').style.width));
+      return {height,width};
+    };
+    for(const ms of [500,5300]){
+      const {height,width}=sample(ms);
+      assert.ok(height>0&&height<433&&width>581&&width<792);
+      assert.ok(Math.abs((width-581)/211-height/433)<.0001);
+    }
+    assert.deepEqual([0,1000,2400,3950,4750,5790,5905,6900].map(ms=>sample(ms).height),
+      [0,433,908,908,433,0,0,433]);
+    one('.nu-play').click();
+    assert.equal(one('.nu-play').getAttribute('aria-label'),'Resume');
+    assert.ok(one('.nu-play svg path'));
+    window.requestAnimationFrame=realFrame;
+    assert.deepEqual(all('.natalie-story > h3').map(el=>el.textContent),[
+      'Keeping the pointer still','Keeping the eye in place',
+      'The geometry of harmony','Keeping two drawings in register'
+    ]);
+    const tools=all('.nu-track button');
+    for(const i of [3,4,3,0,5,2,1]){
+      const from=parseFloat(tools[i].style.left);
+      tools[i].click();
+      const left=parseFloat(tools[i].style.left);
+      assert.ok(left<=from&&from<left+37.5);
+      assert.equal(one('.nu-tool-label').textContent,tools[i].getAttribute('aria-label'));
+      assert.equal(one('.nu-chip svg').getAttribute('viewBox'),'0 0 24 24');
+      assert.ok(one('.nu-rail').classList.contains('nu-inside'));
+      assert.equal(one('.nu-rail').style.getPropertyValue('--at'),String(i));
+      assert.deepEqual(all('.nu-icon').map(el=>el.style.opacity),tools.map((_,j)=>j===i?'0':'1'));
+      assert.equal(all('.nu-slots .lit').length,3);
+    }
+    for(const image of all('.natalie-story image')){
+      const file='.'+new URL(image.getAttribute('href'),window.location.href).pathname;
+      const bytes=readFileSync(file);
+      const scale=file.includes('/macro-')?16:/\/(program|stacking)\.png$/.test(file)?2:4;
+      assert.equal(bytes.readUInt32BE(16),Number(image.getAttribute('width'))*scale);
+      assert.equal(bytes.readUInt32BE(20),Number(image.getAttribute('height'))*scale);
+    }
+    for(const guide of all('.nu-drawing .nu-tools > button')){
+      guide.click();
+      assert.ok(guide.closest('figure').classList.contains('nu-plain'));
+      guide.click();
+      assert.equal(guide.getAttribute('aria-pressed'),'true');
+    }
+    tools[3].focus();
+    assert.equal(one('.nu-tool-label').textContent,'Unit Stacking');
+    tools[3].blur();
+    assert.equal(one('.nu-tool-label').textContent,tools[1].getAttribute('aria-label'));
+    assert.ok(!one('.nu-rail').classList.contains('nu-inside'));
+    const frame=one('.nu-studio iframe');
+    assert.equal(frame.getAttribute('sandbox'),'allow-scripts');
+    assert.ok(frame.src.endsWith('/concepts/natalie-program.html'));
+    const program=readFileSync('.'+new URL(frame.src).pathname,'utf8');
+    assert.ok(program.includes('program-root'));
+    assert.ok(!/stackGenerate|stackSolve|webview/i.test(program));
+    assert.equal(all('.nu-insets .nu-guides rect[width="4"]').length,4);
+    const trace=one('.nu-trace');
+    assert.equal(trace.dataset.route,'across');
+    assert.equal(one('[data-reading]:not([hidden])').dataset.reading,'across');
+    for(const [route,r,count] of [['four',4,15],['eight',8,3],['eleven',11,2]]){
+      one('[data-trace='+route+']').click();
+      assert.equal(trace.dataset.route,route);
+      assert.equal(all('[data-lines='+route+'] rect[rx="'+r+'"]').length,count);
+      assert.equal(one('[data-reading]:not([hidden])').dataset.reading,route);
+    }
+    for(const route of ['across','down','both']){
+      one('[data-trace='+route+']').click();
+      assert.equal(one('[data-trace][aria-pressed=true]').dataset.trace,route);
+    }
+    const tangent=(selector,axis)=>{
+      const rect=one(selector);
+      const value=key=>Number(rect.getAttribute(key));
+      return value(axis)+value(axis==='x'?'width':'height')-value('rx');
+    };
+    assert.equal(tangent('[data-lines=across] rect:last-of-type','y'),402);
+    assert.equal(tangent('[data-lines=down] rect','x'),761);
+    assert.equal(tangent('[data-lines=both] rect','x'),761);
+    assert.equal(tangent('[data-lines=both] rect','y'),402);
+    for(const r of [8,4]){
+      one('[data-slider-radius="'+r+'"]').click();
+      assert.equal(one('[data-cut]:not([hidden]) code').textContent,'765 − '+r+' = '+(765-r)+' px');
+    }
+    // Compare along a 45-degree ray. The gap excludes the frame's own 1px border.
+    const radius=one('.nu-adjust input');
+    assert.equal(one('[data-corner][aria-pressed=true]').textContent,'Count');
+    assert.equal(+radius.value,4);
+    assert.equal(one('.nu-lab .nu-stats b').textContent,'8 px');
+    assert.equal(one('[data-rule=center]').hidden,true);
+    one('[data-rule=equal]').click();
+    assert.equal(all('.nu-lab b')[2].textContent,'4.66 px');
+    one('[data-rule=built]').click();
+    assert.equal(all('.nu-lab b')[2].textContent,'3 px');
+    for(const [i,outer,inner,gap] of [[0,11,8,3],[1,11,4,7],[2,8,5,3]]){
+      all('[data-corner]')[i].click();
+      const readGap=()=>all('.nu-lab b').map(b=>parseFloat(b.textContent));
+      assert.equal(+radius.value,inner);
+      assert.deepEqual(readGap(),[outer,gap,gap+.41]);
+      one('[data-rule=center]').click();
+      assert.equal(+radius.value,inner-1);
+      assert.deepEqual(readGap(),[outer,gap,gap]);
+      one('[data-rule=equal]').click();
+      assert.equal(+radius.value,outer);
+      assert.equal(readGap()[2],gap===3?4.66:10.31);
+      radius.value=inner-.5;
+      radius.dispatchEvent(new window.Event('input'));
+      assert.equal(one('.nu-form [aria-pressed=true]'),null);
+      assert.equal(readGap()[2],gap+.21);
+      one('[data-rule=built]').click();
+      assert.equal(+radius.value,inner);
+    }
+    for(const joint of ['separate','joined']){
+      one('[data-tab-cut='+joint+']').click();
+      assert.equal(one('[data-joint]:not([hidden])').dataset.joint,joint);
+    }
+    assert.deepEqual(all('.nu-tile-label b').map(s=>s.textContent),['R25','R11','R8','R4','R2','3 px']);
+    assert.equal(all('.nu-tiles .nu-guides circle').length,5);
+    assert.equal(all('.nu-tiles .nu-marks image').length,3);
+    assert.deepEqual(all('.nu-index button').map(button=>button.getAttribute('aria-controls')),
+      all('.natalie-story>h3').map(heading=>heading.id));
+    const figures=all('.natalie-story figure');
+    assert.deepEqual(figures.map(f=>f.querySelector('figcaption i').textContent.trim()),
+      Array.from({length:22},(_,i)=>'Fig. '+(i+1)));
+    assert.ok(['nu-vignettes','nu-trace','nu-tangents','nu-radii','nu-centers','nu-lab','nu-tab-cut']
+      .every((name,i)=>figures[9+i].classList.contains(name)));
+    const atlas=one('.nu-vignettes');
+    const tiles=all('.nu-tiles button');
+    const allCorners=one('[data-all-corners]');
+    assert.deepEqual(all('.nu-overview image').map(el=>el.getAttribute('href').split('/').pop()),
+      ['ai-envelope.png','program.png']);
+    assert.equal(one('.nu-overview text,.nu-overview circle,.nu-tiles i'),null);
+    assert.equal(one('.nu-region-dim').getAttribute('mask'),'url(#nu-region-mask)');
+    assert.equal(one('#nu-region-mask use').getAttribute('href'),'#'+one('.nu-callouts').id);
+    assert.equal(all('.nu-grid .nu-shared circle[cx="30"]').length,4);
+    allCorners.click();
+    assert.ok(one('.nu-callouts [data-region=all].nu-current'));
+    allCorners.click();
+    assert.equal(all('.nu-callouts .nu-current').length,0);
+    const bounds=el=>{
+      const [x,y,w,h]=['x','y','width','height'].map(attr=>Number(el.getAttribute(attr)));
+      return {left:x,top:y,right:x+w,bottom:y+h};
+    };
+    const controls=all('.nu-hit [data-site=control] rect').map(bounds);
+    assert.equal(controls.length,15);
+    const regions=all('.nu-callouts [data-region=control] rect').map(bounds);
+    for(const control of controls){
+      for(const x of [control.left,control.right]){
+        assert.ok(regions.some(b=>b.left<x&&b.right>x&&b.top<control.top&&b.bottom>control.bottom));
+      }
+    }
+    assert.deepEqual(all('.nu-hit [data-site=marks] rect').map(el=>Math.min(+el.getAttribute('width'),+el.getAttribute('height'))),Array(8).fill(3));
+    for(const [i,tile] of tiles.entries()){
+      const key=tile.dataset.site;
+      tile.focus();
+      assert.equal(atlas.dataset.active,key);
+      assert.ok(one('.nu-callouts [data-region='+key+'].nu-current'));
+      assert.equal(all('.nu-callouts .nu-current rect').length,[6,4,5,6,3,3][i]);
+      tile.click();
+      tile.blur();
+      assert.equal(tile.getAttribute('aria-pressed'),'true');
+      assert.equal(atlas.dataset.active,key);
+      one('.nu-hit [data-site='+key+']').dispatchEvent(new window.MouseEvent('click',{bubbles:true}));
+      assert.equal(atlas.dataset.active,'');
+    }
+    tiles[2].click();
+    tiles[4].focus();
+    tiles[4].blur();
+    assert.equal(atlas.dataset.active,'frame');
+    tiles[2].dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    assert.equal(atlas.dataset.active,'');
+    assert.equal(all('[data-lines=four] rect[x="173.5"][width="22"][height="22"]').length,5);
+    assert.ok(one('.nu-grid image').getAttribute('href').endsWith('/program-grid.png'));
+    for(const view of ['joint','rows','shared']){
+      one('.nu-grid [data-view-grid="'+view+'"]').click();
+      assert.equal(one('.nu-grid').dataset.grid,view);
+      assert.equal(one('.nu-grid .nu-views [aria-pressed=true]').dataset.viewGrid,view);
+      assert.equal(one('.nu-grid svg').getAttribute('viewBox'),'0 0 792 433');
+    }
+    for(const button of all('.nu-controls button')){
+      button.click();
+      const frame=one('.nu-change:not([hidden])');
+      assert.ok(frame.querySelector('img').src.endsWith('limit'+button.textContent+'.png'));
+      assert.ok(frame.querySelector('image').getAttribute('href').endsWith('delta'+button.textContent+'.png'));
+      assert.ok(one('.nu-controls output').textContent.includes(({28:'32,640',38:'33,430',52:'34,536'})[button.textContent]));
+      assert.ok(one('.nu-controls output').textContent.includes((79*Number(button.textContent)).toLocaleString('en-US')));
+    }
+    const bands=all('.nu-share-strip span');
+    assert.deepEqual(bands.map(el=>el.textContent),['25%','25%','25%','25%']);
+    one('[data-share=units]').click();
+    assert.deepEqual(bands.map(el=>el.textContent),['18%','31%','28%','22%']);
+    assert.deepEqual(bands.map(el=>Math.round(Number(el.style.flexGrow)*439)),[79,138,124,98]);
+    assert.match(one('.nu-shares output').textContent,/79 of 439/);
+    one('[data-share=rows]').click();
+    assert.ok(bands.every(el=>Number(el.style.flexGrow)===.25));
+    assert.deepEqual(all('.nu-pair b').map(n=>n.textContent),['33,430 m²','33,432 m²']);
+    one('.nu-mix button:first-child').click();
+    assert.deepEqual(all('.nu-pair b').map(n=>n.textContent),['439 units','504 units']);
+    assert.deepEqual(all('.nu-mix tbody td:last-child').map(n=>n.textContent),['+89','+30','−40','−14']);
+    assert.ok(one('.nu-engineering .nu-motion'));
+    assert.ok(!one('.nu-engineering').open);
+    one('.nu-engineering summary').click();
+    assert.ok(one('.nu-engineering').open);
+    const slider=one('.nu-motion input');
+    for(const [time,height] of [[0,433],[48,753],[240,908]]){
+      slider.value=time;
+      slider.dispatchEvent(new window.Event('input'));
+      assert.equal(one('.nu-motion output').textContent,time+' ms · '+height+' px');
+    }
+    one('.related button').click();
+    one('.related [data-page="natalie-story"]').click();
+    assert.ok(one('.natalie-story'));
+  }finally{window.close()}
+});
+
+test('Natalie stage selection morphs from the current pose and retimes without a jump',()=>{
+  const {window,one,all}=openIndex(false,true);
+  try{
+    one('.river-thumb[data-work="natalie-ui"]').closest('button').click();
+    const steps=all('.nu-preview [data-stage]');
+    const speed=one('.nu-speed');
+    const play=one('.nu-play');
+    const height=()=>parseFloat(one('.nu-rising').style.height);
+    const rates=[.25,.5,.75,1];
+    const setRate=value=>{
+      speed.value=String(value);
+      speed.dispatchEvent(new window.Event('input'));
+      assert.equal(speed.getAttribute('aria-valuetext'),value+'×');
+      assert.equal(one('.nu-rate-value').textContent,value+'×');
+    };
+    let now=0,render;
+    window.performance.now=()=>now;
+    window.requestAnimationFrame=fn=>{render=fn;return 1};
+    const advance=ms=>{now+=ms;render(now);return height()};
+    assert.equal(speed.type,'range');
+    assert.deepEqual([speed.min,speed.max,speed.step],['0.25','1','0.25']);
+    assert.equal(speed.getAttribute('aria-valuetext'),'1×');
+    assert.equal(all('.nu-rate-stops i').length,rates.length);
+    rates.forEach(setRate);
+    setRate(1);
+    steps[2].click();
+    assert.equal(play.getAttribute('aria-label'),'Play');
+    assert.equal(height(),0);
+    const rising=advance(150);
+    assert.ok(rising>0&&rising<433);
+    assert.equal(play.getAttribute('aria-label'),'Play');
+    steps[0].click();
+    assert.equal(play.getAttribute('aria-label'),'Play');
+    assert.equal(height(),rising);
+    assert.ok(advance(100)<rising);
+    assert.equal(advance(700),0);
+    steps[1].click();
+    assert.equal(advance(800),433);
+    assert.equal(play.getAttribute('aria-label'),'Play');
+    steps[2].click();
+    const mid=advance(75);
+    assert.ok(mid>433&&mid<908);
+    setRate(.5);
+    assert.equal(play.getAttribute('aria-label'),'Play');
+    assert.equal(height(),mid);
+    assert.ok(advance(300)<908);
+    setRate(1);
+    assert.equal(advance(150),908);
+    assert.equal(play.getAttribute('aria-label'),'Play');
+    play.click();
+    assert.equal(play.getAttribute('aria-label'),'Pause');
+    const returning=advance(100);
+    assert.ok(returning>433&&returning<908);
+    setRate(.25);
+    assert.equal(height(),returning);
+    steps[0].click();
+    assert.equal(play.getAttribute('aria-label'),'Play');
+    assert.equal(height(),returning);
+    assert.equal(advance(6000),0);
+    assert.equal(play.getAttribute('aria-label'),'Play');
+    setRate(1);
+    steps[1].click();
+    advance(140);
+    assert.equal(play.getAttribute('aria-label'),'Play');
+    play.click();
+    assert.equal(play.getAttribute('aria-label'),'Pause');
+    assert.equal(advance(250),433);
+    assert.equal(play.getAttribute('aria-label'),'Pause');
+    assert.ok(advance(100)>433);
+    play.click();
+    assert.equal(play.getAttribute('aria-label'),'Resume');
+    steps[2].click();
+    assert.equal(play.getAttribute('aria-label'),'Play');
+    assert.equal(advance(400),908);
+    assert.equal(play.getAttribute('aria-label'),'Play');
+  }finally{window.close()}
+});
+
 test('Rhino worktrees keep the running build when the registry is restored',()=>{
   const {window,one,all}=openIndex(true,true);
   try{
     one('.river-thumb[data-work="rhino-worktree-launcher"]').closest('button').click();
     const slider=one('.rwl-clock input');
     assert.equal(slider.value,'0');
-    assert.equal(one('.rwl-time figcaption .rwl-play').textContent,'Play');
+    assert.equal(one('.rwl-time figcaption .rwl-play').getAttribute('aria-label'),'Play');
     assert.deepEqual(all('.rwl-key span').map(el=>el.textContent),[
       'v1.4 Main branch','v1.5 Worktree 1','v1.6 Worktree 2'
     ]);
@@ -68,6 +410,7 @@ test('Rhino worktrees keep the running build when the registry is restored',()=>
     window.performance.now=()=>now;
     one('.rwl-play').click();
     assert.equal(slider.value,'0');
+    assert.equal(all('.rwl-play svg rect').length,2);
     tick(now=450);
     assert.equal(slider.valueAsNumber,.25);
     tick(now=900);
@@ -75,7 +418,7 @@ test('Rhino worktrees keep the running build when the registry is restored',()=>
     assert.equal(one('.rwl-plot').dataset.step,'0');
     one('.rwl-play').click();
     assert.equal(tick,null);
-    assert.equal(one('.rwl-play').textContent,'Play');
+    assert.equal(one('.rwl-play').getAttribute('aria-label'),'Play');
     now=5000;
     one('.rwl-play').click();
     tick(now=5900);

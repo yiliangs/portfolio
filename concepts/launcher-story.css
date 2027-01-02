@@ -14,15 +14,7 @@
 }
 .rwl-figure .figure-number {font-size:.68em}
 .rwl-figure figcaption>span {padding-right:.4em}
-.rwl-play {
-  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:.55em;
-  min-height:46px;min-width:6.4em;margin-left:auto;background:var(--ink);color:var(--rwl-paper);
-  font:500 clamp(17px,1.65vw,21px)/1 var(--book);
-}
-.rwl-play::before {
-  content:"";width:0;height:0;border-block:.34em solid transparent;border-left:.55em solid;
-}
-.rwl-play.rwl-playing::before {width:.55em;height:.68em;border:0;border-inline:.17em solid;box-sizing:border-box}
+.rwl-play {margin-left:auto;background:var(--ink);color:var(--rwl-paper)}
 .rwl-play:hover {background:var(--rwl-green)}
 .rwl-play:focus-visible {outline:2px solid var(--red)}
 .rwl-options {display:flex;gap:2px}
@@ -143,7 +135,6 @@
 .rwl-desktop figcaption {margin-top:.75em}
 @media(max-width:660px){
   .rwl-figure figcaption {font-size:clamp(20px,5.9vw,26px)}
-  .rwl-play {min-width:5em;min-height:44px;gap:.35em}
   .rwl-key {font-size:clamp(15px,4.25vw,18px)}
   .rwl-key b {display:block;margin:0 auto .15em;font-size:1em}
   .rwl-clock {--lane:82px;--bar:36px;grid-template-columns:64px 1fr;column-gap:7px;padding-inline:0}

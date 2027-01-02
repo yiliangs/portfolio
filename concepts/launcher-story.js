@@ -13,7 +13,7 @@ function mountLauncherStory(article,work){
 
     <figure class="rwl-figure rwl-time" data-interactive>
       <figcaption><i>Fig. 1</i><span>Two launches</span>
-        <button type="button" class="rwl-play">Play</button>
+        <button type="button" class="rwl-play"></button>
       </figcaption>
       <div class="rwl-options" role="group" aria-label="Compare startup methods">
         <button type="button" data-mode="ordinary">Ordinary startup</button>
@@ -131,8 +131,7 @@ function bindLauncherTimeline(figure){
   }
 
   function updatePlayback(){
-    play.textContent=frame!==null?'Pause':slider.valueAsNumber===end?'Replay':'Play';
-    play.classList.toggle('rwl-playing',frame!==null);
+    setPlaybackAction(play,frame!==null?'Pause':slider.valueAsNumber===end?'Replay':'Play');
   }
 
   function pause(){
@@ -175,6 +174,7 @@ function bindLauncherTimeline(figure){
     choose(button.dataset.mode);
   };
   choose(mode);
+  updatePlayback();
   if(!reduced.matches && 'IntersectionObserver' in window){
     observer=new IntersectionObserver(entries=>{
       if(entries.some(entry=>entry.intersectionRatio>=.65))start();
