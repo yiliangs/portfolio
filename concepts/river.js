@@ -682,7 +682,7 @@ const tangentStories={
   'long-mission-orchestrator':{title:'Long Mission <em>Orchestrator</em>'},
   'agent-usage-stat':{title:'How to draw <em>a working day</em>',mount:mountUsageStory},
   'knowledge-ratchet':{title:'I Already Paid <em>for This Bug</em>',mount:mountRatchetStory,by:'Claude Memento &amp; Knowledge Ratchet'},
-  'rhino-worktree-launcher':{title:'Rhino Worktree <em>Launcher</em>'}
+  'rhino-worktree-launcher':{title:'One plug-in, <em>two Rhinos</em>',mount:mountLauncherStory,by:'Rhino Worktree Launcher · Yiliang Shao'}
 };
 
 function pondSeries(piece){

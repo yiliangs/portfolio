@@ -51,6 +51,12 @@ async function inspectArticles(page,url){
           if(article.classList.contains('pond-story')&&innerWidth>=1280&&box(title).height>lineHeight+1){
             issues.push('unexpected desktop title wrap');
           }
+          if(article.classList.contains('launcher-story')){
+            const preview=article.querySelectorAll('.rwl-band>*,.rwl-read span,.rwl-run,.rwl-key span');
+            if(preview.length!==12||[...preview].some(el=>!el.checkVisibility({visibilityProperty:true,opacityProperty:true}))){
+              issues.push('incomplete launcher preview before playback');
+            }
+          }
           for(const heading of article.querySelectorAll(':scope>h3')){
             const number=getComputedStyle(heading,'::before');
             if(parseFloat(number.height)>parseFloat(number.lineHeight)+1)issues.push('stacked section number');

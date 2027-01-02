@@ -26,6 +26,81 @@ function openIndex(reduceMotion=true,production=false){
   return {window,notes,one,all};
 }
 
+test('Rhino worktrees keep the running build when the registry is restored',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    one('.river-thumb[data-work="rhino-worktree-launcher"]').closest('button').click();
+    const slider=one('.rwl-clock input');
+    assert.equal(slider.value,'0');
+    assert.equal(one('.rwl-time figcaption .rwl-play').textContent,'Play');
+    assert.deepEqual(all('.rwl-key span').map(el=>el.textContent),[
+      'v1.4 Main branch','v1.5 Worktree 1','v1.6 Worktree 2'
+    ]);
+    assert.deepEqual(all('.rwl-run.rwl-pending').map(el=>el.textContent),['v1.5','v1.6']);
+    const snapshot=step=>{
+      slider.value=step;
+      slider.dispatchEvent(new window.Event('input'));
+      const version=all('.rwl-band > :not(.rwl-pending)').at(-1)?.textContent??one('.rwl-band').textContent;
+      assert.equal(one('.rwl-reg code').textContent,'C:\\Builds\\'+version+'\\Panelizer.rhp');
+      return [version,...all('.rwl-run:not(.rwl-pending)').map(bar=>bar.textContent)];
+    };
+    assert.deepEqual(snapshot(0),['v1.4']);
+    assert.deepEqual(snapshot(1),['v1.5']);
+    assert.deepEqual(snapshot(2),['v1.5']);
+    assert.equal(all('.rwl-read:not(.rwl-pending)').length,1);
+    assert.deepEqual(snapshot(3),['v1.5','v1.5']);
+    assert.deepEqual(snapshot(4),['v1.4','v1.5']);
+    assert.deepEqual(snapshot(6),['v1.6','v1.5']);
+    assert.deepEqual(snapshot(7),['v1.6','v1.5']);
+    assert.equal(all('.rwl-read:not(.rwl-pending)').length,2);
+    assert.deepEqual(snapshot(8),['v1.6','v1.5','v1.6']);
+    assert.deepEqual(snapshot(9),['v1.4','v1.5','v1.6']);
+    one('[data-mode=ordinary]').click();
+    assert.deepEqual(snapshot(3),['v1.4','v1.4']);
+    assert.deepEqual(snapshot(10),['v1.4','v1.4','v1.4']);
+    one('[data-mode=launcher]').click();
+    assert.deepEqual(snapshot(10),['v1.4','v1.5','v1.6']);
+    // Playback and manual scrubbing use the same fractional position, including after a pause.
+    let tick;
+    window.requestAnimationFrame=callback=>{tick=callback;return 1};
+    window.cancelAnimationFrame=()=>{tick=null};
+    let now=0;
+    window.performance.now=()=>now;
+    one('.rwl-play').click();
+    assert.equal(slider.value,'0');
+    tick(now=450);
+    assert.equal(slider.valueAsNumber,.25);
+    tick(now=900);
+    assert.equal(one('.rwl-plot').style.getPropertyValue('--time'),'0.5');
+    assert.equal(one('.rwl-plot').dataset.step,'0');
+    one('.rwl-play').click();
+    assert.equal(tick,null);
+    assert.equal(one('.rwl-play').textContent,'Play');
+    now=5000;
+    one('.rwl-play').click();
+    tick(now=5900);
+    assert.equal(slider.valueAsNumber,1);
+    assert.equal(one('.rwl-plot').dataset.step,'1');
+    assert.deepEqual(snapshot(7.5),['v1.6','v1.5']);
+    assert.equal(tick,null);
+    assert.equal(slider.valueAsNumber,7.5);
+  }finally{window.close()}
+});
+
+test('The launcher article distinguishes the primary, default and selected worktrees',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    one('.river-thumb[data-work="rhino-worktree-launcher"]').closest('button').click();
+    assert.equal(all('.launcher-story input[type=range]').length,1);
+    const image=one('.launcher-story .rwl-desktop img');
+    assert.match(image.src,/\/assets\/rhino-worktree-launcher\/hero\.png$/);
+    assert.equal(image.closest('a').href,image.src);
+    assert.match(image.alt,/main as PRIMARY and auto-numbering as DEFAULT/);
+    assert.match(image.alt,/cutting-list row offers Set default/);
+    assert.match(one('.rwl-desktop figcaption').textContent,/v1\.3\.0/);
+  }finally{window.close()}
+});
+
 test('Memento and Ratchet share an article and the graph follows the reviewed preview links',()=>{
   const {window,one,all}=openIndex(true,true);
   try{

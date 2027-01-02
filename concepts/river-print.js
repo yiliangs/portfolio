@@ -2,7 +2,7 @@
 const riverCaptions={
   'website-renovation-signpost':'A holding page that redraws itself while you wait.',
   'agent-usage-stat':'How to draw a working day when several agents share the same hour.',
-  'rhino-worktree-launcher':'Opening Rhino on the exact branch I want to test.',
+  'rhino-worktree-launcher':'Running two builds of the same plug-in side by side in Rhino.',
   'knowledge-ratchet':'Claude Memento and Knowledge Ratchet. What if the same bug comes back under a different name?',
   'long-mission-orchestrator':'What has to be decided before I leave an agent to work alone?',
   'prototype-to-massing':'Which part of a tower should inherit a particular façade detail?',
@@ -84,7 +84,7 @@ function planIllustration(slug){
 const riverFigures={
   'burning-type':{crop:[510,464,900,1220]},
   'knowledge-ratchet':{},
-  'rhino-worktree-launcher':{paper:'#16181b'},
+  'rhino-worktree-launcher':{paper:'#f4f5f7'},
   'agent-usage-stat':{preview:'dial.svg',paper:'#152726',round:true,large:true},
   'long-mission-orchestrator':{inset:2},
   'flywheel':{crop:[0,211,956,796],inset:12},
