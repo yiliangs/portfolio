@@ -7,7 +7,7 @@
   --book:Garamond,"Times New Roman",serif;
   --pad:clamp(24px,4.25vw,96px);
   --top:max(24px,5svh);
-  --caption:italic clamp(19px,1.85vw,39px)/1.06 var(--book);
+  --caption:italic clamp(19px,1.85vw,30px)/1.06 var(--book);
   --minor:400 clamp(17px,1.5vw,22px)/1.15 var(--book);
 }
 /* Only the river and sky occupy a single viewport. Let the browser
@@ -104,7 +104,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
   --dot-size:max(4px,.21em);--dot-step:max(6px,.31em);--dot-gap:max(4px,.16em);
   --gutter:calc(var(--axis) + 1px + var(--dot-gap) + var(--slots) * var(--dot-step) + .27em);
   position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--rows),auto);
-  font:400 clamp(20px,min(2.1vw,3.5svh),46px)/1.08 var(--display)
+  font:400 clamp(20px,min(2.1vw,3.5svh),34px)/1.08 var(--display)
 }
 .river-timeline section>button {
   grid-template-columns:var(--gutter) auto 1fr;align-items:center;font:inherit;
@@ -253,7 +253,7 @@ button.index-label:is(:hover,:focus-visible) {text-decoration:underline}
   display:grid;grid-template-columns:3em 1fr auto;align-items:baseline;gap:.35em;
   padding:1em 0;border-top:1px solid #d6d5cd;
 }
-.architecture-archive span {font:400 clamp(21px,1.8vw,34px)/1.1 var(--display);text-wrap:pretty}
+.architecture-archive span {font:400 clamp(21px,1.8vw,29px)/1.1 var(--display);text-wrap:pretty}
 .architecture-archive :is(i,time) {color:var(--accent)}
 .architecture-archive a time {font:var(--minor);letter-spacing:normal;text-transform:none}
 .architecture-archive a svg {width:.8em;height:.8em;transform:rotate(-45deg)}
@@ -338,11 +338,11 @@ button.index-label:is(:hover,:focus-visible) {text-decoration:underline}
 .river-note i {display:block;font:var(--minor);margin-bottom:.7em;color:var(--accent)}
 .river-grid .river-entries {grid-area:1/2/3/3;margin:0;width:auto}
 .river-grid section {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.7svh 1.85vw}
-.river-grid h3 {grid-column:1/-1;font:400 clamp(28px,3vw,64px)/1 var(--display);letter-spacing:-.04em;margin:0}
+.river-grid h3 {grid-column:1/-1;font:400 clamp(28px,3vw,48px)/1 var(--display);letter-spacing:-.04em;margin:0}
 .river-grid section+section {margin-top:8svh}
 .river-grid .river-entries section>button {
   grid-template-columns:1fr auto;align-content:start;gap:.4em .5em;color:var(--ink);padding:0;
-  font:400 clamp(19px,1.65vw,38px)/1.02 var(--display);letter-spacing:-.022em;
+  font:400 clamp(19px,1.65vw,27px)/1.02 var(--display);letter-spacing:-.022em;
 }
 .river-grid button time {grid-area:2/2;color:var(--accent);font-size:max(14px,.68em)}
 .river-grid .river-title {text-wrap:pretty;overflow-wrap:anywhere}
@@ -367,7 +367,7 @@ button.index-label:is(:hover,:focus-visible) {text-decoration:underline}
     .river-entries {grid-area:2/1/3/-1;margin:3svh 0 4svh}
     .river-next {grid-area:3/1}
     .single-row .river-thumb {aspect-ratio:1.4;max-height:39svh}
-    .single-row>button {font-size:clamp(22px,2.15vw,44px)}
+    .single-row>button {font-size:clamp(22px,2.15vw,35px)}
     .single-row em {font-size:.8em}
   }
 }

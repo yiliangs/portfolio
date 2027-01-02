@@ -14,14 +14,14 @@
 .chart-caption {grid-area:2/1;width:88%;align-self:center;padding:4svh 0}
 .chart-caption .graph-figure {margin:0 0 1.2svh -.12em;width:clamp(68px,8vw,160px);color:var(--red)}
 .chart-credit,.chart-key {font:var(--minor);color:var(--accent)}
-.chart-read {display:block;margin:.38em 0 .42em;text-align:left;font:400 clamp(28px,2.8vw,65px)/1 var(--display);letter-spacing:-.035em;text-wrap:balance}
+.chart-read {display:block;margin:.38em 0 .42em;text-align:left;font:400 clamp(28px,2.8vw,45px)/1 var(--display);letter-spacing:-.035em;text-wrap:balance}
 .chart-read svg {display:inline-block;width:.59em;height:.59em;vertical-align:baseline;transform:rotate(-45deg);margin-left:.15em}
 .chart-read:is(:hover,:focus-visible) {color:var(--red)}
 .chart-caption p {font:var(--caption);line-height:1.13;letter-spacing:-.015em;max-width:15em;text-wrap:pretty}
 .chart-field {
   grid-area:1/2/4/3;position:relative;height:max(520px,76svh);
   --side:clamp(114px,9.5vw,205px);--foot:clamp(88px,11svh,144px);
-  --axis-font:clamp(21px,1.83vw,40px);
+  --axis-font:clamp(21px,1.83vw,30px);
 }
 .chart-plot {
   position:absolute;inset:1% 0 var(--foot) var(--side);
@@ -52,7 +52,7 @@
   position:absolute;z-index:5;width:min(100%,11em);padding:.38em 0;
   background:var(--bg);border-block:1px solid var(--ink);
   box-shadow:0 5px 19px #29282120,0 0 0 5px var(--bg);
-  font:400 clamp(18px,1.54vw,32px)/1.1 var(--book);
+  font:400 clamp(18px,1.54vw,25px)/1.1 var(--book);
 }
 .menu-x {bottom:0;left:50%;transform:translateX(-50%)}
 .menu-y {left:0;top:50%;transform:translateY(-50%)}
