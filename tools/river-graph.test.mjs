@@ -631,6 +631,43 @@ test('Knowledge Ratchet carries the fix into later sessions, retrieves it by sym
   }finally{window.close()}
 });
 
+test('Long Mission follows the overnight roles and carries feedback into the next assignment',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    const entry=one('.river-thumb[data-work="long-mission-orchestrator"]').closest('button');
+    assert.equal(entry.querySelector('time').dateTime,'2026-06');
+    assert.match(entry.querySelector('img').src,/long-mission-orchestrator\/role-diagram\.png$/);
+    entry.click();
+    function choose(id,index){
+      const figure=one(`[data-figure="${id}"]`);
+      const button=figure.querySelectorAll('button')[index];
+      button.click();
+      assert.equal(button.getAttribute('aria-pressed'),'true');
+      assert.equal(figure.querySelectorAll('.mission-panel:not([hidden])').length,1);
+      return figure.querySelector('.mission-panel:not([hidden])');
+    }
+    const chart=one('[data-figure="night"]');
+    assert.match(chart.querySelector('.night-grill').textContent,/Me ↔ Orchestrator/);
+    assert.match(one('.mission-story a[href*="grill-me"]').textContent,/Matt Pocock/);
+    assert.equal(chart.querySelectorAll('.night-tasks .maker').length,3);
+    assert.equal(chart.querySelectorAll('.night-tasks .reviewer').length,3);
+    assert.match(choose('night',0).textContent,/Passed/);
+    assert.match(choose('night',1).textContent,/Fixed on retry/);
+    assert.match(choose('night',2).textContent,/Needs me/);
+    assert.equal(choose('plan',0).querySelectorAll('.active').length,2);
+    const critic=choose('readers',2);
+    assert.equal(critic.querySelectorAll('.success').length,72);
+    assert.equal(critic.querySelectorAll('.timeout').length,20);
+    assert.match(critic.textContent,/Blocker/);
+    assert.match(choose('learning',3).textContent,/full bibliography/);
+    assert.match(choose('loops',2).textContent,/My approval/);
+    assert.equal(all('.mission-options [aria-pressed="true"]').length,5);
+    assert.match(one('.mission-amendment small').textContent,/December 2026/);
+    one('.mission-story .back').click();
+    assert.ok(one('.river-thumb[data-work="long-mission-orchestrator"]'));
+  }finally{window.close()}
+});
+
 test('Agent Usage Stat isolates one session without changing the comparison day',()=>{
   const {window,one,all}=openIndex(true,true);
   try{

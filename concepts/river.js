@@ -1145,7 +1145,7 @@ const tangentStories={
   'river-sky':{title:'The river that <em>became a cloud</em>',mount:mountSkyStory},
   'burning-type':{title:'The fine print <em>caught fire</em>',mount:mountBurningStory},
   'website-renovation-signpost':{title:'The bright end <em>of the line</em>',mount:mountSignpost},
-  'long-mission-orchestrator':{title:'Long Mission <em>Orchestrator</em>'},
+  'long-mission-orchestrator':{title:'Long Mission <em>Orchestrator</em>',mount:mountMissionStory,by:'Yiliang Shao'},
   'agent-usage-stat':{title:'How to draw <em>a working day</em>',mount:mountUsageStory},
   'knowledge-ratchet':{title:'I Already Paid <em>for This Bug</em>',mount:mountRatchetStory,by:'Claude Memento &amp; Knowledge Ratchet'},
   'rhino-worktree-launcher':{title:'One plug-in, <em>two Rhinos</em>',mount:mountLauncherStory,by:'Rhino Worktree Launcher · Yiliang Shao'}
@@ -1187,7 +1187,7 @@ const indexMonths={
   'natalie-ui':7, // Unit Stack frame and bar transitions, July 2026
   flywheel:12,'additive-effect':4,
   swimming:9, 'koi-pond':12, 'river-sky':12, 'burning-type':9,
-  'long-mission-orchestrator':7, // v1.0.1
+  'long-mission-orchestrator':6, // June harness design
   'website-renovation-signpost':1,
   'rhino-worktree-launcher':8, // v1.0
   'agent-usage-stat':8, // Pattern view, August 31, 2026 (ea15c8d)

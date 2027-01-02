@@ -97,9 +97,9 @@ const collection = {
       "kind": "Tooling",
       "year": 2026,
       "by": "Designer and sole developer",
-      "image": "hero.png",
-      "alt": "The repository as the README draws it: one owning surface per mechanic, and scripts that outlive the agent.",
-      "text": "A mission runtime for long unattended work. It loads a constitution and a repository contract, grills the goal until done is defined, plans the smallest sufficient task graph, sends fresh critics at that plan, and freezes it. Execution walks the dependencies, closes each claim against a witness that can actually observe it, and commits recovery state as work closes. Merge and waiver authority stays with the human.",
+      "image": "role-diagram.png",
+      "alt": "The June role chart follows one goal through planning, three pairs of workers and critics, a final audit and the corrections that inform the next mission.",
+      "text": "I built a harness for overnight work in Claude Code. In June I tried using my morning edits to decide what the next agent should check before handing work back to me.",
       "url": "https://github.com/yiliangs/long-mission-orchestrator"
     },
     {

@@ -4,7 +4,7 @@ const riverCaptions={
   'agent-usage-stat':'How to draw a working day when several agents share the same hour.',
   'rhino-worktree-launcher':'Running two builds of the same plug-in side by side in Rhino.',
   'knowledge-ratchet':'Claude Memento and Knowledge Ratchet. What if the same bug comes back under a different name?',
-  'long-mission-orchestrator':'What has to be decided before I leave an agent to work alone?',
+  'long-mission-orchestrator':'What can an overnight coding agent learn from the edits I make over breakfast?',
   'prototype-to-massing':'Which part of a tower should inherit a particular façade detail?',
   'floor-types':'How few floor plans can fit 814 apartments into 55 stories?',
   'timber-stm':'Following the path of a load through a timber frame.',
