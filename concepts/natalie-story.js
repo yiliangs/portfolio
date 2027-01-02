@@ -1,5 +1,6 @@
 const natalieStory={
-  id:'natalie-story',slug:'natalie-ui',group:3,year:2026,image:'program.png',
+  id:'natalie-story',slug:'natalie-ui',group:0,kind:'Interface design',year:2026,image:'program.png',
+  by:'Natalie’s new UI · Yiliang Shao',
   name:'From toolbar to tower',caption:'A close look at Natalie’s new interface, from the shared command bar in Rhino to one of its tools, Unit Stacking.'
 };
 

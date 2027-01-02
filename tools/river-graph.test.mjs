@@ -26,6 +26,36 @@ function openIndex(reduceMotion=true,production=false){
   return {window,notes,one,all};
 }
 
+test('Natalie UI belongs to Practice and its original link returns there',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    const go=route=>{
+      window.history.replaceState(null,'','#river/'+route);
+      window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+    };
+    const tile='.river-thumb[data-work="natalie-ui"]';
+    assert.equal(all(tile).length,1);
+    assert.equal(one(tile).closest('section').querySelector('h3 button').dataset.page,'group0');
+    go('tangents');
+    assert.equal(one(tile),null);
+    go('practice');
+    one(tile).closest('button').click();
+    assert.equal(window.location.hash,'#river/practice/natalie-ui');
+    assert.ok(one('article.project.natalie-story'));
+    assert.equal(one('.river-credit i').textContent,'Interface design');
+    assert.match(one('.article-heading .by').textContent,/Natalie’s new UI/);
+    go('tangents/natalie-ui');
+    assert.equal(window.location.hash,'#river/practice/natalie-ui');
+    one('article .back').click();
+    assert.equal(window.location.hash,'#river/practice');
+    assert.ok(one(tile));
+    go('index/natalie-ui');
+    assert.equal(window.location.hash,'#river/index/natalie-ui');
+    one('article .back').click();
+    assert.equal(window.location.hash,'#river/index');
+  }finally{window.close()}
+});
+
 test('Natalie UI preserves the hovered cell and compares the initial stack in both measures',()=>{
   const {window,one,all}=openIndex(true,true);
   try{

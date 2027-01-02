@@ -116,8 +116,8 @@ article>:is(.article-lead,.pond-callout)::after {
   position:relative;font:400 clamp(32px,3.65vw,46px)/1.08 var(--display);
   letter-spacing:-.035em;text-wrap:balance;margin:1.5em auto .6em;width:var(--article-measure);
 }
-.tangent>h3 {counter-increment:chapter}
-.tangent>h3::before {
+:is(.tangent,.natalie-story)>h3 {counter-increment:chapter}
+:is(.tangent,.natalie-story)>h3::before {
   content:counter(chapter,decimal-leading-zero);position:absolute;right:calc(100% + 1.3em);
   top:.7em;font:italic .5em/1 var(--book);letter-spacing:-.02em;color:var(--red);
   white-space:nowrap;font-variant-numeric:tabular-nums;
@@ -157,8 +157,8 @@ article>:is(.article-lead,.pond-callout)::after {
 .article-notes h4 {margin:0;font:italic 24px var(--book)}
 .article-notes p {font:var(--caption-type);letter-spacing:normal;line-height:1.45;margin:.8em 0}
 @media(max-width:895px){
-  .tangent>h3 {display:flex;align-items:baseline;gap:.4em}
-  .tangent>h3::before {position:static;flex:none}
+  :is(.tangent,.natalie-story)>h3 {display:flex;align-items:baseline;gap:.4em}
+  :is(.tangent,.natalie-story)>h3::before {position:static;flex:none}
 }
 @media(max-width:740px){
   .article-heading {display:block}

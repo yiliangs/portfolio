@@ -4,7 +4,10 @@ function river(signal){
   const stories=[motionStory,pondStory,skyStory,burningStory,natalieStory];
   const training=bySlug('building-graph-neural-network');
   const paper=bySlug('prototype-to-massing');
-  const entries=group=>group===pondStory.group?[...stories,...byGroup(group)]:byGroup(group).filter(w=>w!==training);
+  const entries=group=>[
+    ...stories.filter(story=>story.group===group),
+    ...byGroup(group).filter(work=>work!==training)
+  ];
   const entry=id=>stories.find(s=>s.id===id)||works[id];
   const findWork=slug=>stories.find(s=>s.slug===slug)||bySlug(slug);
   const graphSelections=new Map();
@@ -312,6 +315,11 @@ function river(signal){
     }
     if(showChart&&parts[0]==='graph'){
       parts=routes.includes(parts[1])?parts.slice(1):['index',...parts.slice(1)];
+      history.replaceState(history.state,'','#river/'+parts.join('/'));
+    }
+    // Keep the original article link without changing return links from the Index.
+    if(parts[0]==='tangents'&&parts[1]===natalieStory.slug){
+      parts=[routes[natalieStory.group],natalieStory.slug];
       history.replaceState(history.state,'','#river/'+parts.join('/'));
     }
     if(parts[1]===training.slug){
@@ -1012,7 +1020,7 @@ function articleKind(piece){
 
 // Italics mark emphasis. The available width determines where a title wraps.
 const tangentStories={
-  'natalie-ui':{title:'From toolbar <em>to tower</em>',mount:mountNatalieStory,by:'Natalie’s new UI · Yiliang Shao'},
+  'natalie-ui':{title:'From toolbar <em>to tower</em>',mount:mountNatalieStory},
   bitflip:{title:'<em>BITFLIP</em>'},
   flywheel:{title:'<em>Flywheel</em>'},
   swimming:{title:'The koi that <em>missed lunch</em>',mount:mountMotionStory},
