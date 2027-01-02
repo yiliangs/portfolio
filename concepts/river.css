@@ -100,6 +100,24 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-title {position:relative;transform-origin:0 80%;transition:transform .3s}
 .river-entries button.selected {color:var(--ink)}
 .river-entries button.selected .river-title {transform:skewX(-10deg)}
+.architecture-archive {
+  margin-top:8svh;border-top:1px solid #b8b7ad;padding-top:1.2em;
+  font:var(--minor);color:var(--ink);width:100%;
+}
+.river-spread .architecture-archive h3 {
+  display:flex;align-items:baseline;justify-content:space-between;gap:.5em;
+  font:var(--minor);letter-spacing:normal;margin:0 0 1em;
+}
+.architecture-archive a {
+  display:grid;grid-template-columns:3em 1fr auto;align-items:baseline;gap:.35em;
+  padding:1em 0;border-top:1px solid #d6d5cd;
+}
+.architecture-archive span {font:400 clamp(21px,1.8vw,34px)/1.1 var(--display);text-wrap:pretty}
+.architecture-archive :is(i,time) {color:var(--accent)}
+.architecture-archive a time {font:var(--minor);letter-spacing:normal;text-transform:none}
+.architecture-archive a svg {width:.8em;height:.8em;transform:rotate(-45deg)}
+.architecture-archive a:is(:hover,:focus-visible) span {color:#a43826}
+.river-chart .architecture-archive {grid-column:1/-1;order:4;max-width:48em}
 .river-next {position:relative;margin-top:auto;font:var(--minor);padding:.4em 0}
 .river-next svg,.river-entries h3 svg {transition:transform .25s}
 .river-next:hover svg,.river-entries h3 button:hover svg {transform:translateX(.3em)}
@@ -185,7 +203,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
   grid-template-columns:1fr auto;align-content:start;gap:.4em .5em;color:var(--ink);padding:0;
   font:400 clamp(19px,1.65vw,38px)/1.02 var(--display);letter-spacing:-.022em;
 }
-.river-grid time {grid-area:2/2;color:var(--accent);font-size:max(14px,.68em)}
+.river-grid button time {grid-area:2/2;color:var(--accent);font-size:max(14px,.68em)}
 .river-grid .river-title {text-wrap:pretty;overflow-wrap:anywhere}
 .river-grid .river-next {grid-area:2/1}
 .river-thumb {display:block;position:relative;overflow:hidden;grid-column:1/-1;width:100%;aspect-ratio:1.6;background:#e4e2da}
@@ -233,6 +251,9 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 }
 .river-thumb[data-work="koi-pond"] img {image-rendering:pixelated;object-fit:contain;background:#21211e}
 .river-thumb[data-work="swimming"] img {object-fit:contain;background:#21221f;object-view-box:inset(16%)}
+.river-thumb[data-work="stackmix"] img {object-fit:contain;background:#f0eee4}
+.river-thumb[data-work="rhino-agent-harness"] img {object-fit:contain;background:#21302c}
+.river-thumb[data-work="knowledge-ratchet"] img {object-fit:contain;background:#252c2b}
 .river-thumb[data-work="natalie"] img {object-fit:contain;background:#989ea5}
 .river-thumb[data-work="burning-type"] img {object-fit:contain;background:#e9e3d6}
 .river-thumb[data-work="agent-usage-stat"] {background:#152726}
@@ -252,7 +273,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 @media(max-width:740px) {
   .river-grid section {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
   .river-grid .river-entries section>button {grid-template-columns:1fr;gap:.22em;font-size:clamp(18px,4.8vw,25px)}
-  .river-grid time {grid-area:3/1}
+  .river-grid button time {grid-area:3/1}
   .river-grid section:not(.single-row)>button {grid-template-rows:auto 1fr auto;align-items:start}
   .river-grid .river-thumb {aspect-ratio:1.32;margin-bottom:.25em}
   .river-grid .single-row>button:first-child {grid-column:1/-1;grid-template-columns:1fr auto}

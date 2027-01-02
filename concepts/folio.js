@@ -109,7 +109,8 @@ const works=order.map((slug,id)=>{
   }
   return w;
 });
-const bySlug=slug=>works.find(w=>w.slug===slug);
+const workSlug=slug=>slug==='claude-memento'?'knowledge-ratchet':slug;
+const bySlug=slug=>works.find(w=>w.slug===workSlug(slug));
 function link(a,b){
   bySlug(a).related.add(bySlug(b));
   bySlug(b).related.add(bySlug(a));
@@ -117,6 +118,7 @@ function link(a,b){
 for(const [a,list] of Object.entries(collection.links))for(const b of list) link(a,b);
 for(const w of works)if(w.link)link(w.slug,w.link);
 for(const [a,b] of [
+ ['rhino-agent-harness','rhino-worktree-launcher'],['stackmix','natalie'],
  ['notra','timber-stm'],['floorcheck','resibench'],['floorcheck','room-layout-solver'],
  ['the-paved-world','long-mission-orchestrator'],['the-eyeball-line','agent-usage-stat'],
  ['everything-was-a-cache','the-paved-world'],['the-paved-world','resibench'],
@@ -148,7 +150,7 @@ function render() {
     }
     const work=bySlug(slug);
     const section={writing:'research',tooling:'practice'};
-    const route=work?typeNames[work.group].toLowerCase()+'/'+slug:
+    const route=work?typeNames[work.group].toLowerCase()+'/'+work.slug:
       Object.hasOwn(section,slug)?section[slug]:'';
     history.replaceState(history.state,'','#river'+(route?'/'+route:''));
   }

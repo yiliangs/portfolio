@@ -2,6 +2,11 @@
 // They describe the work on display, never the author's time or effort.
 // Horizontal: consequences of a wrong result. Vertical: role of computation.
 const chartPlacements={
+  'additive-effect':[3,3],
+  'rhino-agent-harness':[7,7],
+  stackmix:[9,9],
+  bitflip:[1,3],
+  flywheel:[6,6],
   'canti-lever-house':[5,2],
   'timber-stm':[6,7],
   notra:[5,4],
@@ -41,7 +46,7 @@ function mountRiverChart(leaf,items,group,old,state){
   for(const [slug,name] of Object.entries({
     'canti-lever-house':'Lever House','prototype-to-massing':'Prototype','timber-stm':'Statics',
     'residential-program-responsive-facade-layout':'Façade','unit-demising-calculation':'Demising',
-    'rhino-worktree-launcher':'Launcher','knowledge-ratchet':'Ratchet',
+    'rhino-worktree-launcher':'Launcher','knowledge-ratchet':'Agent memory',
     'everything-was-a-cache':'Cache','the-paved-world':'Paved World','the-eyeball-line':'Eyeball Line'
   }))names.set(slug,name);
   const compactNames={
@@ -110,7 +115,7 @@ function mountRiverChart(leaf,items,group,old,state){
       <p>Stakes and Computation are editorial estimates. What depends on the result? How much of the work happens in code?</p>
       <p>Date tracks when the work was made. Connections counts direct links across the portfolio.</p>
       <p>Pictures move apart where they overlap. Red ticks mark the selected work’s exact values. Pale thumbnails belong to other sections.</p>
-    </details>`;
+    </details>${group<0?architectureArchive():''}`;
   leaf.append(sheet);
   const plot=sheet.querySelector('.chart-plot');
   const scroller=plot.querySelector('.chart-scroll');

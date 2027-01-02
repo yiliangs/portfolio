@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="640" viewBox="0 0 1080 640">
+  <defs>
+    <g id="floor" stroke="#f0eee4" stroke-width="2">
+      <path fill="#b3462b" d="M0 0l130 40v17L0 17z"/>
+      <path fill="#813622" d="M130 40l92-48V9l-92 48z"/>
+      <path fill="#eec6a1" d="M0 0l91-48 131 40-92 48z"/>
+      <path fill="none" d="M45 14v17M92 29v17M176 16v17"/>
+    </g>
+    <g id="pair">
+      <use href="#floor"/><use href="#floor" y="-17"/>
+    </g>
+    <g id="row" stroke="#f0eee4" stroke-width="2">
+      <path fill="#b3462b" d="M0 0h107v23H0z"/>
+      <path fill="#d89063" d="M107 0h89v23h-89z"/>
+      <path fill="#813622" d="M196 0h78v23h-78z"/>
+    </g>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#beb9aa"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="640" fill="#f0eee4"/>
+  <rect width="1080" height="640" fill="url(#dots)"/>
+  <path d="M240 164V74M240 134H840M840 164V74M540 134V185M351 336H713" stroke="#68655d" stroke-width="2" stroke-dasharray="6 6"/>
+  <g transform="translate(129 438)">
+    <use href="#pair"/><use href="#pair" y="-34"/><use href="#pair" y="-68"/>
+    <use href="#pair" y="-102"/><use href="#pair" y="-136"/><use href="#pair" y="-170"/>
+  </g>
+  <g transform="translate(702 179)">
+    <rect width="276" height="318" fill="#f0eee4" stroke="#34332e" stroke-width="2"/>
+    <path stroke="#34332e" stroke-width="2" d="M0 30H276"/>
+    <g fill="#34332e"><circle cx="15" cy="15" r="4"/><circle cx="29" cy="15" r="4"/><circle cx="43" cy="15" r="4"/></g>
+    <g transform="translate(13 41) scale(.91)">
+      <use href="#row"/><use href="#row" y="24"/><use href="#row" y="48"/><use href="#row" y="72"/>
+      <g transform="translate(274 96) scale(-1 1)">
+        <use href="#row"/><use href="#row" y="24"/><use href="#row" y="48"/><use href="#row" y="72"/>
+      </g>
+      <use href="#row" y="192"/><use href="#row" y="216"/><use href="#row" y="240"/><use href="#row" y="264"/>
+    </g>
+  </g>
+  <g fill="#262923" text-anchor="middle" font-family="Georgia,serif" font-size="43">
+    <text x="240" y="570">Rhino</text><text x="840" y="570">StackMix</text>
+    <text x="540" y="93" font-style="italic">NatSolve</text>
+    <circle cx="540" cy="336" r="95"/>
+    <g fill="#f0eee4" font-size="32"><text x="540" y="328">Apartment</text><text x="540" y="365">mix</text></g>
+  </g>
+  <g fill="#33352d"><circle cx="240" cy="134" r="6"/><circle cx="840" cy="134" r="6"/></g>
+</svg>

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
+import {projects} from '../concepts/projects.mjs';
 import {pslProjects} from '../concepts/psl.mjs';
 
 function openIndex(reduceMotion=true,production=false){
@@ -24,6 +25,164 @@ function openIndex(reduceMotion=true,production=false){
   const all=selector=>[...document.querySelectorAll(selector)];
   return {window,notes,one,all};
 }
+
+test('Memento and Ratchet share an article and the graph follows the reviewed preview links',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    assert.equal(one('[data-work="claude-memento"]'),null);
+    const entry=one('[data-work="knowledge-ratchet"]').closest('button');
+    assert.equal(entry.querySelector('.river-title').textContent,'I Already Paid for This Bug');
+    window.history.replaceState(null,'','#river/tangents/claude-memento');
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+    assert.equal(window.location.hash,'#river/tangents/knowledge-ratchet');
+    assert.ok(one('article a[href$="/claude-memento"]'));
+    assert.ok(one('article a[href$="/knowledge-ratchet-mcp-public"]'));
+    assert.deepEqual(all('.kr-figure figcaption i').map(i=>i.textContent),
+      ['Fig. 1','Fig. 2','Fig. 3','Fig. 4','Fig. 5']);
+    assert.equal(all('.kr-figure')[1],one('.mm-graph'));
+    assert.deepEqual(all('.mm-level').map(el=>el.querySelector('.mm-heading span').textContent),['01','02','03']);
+    assert.equal(one('.mm-terms [aria-pressed=true]').textContent,'render cache');
+    assert.deepEqual(all('.mm-results code').map(el=>el.textContent),['memory/1','preview/1']);
+    assert.match(one('[data-lesson=memory] span').textContent,/device limit/);
+    assert.match(one('[data-lesson=preview] span').textContent,/Changing the seed/);
+    const checkSelection=id=>{
+      assert.deepEqual(all('.mm-row [aria-pressed=true]').map(b=>b.dataset.lesson),[id]);
+      assert.equal(one('.mm-sheet-head span').textContent,id+'/1');
+      assert.equal(one('.mm-counter').textContent,'1 of 10 opened');
+    };
+    checkSelection('preview');
+    const sections=['Observation','Diagnosis','Fix','Verification'];
+    assert.equal(one('.mm-page ol'),null);
+    assert.deepEqual(all('.mm-page dt').map(el=>el.textContent),sections);
+    const excerpts=all('.mm-page dd').map(el=>el.textContent);
+    assert.equal(excerpts[0],'Changing the seed left the preview unchanged…');
+    assert.equal(excerpts[2],'Include the seed in the render cache key…');
+    assert.ok(excerpts[3].endsWith('.'));
+    one('.mm-expand').click();
+    assert.match(one('.mm-page dd').textContent,/hard reload/);
+    assert.doesNotMatch(one('.mm-page dl').textContent,/…/);
+    one('.mm-expand').click();
+    assert.deepEqual(all('.mm-page dd').map(el=>el.textContent),excerpts);
+    assert.equal(one('.mm-check').open,false);
+    one('.mm-check summary').click();
+    assert.equal(one('.mm-check').open,true);
+    assert.match(one('.mm-check').textContent,/sampler/);
+    assert.match(one('.mm-page').textContent,/seed in the render cache key/);
+    assert.equal(one('.mm-counter').textContent,'1 of 10 opened');
+    one('[data-lesson=memory]').click();
+    assert.equal(one('.mm-check').open,false);
+    assert.doesNotMatch(one('.mm-page').textContent,/sampler/);
+    one('[data-lesson=memory]').click();
+    assert.equal(one('.mm-counter').textContent,'2 of 10 opened');
+    assert.match(one('.mm-page').textContent,/Evict old frames/);
+    one('.mm-graph').scrollIntoView=()=>{};
+    one('[data-example=solver]').click();
+    assert.equal(one('.mm-counter').textContent,'1 of 10 opened');
+    assert.match(one('.mm-path-name').textContent,/render cache → Stale preview → Wrong avatar → Outdated solver result/);
+    const mode=one('.mm-index select');
+    const outcomes={
+      direct:['memory','preview'],keywords:['memory','preview','tiles'],
+      one:['memory','preview','avatar'],two:['memory','preview','avatar','solver','logout']
+    };
+    for(const [method,ids] of Object.entries(outcomes)){
+      mode.value=method;
+      mode.dispatchEvent(new window.Event('change'));
+      assert.deepEqual(all('[data-lesson]').map(b=>b.dataset.lesson),ids);
+      checkSelection({direct:'preview',keywords:'preview',one:'avatar',two:'solver'}[method]);
+    }
+    one('[data-lesson=preview]').click();
+    assert.match(one('.mm-page').textContent,/seed in the render cache key/);
+    for(const id of ['avatar','solver']){
+      one(`[data-lesson="${id}"]`).click();
+      const keyCount=()=>new Set(all('.mm-pair code').map(c=>c.textContent)).size;
+      assert.equal(keyCount(),1);
+      one('.mm-key input').click();
+      assert.equal(keyCount(),2);
+    }
+    one('[data-lesson=logout]').click();
+    assert.match(one('.mm-page').textContent,/clear the client profile/i);
+    assert.equal(one('.mm-key'),null);
+    all('.mm-terms button')[1].click();
+    checkSelection('webhook');
+    one('[data-example=webhook]').click();
+    assert.match(one('.mm-path-name').textContent,/Duplicate export → Repeated debit → Repeated notification/);
+    all('.mm-terms button')[2].click();
+    assert.deepEqual(all('[data-lesson]').map(b=>b.dataset.lesson),['tiles','memory']);
+    checkSelection('tiles');
+  }finally{window.close()}
+});
+
+test('Knowledge Ratchet carries the fix into later sessions, retrieves it by symptom and compares synced files',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    one('.river-thumb[data-work="knowledge-ratchet"]').closest('button').click();
+    assert.equal(one('article h2').textContent,'I Already Paid for This Bug');
+    assert.deepEqual(all('.kr-sessions button').map(b=>b.textContent),['Never','After session 1']);
+    assert.equal(one('.kr-sessions [aria-pressed=true]').dataset.after,'1');
+    for(const after of [0,1]){
+      const control=one(`.kr-sessions [data-after="${after}"]`);
+      control.click();
+      assert.deepEqual(all('.kr-sessions [aria-pressed=true]'),[control]);
+      const rows=all('.kr-trails li');
+      assert.equal(rows.length,4);
+      for(const [i,row] of rows.entries()){
+        assert.equal(!!row.querySelector('.kr-lesson'),i+1===after);
+        assert.equal(row.classList.contains('kr-reuse'),after>0&&i+1>after);
+      }
+      assert.match(one('.kr-sessions [role=status]').textContent,/investigation/);
+    }
+
+    const input=one('#kr-query');
+    const change=text=>{
+      input.value=text;
+      input.dispatchEvent(new window.Event('input'));
+    };
+    const include=one('.kr-status input');
+    assert.match(one('.kr-hits summary').textContent,/WINDIR/);
+    one('.kr-search').scrollIntoView=()=>{};
+    const [first,next]=all('.kr-handoff button');
+    assert.equal(first.querySelector('code').textContent,next.querySelector('code').textContent);
+    assert.match(first.textContent,/0 matches/);
+    assert.match(next.textContent,/1 match/);
+    change('monitor unreachable');
+    first.click();
+    assert.equal(input.value,first.querySelector('code').textContent);
+    assert.equal(include.checked,false);
+    assert.equal(one('.kr-hits details'),null);
+    assert.equal(window.document.activeElement,include);
+    next.click();
+    assert.equal(include.checked,true);
+    assert.equal(all('.kr-hits details').length,1);
+    assert.match(one('.kr-hits summary').textContent,/WINDIR/);
+    assert.equal(window.document.activeElement,one('.kr-hits summary'));
+    include.click();
+    assert.equal(one('.kr-hits summary'),null);
+    assert.equal(input.value,'WPF UriFormatException');
+    include.click();
+    assert.equal(all('.kr-hits details').length,1);
+    const results=[/WINDIR/,/scratch path/,/logbook file/,/monitor/];
+    all('.kr-queries button').forEach((b,i)=>{
+      b.click();
+      assert.match(one('.kr-hits summary').textContent,results[i]);
+    });
+    change('app won’t open');
+    assert.match(one('.kr-hits').textContent,/No match/);
+    change('<img src=x>');
+    assert.equal(one('.kr-hits img'),null);
+    one('.kr-jump').click();
+    assert.equal(input.value,'file missing');
+    assert.equal(all('.kr-hits summary').length,2);
+    assert.equal(window.document.activeElement,one('.kr-hits summary'));
+    assert.match(one('.kr-output del').textContent,/Session A/);
+    all('.kr-sync button')[1].click();
+    assert.equal(all('.kr-output span').length,2);
+    assert.deepEqual(all('.kr-sheet code').map(el=>el.textContent),['a.json','b.json']);
+    all('.kr-sync button')[0].click();
+    assert.deepEqual(all('.kr-sheet code').map(el=>el.textContent),['logbook.csv','logbook.csv']);
+    one('article .back').click();
+    assert.ok(one('.river-grid'));
+  }finally{window.close()}
+});
 
 test('Agent Usage Stat isolates one session without changing the comparison day',()=>{
   const {window,one,all}=openIndex(true,true);
@@ -111,6 +270,45 @@ test('The public portal offers Chart and leaves Graph in the study',()=>{
     assert.match(one('.chart-credit').textContent,/Dec 27, 2026/);
     one('[data-view="grid"]').click();
     assert.ok(one('.river-grid'));
+  }finally{window.close()}
+});
+
+test('The architecture archive stays outside the project count in every Index view',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    const count=all('.river-thumb').length;
+    for(const view of ['grid','chart','list']){
+      one(`[data-view="${view}"]`).click();
+      assert.equal(Number(one('.river-heading sup').textContent),count);
+      assert.equal(all('.architecture-archive').length,1);
+      const archive=all('.architecture-archive a');
+      assert.match(archive[0].getAttribute('aria-label'),/Xiaohan Wang/);
+      assert.match(archive[1].getAttribute('aria-label'),/MONOARCHI/);
+      assert.deepEqual(archive.map(a=>[a.hostname,a.querySelector('time').textContent]),
+        [['www.design.upenn.edu','2021'],['www.archdaily.com','2018']]);
+    }
+    one('.river-entries h3 button').click();
+    assert.equal(one('.architecture-archive'),null);
+  }finally{window.close()}
+});
+
+test('Project pages retain their credits, illustrations and source links',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    for(const work of projects){
+      one(`.river-thumb[data-work="${work.slug}"]`).closest('button').click();
+      assert.equal(one('article h2').textContent,work.name);
+      assert.ok(one('article .by').textContent.includes(work.by));
+      assert.ok(one('article .related button'));
+      if(work.url)assert.equal(one('article > a').href,work.url);
+      const images=all('article img');
+      assert.equal(images.length,1+(work.more||[]).flatMap(f=>f.tiles).length);
+      for(const img of images){
+        assert.ok(img.alt);
+        assert.ok(readFileSync('.'+new URL(img.src).pathname).length);
+      }
+      one('.article-end [data-page="return"]').click();
+    }
   }finally{window.close()}
 });
 

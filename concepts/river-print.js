@@ -3,7 +3,7 @@ const riverCaptions={
   'website-renovation-signpost':'A holding page that redraws itself while you wait.',
   'agent-usage-stat':'How to draw a working day when several agents share the same hour.',
   'rhino-worktree-launcher':'Opening Rhino on the exact branch I want to test.',
-  'knowledge-ratchet':'A shared memory for the things my agents keep relearning.',
+  'knowledge-ratchet':'Claude Memento and Knowledge Ratchet. What if the same bug comes back under a different name?',
   'long-mission-orchestrator':'What has to be decided before I leave an agent to work alone?',
   'prototype-to-massing':'Which part of a tower should inherit a particular façade detail?',
   'floor-types':'How few floor plans can fit 814 apartments into 55 stories?',

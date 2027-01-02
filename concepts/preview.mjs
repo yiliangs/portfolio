@@ -5,7 +5,7 @@ import {extname} from 'node:path';
 
 const types={'.js':'text/javascript', '.html':'text/html', '.css':'text/css',
   '.png':'image/png', '.jpg':'image/jpeg', '.mp4':'video/mp4', '.pdf':'application/pdf',
-  '.svg':'image/svg+xml', '.woff2':'font/woff2'};
+  '.svg':'image/svg+xml', '.webp':'image/webp', '.woff2':'font/woff2'};
 const host='127.0.0.1:8816';
 const root=new URL('../',import.meta.url);
 createServer((req,res)=>{
@@ -13,7 +13,7 @@ createServer((req,res)=>{
   const path=req.url.split('?')[0];
   if(path==='/')return res.writeHead(302,{Location:'/concepts/index.html#ascii'}).end();
   const rollFiles=['/parchment.js','/src/text-rippling.js','/vendor/three-0.160.0.module.min.js'];
-  if(!rollFiles.includes(path)&&!/^\/(?:concepts\/[a-z-]+\.(?:css|js|html)|assets\/[\w-]+\/[\w.-]+\.(?:png|jpg|svg|mp4|pdf|woff2))$/.test(path))
+  if(!rollFiles.includes(path)&&!/^\/(?:concepts\/[a-z-]+\.(?:css|js|html)|assets\/[\w-]+\/[\w.-]+\.(?:png|jpg|svg|webp|mp4|pdf|woff2))$/.test(path))
     return res.writeHead(404).end();
   const file=new URL('.'+path,root);
   const info=statSync(file,{throwIfNoEntry:false});

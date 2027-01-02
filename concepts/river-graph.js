@@ -1,6 +1,12 @@
 // Each note reads in either direction. The links themselves come from the
 // article footers, with the separately published River essays included below.
 const riverNotes=[
+  ['stackmix','natalie','The apartment solver behind Natalie also runs in a browser, where a design team can test a different mix during a meeting.','Browser and plug-in'],
+  ['rhino-agent-harness','rhino-worktree-launcher','The harness lets an agent work on a Rhino model. The launcher lets an agent test the tools that run inside Rhino.','Agents in Rhino'],
+  ['stackmix','unit-stack-calculation','StackMix lets the team try a change in apartment mix in a browser. The stacking tool solves the same problem inside Rhino.','One solver, two hosts'],
+  ['rhino-agent-harness','flywheel','Flywheel puts recurring tasks into Grasshopper components. The harness lets a designer keep a definition an agent made for one particular job.','Reusable definitions'],
+  ['additive-effect','dove-wave','One proposal builds a tower out of discarded material. The other starts with a stockpile of short boards and finds a canopy that fits.','Designing with waste'],
+  ['bitflip','knowledge-ratchet','The film asks what remains when a digital record starts to decay. Memento asks what an agent can recover from a few clues.','Digital memory'],
   ['natalie','ai-layout','AI Layout is the part of Natalie that reads a sample façade and fits its pattern to a whole building.','Matches façade bays'],
   ['natalie','synchronisation-to-the-rhino-ecosystem','Replace a massing in Rhino and Natalie redraws its façade. Even Undo has to move the two together.','Follows model edits'],
   ['natalie','linkage-to-rhino-blocks','A façade in Natalie is a set of Rhino blocks. Change a block definition and the software has to find its variants.','Tracks block families'],
@@ -42,6 +48,11 @@ const riverNotes=[
 // The same work keeps its drawing and label across plates. Positions are
 // percentages of the printed area, in wide and narrow reading order.
 const graphWorks={
+  additive:['additive-effect','Additive Effect'],
+  harness:['rhino-agent-harness','AI Harness'],
+  mix:['stackmix','StackMix'],
+  bitflip:['bitflip','BITFLIP'],
+  wheel:['flywheel','Flywheel'],
   house:['canti-lever-house','Canti-Lever House'],
   truss:['timber-stm','Graphic Statics'],
   table:['notra','Notra'],
@@ -62,7 +73,7 @@ const graphWorks={
   bench:['resibench','ResiBench'],
   launcher:['rhino-worktree-launcher','Rhino Launcher'],
   mission:['long-mission-orchestrator','Long Mission'],
-  ratchet:['knowledge-ratchet','Knowledge Ratchet'],
+  ratchet:['knowledge-ratchet','I Already Paid for This Bug'],
   usage:['agent-usage-stat','Agent Usage'],
   paved:['the-paved-world','The Paved World'],
   price:['the-eyeball-line','The Eyeball Line'],
@@ -75,6 +86,7 @@ const graphWorks={
 };
 const graphPlates={
   Practice:{
+    wheel:[6,9,24,31],harness:[20,17,45,4],mix:[89,48,79,93],
     truss:[6,57,20,4], house:[16,36,22,17],
     sync:[33,41,19,40], blocks:[31,80,21,54],
     natalie:[49,48,44,32], launcher:[6,86,17,78],
@@ -83,6 +95,7 @@ const graphPlates={
     rooms:[55,76,47,68], check:[43,93,38,90]
   },
   Research:{
+    additive:[8,93,47,91],
     ai:[32,6,21,4],paper:[43,30,24,20],
     types:[71,23,74,28],stack:[93,8,79,10],
     house:[8,43,18,35],truss:[27,55,34,47],table:[10,71,16,61],
@@ -94,11 +107,14 @@ const graphPlates={
     price:[71,63,68,56],cache:[21,79,23,73],usage:[92,90,77,90]
   },
   Tangents:{
+    bitflip:[29,95,20,93],wheel:[69,94,50,43],harness:[94,57,78,26],
     sign:[6,59,37,7],fire:[18,85,17,21],pond:[25,47,51,23],swim:[38,14,79,9],sky:[37,79,74,36],
     paved:[62,7,19,45],mission:[55,42,32,58],ratchet:[52,77,22,78],
     usage:[75,72,70,77],launcher:[79,32,69,60],natalie:[96,7,84,44],price:[93,92,81,93]
   },
   All:{
+    additive:[9,12,51,97],harness:[93,34,18,12],mix:[93,77,54,24],
+    bitflip:[28,94,17,90],wheel:[66,5,51,5],
     house:[6,35,17,78],truss:[20,33,50,84],table:[30,20,81,78],
     bridge:[16,46,47,65],wave:[29,6,81,58],shelter:[40,6,52,57],
     paper:[53,5,22,2],ai:[53,19,21,11],facade:[77,9,70,5],
@@ -456,6 +472,17 @@ function riverVignette(slug){
   const circle=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const drawing=()=>{
     switch(slug){
+      case 'bitflip':
+        return path('M6 10H94V56H6ZM6 18H94M6 48H94M29 18V48M72 18V48')+
+          repeat(10,i=>ink(`M${9+8.5*i} 12h5v4h-5ZM${9+8.5*i} 50h5v4h-5Z`))+ink('M44 23L60 33L44 43Z');
+      case 'flywheel':
+        return circle(50,33,28)+circle(50,33,7)+repeat(8,i=>`<path transform="rotate(${i*45} 50 33)" d="M50 26V5"/>`);
+      case 'stackmix':
+        return repeat(6,i=>path(`M16 ${7+9*i}h68v9H16ZM${38+i%3*7} ${7+9*i}v9`))+ink('M16 7H38V16H16ZM52 25H84V34H52ZM16 43H45V52H16Z');
+      case 'rhino-agent-harness':
+        return path('M7 10H46V56H7ZM13 19L21 25L13 31M24 31H35M39 38H64M57 31L64 38L57 45M70 24L82 17L94 24V42L82 49L70 42ZM70 24L82 31L94 24M82 31V49');
+      case 'additive-effect':
+        return path('M14 59H86M32 59V14H68V59M23 14V6H77V14Z')+repeat(8,i=>fine(`M32 ${20+i*5}q10 -4 18 0t18 0`))+ink('M41 6H49V59H41Z');
       case 'canti-lever-house':
         return path('M5 59H95M39 59V7H75V59M11 34H91V48H11Z')+
           repeat(8,i=>fine(`M${43+i*4} 8V34M${43+i*4} 48V59`))+

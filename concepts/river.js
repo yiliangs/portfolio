@@ -305,6 +305,10 @@ function river(signal){
   }
 
   function visit(parts){
+    if(workSlug(parts.at(-1))!==parts.at(-1)){
+      parts=[...parts.slice(0,-1),workSlug(parts.at(-1))];
+      history.replaceState(history.state,'','#river/'+parts.join('/'));
+    }
     if(showChart&&parts[0]==='graph'){
       parts=routes.includes(parts[1])?parts.slice(1):['index',...parts.slice(1)];
       history.replaceState(history.state,'','#river/'+parts.join('/'));
@@ -473,7 +477,7 @@ function river(signal){
     const tangent=piece.group===pondStory.group;
     const work=piece.related?{...piece,related:relatedWorks(piece)}:piece;
     const story=tangentStories[piece.slug];
-    const label=tangent?'Process notes':articleKind(piece);
+    const label=tangent&&piece.kind!=='Film'?'Process notes':articleKind(piece);
     const back=`<button class="back" data-page="return">${arrow} ${section}</button>`;
     page.className=tangent?'tangent':'project';
     page.setAttribute('aria-labelledby','title');
@@ -486,7 +490,7 @@ function river(signal){
     if(story?.mount){
       stop=story.mount(page,work);
     }else{
-      const lead=riverCaptions[piece.slug];
+      const lead=piece.caption||riverCaptions[piece.slug];
       if(tangent&&lead)page.insertAdjacentHTML('beforeend',`<p class="article-lead">${lead}</p>`);
       page.insertAdjacentHTML('beforeend',workBody(work));
       if(piece===paper)addTrainingStudy(page);
@@ -596,7 +600,7 @@ function river(signal){
         ${grid&&!singleRow?'<p class="river-note"></p>':''}
       </div>
       ${grid?'':'<button class="river-plate" tabindex="-1"><canvas aria-hidden="true"></canvas><span></span></button>'}
-      <div class="river-entries${group<0?' index-dates':''}">${chapters.map(chapter).join('')}</div>
+      <div class="river-entries${group<0?' index-dates':''}">${chapters.map(chapter).join('')}${group<0?architectureArchive():''}</div>
       <button class="river-next" data-page="${group<0?'home':'group'+next}">${group<0?'Home':labels[next]} ${arrow}</button>
     </div>`);
     const plate=leaf.querySelector('.river-plate');
@@ -627,6 +631,28 @@ function river(signal){
   }
 }
 
+// Earlier design credits lead to the original records, outside the current work count.
+const archiveWorks=[
+  {
+    name:'Interlace, UPS Hub in West SoHo',year:2021,month:5, // Penn Year End Show opened May 15.
+    archive:'Section and model with Xiaohan Wang · Penn Year End Show',
+    url:'https://www.design.upenn.edu/yes2021/msd-aad-ups-hub-west-soho-new-york-city'
+  },
+  {
+    name:'Hangzhou Choven Century City Experimental School',year:2018,month:8, // Completion per Archiposition.
+    archive:'Design team · MONOARCHI · ArchDaily',
+    url:'https://www.archdaily.com/919816/hangzhou-choven-century-city-experimental-school-monoarchi'
+  }
+];
+function architectureArchive(){
+  return `<aside class="architecture-archive" aria-label="Architecture archive">
+    <h3>Architecture archive <i>2018–2021</i></h3>
+    ${archiveWorks.map(w=>`<a href="${w.url}" aria-label="${w.name}, ${w.year}, ${w.archive}">
+      <time>${w.year}</time><span>${w.name}</span>${arrow}
+    </a>`).join('')}
+  </aside>`;
+}
+
 function riverViewSwitch(active,chart=false){
   return `<div class="river-views" role="group" aria-label="View">
     <button data-view="list" aria-pressed="${active==='list'}">List</button>
@@ -646,6 +672,8 @@ function articleKind(piece){
 
 // Italics mark emphasis. The available width determines where a title wraps.
 const tangentStories={
+  bitflip:{title:'<em>BITFLIP</em>'},
+  flywheel:{title:'<em>Flywheel</em>'},
   swimming:{title:'The koi that <em>missed lunch</em>',mount:mountMotionStory},
   'koi-pond':{title:'Growing a koi <em>from a riverbank</em>',mount:mountPondStory},
   'river-sky':{title:'The river that <em>became a cloud</em>',mount:mountSkyStory},
@@ -653,7 +681,7 @@ const tangentStories={
   'website-renovation-signpost':{title:'The bright end <em>of the line</em>',mount:mountSignpost},
   'long-mission-orchestrator':{title:'Long Mission <em>Orchestrator</em>'},
   'agent-usage-stat':{title:'How to draw <em>a working day</em>',mount:mountUsageStory},
-  'knowledge-ratchet':{title:'Knowledge <em>Ratchet</em>'},
+  'knowledge-ratchet':{title:'I Already Paid <em>for This Bug</em>',mount:mountRatchetStory,by:'Claude Memento &amp; Knowledge Ratchet'},
   'rhino-worktree-launcher':{title:'Rhino Worktree <em>Launcher</em>'}
 };
 
@@ -695,9 +723,9 @@ function articleCredit(piece,tangent){
 
 // Date the work itself. A later release or portal entry can postdate it.
 const indexMonths={
+  flywheel:12,'additive-effect':4,
   swimming:9, 'koi-pond':12, 'river-sky':12, 'burning-type':9,
   'long-mission-orchestrator':7, // v1.0.1
-  'knowledge-ratchet':8, // v0.3.0
   'website-renovation-signpost':1,
   'rhino-worktree-launcher':8, // v1.0
   'agent-usage-stat':8, // Pattern view, August 31, 2026 (ea15c8d)

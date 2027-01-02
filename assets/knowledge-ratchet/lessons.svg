@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="500" viewBox="0 0 880 500">
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1.4" fill="#4a5653"/>
+    </pattern>
+    <pattern id="lines" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 10L10 0" stroke="#a6d4c1" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="880" height="500" fill="#252c2b"/>
+  <rect width="880" height="500" fill="url(#dots)"/>
+  <g fill="none" stroke="#e9ac7e" stroke-width="4">
+    <path d="M156 260V137H722V260M440 220V137"/>
+    <path d="M156 330v80M440 305v105" stroke-dasharray="4 9"/>
+    <g fill="#e9ac7e"><circle cx="156" cy="137" r="7"/><circle cx="440" cy="137" r="7"/><circle cx="722" cy="137" r="7"/></g>
+  </g>
+  <g stroke="#c3e4d6" stroke-width="5" fill="#252c2b" stroke-linejoin="round">
+    <path d="M65 205H247V344H65Z"/>
+    <path fill="url(#lines)" d="M65 309L117 241L179 310L203 282L247 332V344H65Z"/>
+    <circle cx="197" cy="241" r="15" fill="#e9ac7e" stroke="none"/>
+    <circle cx="440" cy="274" r="88"/>
+    <circle cx="440" cy="251" r="29"/>
+    <path fill="url(#lines)" d="M375 332Q440 235 505 332A88 88 0 0 1 375 332Z"/>
+    <path d="M620 343Q722 75 824 343ZM620 343L646 285L673 343L696 221L722 343L748 221L771 343L798 285L824 343M646 285L696 221H748L798 285"/>
+  </g>
+  <g fill="#f1dfc1" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-style="italic">
+    <text x="156" y="102">Seed</text><text x="440" y="102">Workspace</text><text x="722" y="102">Tolerance</text>
+  </g>
+</svg>
