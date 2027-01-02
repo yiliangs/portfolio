@@ -87,6 +87,16 @@ async function inspectArticles(page,url){
                Math.abs(glyph.top+glyph.height/2-rect.top-22)>.5)issues.push('off-center playback icon for '+label);
           }
         }
+        const tiles=article.querySelectorAll('.nu-tiles button');
+        if(tiles.length){
+          const framed=tile=>getComputedStyle(tile.firstElementChild).outlineStyle==='solid';
+          for(const tile of [tiles[0],tiles[tiles.length-1]]){
+            tile.click();
+            if(!framed(tile)||[...tiles].filter(framed).length!==1)issues.push('wrong vignette framed');
+          }
+          tiles[tiles.length-1].click();
+          if([...tiles].some(framed))issues.push('vignette frame left after deselection');
+        }
         const pair=article.querySelector('.usage-pair');
         if(pair){
           const label=pair.querySelector('.figure-number');

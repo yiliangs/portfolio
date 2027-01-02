@@ -154,6 +154,12 @@ article>:is(.article-lead,.pond-callout)::after {
   white-space:nowrap;font-variant-numeric:tabular-nums;
 }
 .river-leaf :where(article>figure) {margin:var(--article-space) auto}
+/* Frame the artwork on press. Only pinned selections keep the frame. */
+.nu-tiles button:is(:active,[aria-pressed=true])>:is(.nu-detail,.nu-marks),
+.project-tiles button:active img,
+.usage-screen button.usage-enlarge:active img {
+  outline:2px solid var(--red);outline-offset:1px;
+}
 :where(.river-leaf article) figcaption {
   --figure-space:.8em;
   display:flex;align-items:baseline;font:var(--caption-type);color:#48483f;text-wrap:pretty;
@@ -192,6 +198,7 @@ article>:is(.article-lead,.pond-callout)::after {
   :is(.tangent,.natalie-story)>h3::before {position:static;flex:none}
 }
 @media(max-width:740px){
+  .river-leaf article :is(.article-lead,.pond-callout) {font-size:clamp(22px,4vw,26px)}
   .article-heading {display:block}
   .article-heading .by,.article-heading>time {margin-top:.65em}
   .tangent .article-heading .by {text-align:left}

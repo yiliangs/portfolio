@@ -85,7 +85,7 @@
 .pond-contact {margin-top:28px}
 .pond-contact button {position:relative}
 .pond-contact button:is([aria-pressed=true],:hover) span {color:#ff8a75}
-.pond-contact button[aria-pressed=true] {box-shadow:inset 0 0 0 2px #ff745e}
+.pond-contact button:is(:active,[aria-pressed=true]) {box-shadow:inset 0 0 0 2px #ff745e}
 .pond-feed canvas {display:block;width:100%;height:auto;aspect-ratio:1.82;touch-action:pan-y}
 .pond-tools :is([data-feed],[data-drop]) {border:1px solid #93938b;padding:.55em .7em .4em;white-space:nowrap}
 .pond-tools :is([data-feed],[data-drop])::before {content:"";display:inline-block;width:.55em;height:.55em;background:#e45c42;margin-right:.45em}
