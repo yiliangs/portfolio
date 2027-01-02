@@ -319,9 +319,6 @@
   .nu-states>div:first-child img {padding-inline:17.74%;background:#1d1d1d}
   .nu-states>div:last-child img {padding-inline:24.73%;background:#141414}
   .nu-states span {font-size:12px}
-  .nu-rail .nu-scale {width:calc(100% * 605 / 404)}
-  .nu-rail .nu-board {overflow:hidden}
-  .nu-rail .nu-tools {margin-inline:4.33%}
   .nu-rail output {font-size:12px}
   .nu-stats {gap:.5em}
   .nu-controls .nu-tools {gap:4px}

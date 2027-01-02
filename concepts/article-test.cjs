@@ -183,6 +183,16 @@ async function inspectArticles(page,url){
             }
           }
         }
+        // A figure can fit the page while a wrapper clips its artwork.
+        for(const figure of article.querySelectorAll('figure')){
+          const frame=box(figure);
+          for(const media of figure.querySelectorAll('svg,img,video,canvas,iframe')){
+            const rect=box(media);
+            if(rect.width&&(rect.left<frame.left-1||rect.right>frame.right+1)){
+              issues.push('artwork outside '+figure.className+': '+media.localName);
+            }
+          }
+        }
         for(const item of article.querySelectorAll('h2,h3,p,figure,figcaption,button,video,canvas,summary,img,input,select,a')){
           const rect=box(item);
           if(rect.width && (rect.left < -1||rect.right > innerWidth+1))issues.push(item.tagName+'.'+item.className);
