@@ -15,7 +15,7 @@ function mountBurningStory(article){
     <p>A little way down the same sheet I’d written a few lines about what I do for a living. I could hold the mouse over that paragraph all afternoon. The letters lit up just the same.</p>
     <p>The only way to burn my bio was to set fire to the headline and wait.</p>
 
-    <figure class="pond-portal">
+    <figure class="pond-portal" data-interactive>
       <div class="burn-window">
         <iframe title="Glowing type over a moving roll of parchment" scrolling="no" tabindex="-1" loading="lazy" src="../concepts/parchment-roll.html"></iframe>
       </div>
@@ -26,7 +26,7 @@ function mountBurningStory(article){
     <p>Run the pointer along a line and stop halfway. For a moment you can tell which way you came. The letters brighten quickly and give up the light rather slowly. Hold still and the pool of gold goes on widening and narrowing, once every 3.4 seconds.</p>
     <p>Each letter has a brightness between zero and one. I use that number to mix the ink toward gold and draw a soft gold shadow around it. Then I pass the very same number, along with the position of the letter, to the sheet behind it.</p>
     <p>How much of that gold can I get away with? I’ve taken one word out of the paragraph and put a meter under the <em>u</em>.</p>
-    <figure class="burn-plate glow-study">
+    <figure class="burn-plate glow-study" data-interactive>
       <div class="pond-tools" role="group" aria-label="Width of the glow">
         <button data-mode="150" aria-pressed="false">Narrow glow</button>
         <button data-mode="300" aria-pressed="true">Wide glow</button>
@@ -61,7 +61,7 @@ function mountBurningStory(article){
     <div class="pond-math">Strength = √(24 / 100) ≈ 0.49<br>Heat = 0.49² ≈ 0.24</div>
     <p>Each match was down to a quarter of its heat before I’d even looked at where the others were. A paragraph has ample room to spread a hundred matches out.</p>
     <p>The roll keeps a grid of 96 by 64 squares. Now I add up what lands in each square first. If the hottest one gets too much, I turn the whole field down by the same proportion. Otherwise I leave it alone.</p>
-    <figure class="burn-plate match-study">
+    <figure class="burn-plate match-study" data-interactive>
       <div class="pond-tools" role="group" aria-label="Spacing of a hundred heat sources">
         <button data-mode="1" aria-pressed="true">Close together</button>
         <button data-mode="3" aria-pressed="false">Spread out</button>
@@ -78,7 +78,7 @@ function mountBurningStory(article){
     <p>Start with the matches close together. At half a second the old rule gets the hottest square to 0.226. It needs 0.22 to catch. Just made it.</p>
     <p>Spread them out. The old rule still counts a hundred and makes exactly the same deduction. The hottest square gets to 0.096. Now go to one second. On the left you can hide the points and lose the whole drawing. On the right the matches have been out for half a second and the fire is getting bigger.</p>
     <p>That still leaves a fairly basic question. How many matches does it take to light a <em>g</em>?</p>
-    <figure class="burn-plate glyph-study">
+    <figure class="burn-plate glyph-study" data-interactive>
       <div class="pond-tools" role="group" aria-label="Letter to sample">
         <button data-mode="g" aria-pressed="true">g</button>
         <button data-mode="i" aria-pressed="false">i</button>
@@ -98,7 +98,7 @@ function mountBurningStory(article){
 
     <h3>One more sixtieth</h3>
     <p>Here’s one match. I’ve taken a small patch of the roll, made the grain even and put one bright spot in the middle. I’m going to take it away after nine sixtieths of a second. Then I’ll do it again and let it stay for ten.</p>
-    <figure class="heat-study">
+    <figure class="heat-study" data-interactive>
       <div class="pond-tools" role="group" aria-label="Time the spot stays lit">
         <span>Light for</span>
         <button data-exposure="9" aria-pressed="false">9 steps</button>
@@ -127,7 +127,7 @@ function mountBurningStory(article){
     <p>There are two kinds of ink on the roll. A fire is a good way to tell them apart.</p>
     <p>Leave the pointer outside the picture for a moment. Pick one of the faint lines curling around my name and follow it. The ends of the roll wind and unwind a little out of step with one another. There’s a draught across the middle. Neither quite accounts for what the line is doing. Every so often a loop pinches shut and disappears.</p>
     <p>On a site plan I can draw a contour by joining all the points at the same elevation. Raise the water in a valley and the shoreline draws one for me. Keep raising it and a hill becomes an island, then a smaller island, then a point.</p>
-    <figure class="burn-plate terrain-study">
+    <figure class="burn-plate terrain-study" data-interactive>
       <div class="pond-tools" role="group" aria-label="Motion of the contour field">
         <button data-mode="slide" aria-pressed="false">Slide only</button>
         <button data-mode="flow" aria-pressed="true">Slide and slice</button>
@@ -147,7 +147,7 @@ function mountBurningStory(article){
     <p>Let a letter burn a hole across one of those lines. The line stops at the scorched edge. I draw it as part of the paper, so it browns, chars and goes with the sheet. The letter that started the fire is still there, perfectly legible over the hole.</p>
     <p>Let the sheet go altogether. There’s a pause of a little over a second, just long enough to see the headline, my name and the paragraph hanging in the air.</p>
     <p>Each square remembers when it burned through. I run that clock backwards at 4.4 times the speed, so the last part to go is the first to come back. If you started at “computation,” that word will be among the last to get its paper back.</p>
-    <figure class="burn-plate clock-study">
+    <figure class="burn-plate clock-study" data-interactive>
       <div class="pond-tools" role="group" aria-label="What to rewind">
         <button data-mode="both" aria-pressed="false">Rewind both</button>
         <button data-mode="paper" aria-pressed="true">Paper only</button>

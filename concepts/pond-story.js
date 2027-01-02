@@ -46,7 +46,7 @@ function mountPondStory(article){
     <div class="pond-math">d₁ = y − U(x) <span> d₂ = L(x) − y</span></div>
     <p>That’s enough to get the bends in place. The little ledges and stray squares along the shore come from varying the distances slightly. A hash of each square’s address supplies the same random-looking number on every frame. Otherwise the bank would fizz. The amount of scatter varies along the river, leaving some stretches almost perfectly clean.</p>
     <p>I like the dithering here. The first attempt at adding a little gray softened the very edge I wanted to keep. What looked better was letting the light change <em>on either side</em> of that edge. A square still has to pick a side.</p>
-    <figure class="pond-relief">
+    <figure class="pond-relief" data-interactive>
       <div class="pond-tools" role="group" aria-label="Terrain layer">
         ${['Cut','Noise','Height','Light'].map((label,i)=>`<button type="button" aria-pressed="${i===3}" data-field="${i}">${label}</button>`).join('')}
       </div>
@@ -71,7 +71,7 @@ function mountPondStory(article){
     </figure>
     <p>Each route is a closed Catmull–Rom spline. There’s a small trap here. Give the fish the same amount of time between each pair of control points and it’ll speed up wherever the points are far apart. The fix is to measure the route once. Divide each span into 64 intervals, add up the short straight lengths, and use that table to look up a position by <a href="https://splines.readthedocs.io/en/latest/euclidean/re-parameterization.html">distance traveled</a>. A lap takes about 65 seconds, with a slight variation in pace.</p>
     <p>The <a href="#river/tangents/swimming">original fish</a> could pick a direction and swim off. In a narrow river, that would leave a lot of fish on dry land. Here the loops bring them back into view. Underneath the squares there’s still a smooth curve from nose to tail. How much of that curve survives the grid?</p>
-    <figure class="pond-turns">
+    <figure class="pond-turns" data-interactive>
       <div class="pond-tools" role="group" aria-label="Pixel size"><button data-grid="whole" aria-pressed="false">Shore grid</button><button data-grid="adaptive" aria-pressed="true">Adaptive grid</button><button type="button" data-trace aria-pressed="true">Hide spine</button></div>
       <div class="pond-poses" role="img" aria-label="Eight poses on a selectable grid. The coral spine stays fixed when the grid changes.">
         ${Array.from({length:8},(_,i)=>pose(i)).join('')}
@@ -98,7 +98,7 @@ function mountPondStory(article){
       <div>D = min(a, b) − kq² / 4</div>
     </div>
     <p>There’s a handy way to predict when the bridge will form. Halfway across a gap of width <i>g</i>, both distances are <i>g</i>/2. That makes <i>q</i> equal to one and <i>D</i> equal to <i>g</i>/2 − <i>k</i>/4. As soon as the gap drops below half the blend radius <i>k</i>, the midpoint counts as part of the bridge.</p>
-    <figure class="pond-gap">
+    <figure class="pond-gap" data-interactive>
       <div class="pond-frames">
         <div><canvas width="528" height="272" aria-label="Smooth union of a flat bank and a rounded nose"></canvas><b>Fine sampling</b></div>
         <div><canvas width="33" height="17" aria-label="The same union at one sample per square"></canvas><b>Shore grid</b></div>
@@ -133,7 +133,7 @@ const fine = split &amp;&amp; !bridge</code></pre>
 
     <h3>A ripple in two resolutions</h3>
     <p>Drop a coral square in the middle of the river. Now try one as close to shore as you can get. Pause while the ring is still spreading.</p>
-    <figure class="pond-feed">
+    <figure class="pond-feed" data-interactive>
       <canvas width="980" height="530" aria-label="Interactive pond. Drop food in dark water or use the Feed button."></canvas>
       <div class="pond-tools">
         <button type="button" data-feed>Feed the koi</button>

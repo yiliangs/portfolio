@@ -187,7 +187,7 @@ function mountSignpost(article){
   article.classList.add('pond-story', 'signpost-story');
   article.insertAdjacentHTML('beforeend',`
     <p class="article-lead">When you move the mouse away, keep an eye on the spot you leave behind.</p>
-    <figure class="sign-live">
+    <figure class="sign-live" data-interactive>
       <canvas aria-label="Yiliang Shao’s work. The algorithm is forming itself. So is this site. Move across the letters to erase them, or use the button below."></canvas>
       <div class="pond-tools">
         <button type="button" data-erase>Rub out my name</button>
@@ -203,7 +203,7 @@ function mountSignpost(article){
 
     <h3>A typewriter with twelve keys</h3>
     <p>Take the sign out for a minute. Start with three little squares, each three cells on a side. Press Play and watch the middle of each square.</p>
-    <figure class="sign-seeds">
+    <figure class="sign-seeds" data-interactive>
       <div class="pond-tools" role="group" aria-label="How to draw the field">
         <button type="button" aria-pressed="true">Type</button>
         <button type="button" aria-pressed="false">Concentration</button>
@@ -215,7 +215,7 @@ function mountSignpost(article){
     <p>The page runs a reaction-diffusion simulation. Each cell keeps two numbers, <i>U</i> and <i>V</i>. In the Gray-Scott model, a little of <i>U</i> turns into <i>V</i> wherever the two meet. The amount that changes hands in one step is <i>UV²</i>. Double <i>V</i> and, for the same supply of <i>U</i>, the reaction goes four times as fast.</p>
     <p>Both spread to the eight cells next door. Fresh <i>U</i> comes in and some <i>V</i> drains away. The middle of each patch runs short of <i>U</i> while the rim has a whole neighborhood to draw on. By step 240 you can see daylight through all three.</p>
     <p>That soft edge around each patch gave me a small typesetting problem. How do you type a blur?</p>
-    <figure class="sign-map">
+    <figure class="sign-map" data-interactive>
       <div class="sign-pair">
         <div><i>Reaction-diffusion</i><canvas tabindex="0" aria-label="Concentration of V. Point or use the arrow keys to sample a cell."></canvas></div>
         <div><i>ASCII art</i><canvas tabindex="0" aria-label="The same field printed as type. Point or use the arrow keys to sample a cell."></canvas></div>
@@ -233,7 +233,7 @@ function mountSignpost(article){
 
     <h3>Ink in water</h3>
     <p>Try a quick stroke across the picture. Then go back over the same stretch slowly. The quick stroke can vanish almost as soon as you make it. The slow one can still be changing shape long after you’ve lifted your finger.</p>
-    <figure class="sign-wake">
+    <figure class="sign-wake" data-interactive>
       <div class="pond-tools" role="group" aria-label="Cursor study">
         <button data-mode="ink" aria-pressed="true">Ink &amp; water</button>
         <button data-mode="field" aria-pressed="false">Concentration</button>
@@ -264,7 +264,7 @@ function mountSignpost(article){
 
     <h3>Who gets the empty land?</h3>
     <p>Now put the pattern back. Hold the brush still for 50 frames and take it away. That’s where the clock below starts. Watch the little patch between the two arms.</p>
-    <figure class="sign-growth">
+    <figure class="sign-growth" data-interactive>
       <div class="pond-tools" role="group" aria-label="How to see the clearing">
         <button data-layer="type" aria-pressed="true">Type</button>
         <button data-layer="v" aria-pressed="false">Ink · V</button>

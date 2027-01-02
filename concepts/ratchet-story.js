@@ -85,7 +85,7 @@ function mountRatchetStory(article,work){
 }
 
 function ratchetSessionsFigure(){
-  return `<figure class="kr-figure kr-sessions">
+  return `<figure class="kr-figure kr-sessions" data-interactive>
     <figcaption><i>Fig. 1</i> Four sessions, the same bug</figcaption>
     <div class="kr-decision">
       <span id="kr-when">When does an agent share the fix?</span>
@@ -180,7 +180,7 @@ function ratchetHandoffFigure(){
       <span>${result} ${arrow}</span>
     </button>`;
   };
-  return `<figure class="kr-figure kr-handoff">
+  return `<figure class="kr-figure kr-handoff" data-interactive>
     <figcaption><i>Fig. 3</i> How Knowledge Ratchet works</figcaption>
     <div class="kr-flow">
       <div class="kr-agent kr-first">
@@ -216,7 +216,7 @@ function ratchetCatalog(includeWpf){
 }
 
 function ratchetSearchFigure(){
-  return `<figure class="kr-figure kr-search">
+  return `<figure class="kr-figure kr-search" data-interactive>
     <figcaption><i>Fig. 4</i> Search by symptom</figcaption>
     <div class="kr-queries">
       <label for="kr-query">What can the next agent see?</label>
@@ -306,7 +306,7 @@ function bindRatchetSearch(article){
 }
 
 function ratchetSyncFigure(){
-  return `<figure class="kr-figure kr-sync">
+  return `<figure class="kr-figure kr-sync" data-interactive>
     <figcaption><i>Fig. 5</i> Both writes passed. What survived?</figcaption>
     <div class="kr-pick" role="group" aria-label="Logbook storage">
       <button type="button">One shared file</button>

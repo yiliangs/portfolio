@@ -12,11 +12,11 @@
   font:400 clamp(17px,1.5vw,20px)/1.32 var(--book);
 }
 .kr-figure figcaption {
-  display:flex;gap:.7em;align-items:baseline;color:var(--ink);
+  color:var(--ink);
   font:400 clamp(24px,2.5vw,32px)/1.1 var(--book);letter-spacing:-.02em;
   width:var(--article-measure);margin:0 auto .7em;text-wrap:pretty;
 }
-.kr-figure figcaption i {white-space:nowrap;color:var(--red);font-size:.68em}
+.kr-figure .figure-number {font-size:.68em}
 .kr-figure .kr-note {width:var(--article-measure);margin:1em auto 0;color:#50514b;font:var(--caption-type)}
 .kr-pick {display:flex;gap:2px;background:var(--rule)}
 .kr-pick button {

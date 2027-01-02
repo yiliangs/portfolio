@@ -9,10 +9,11 @@
   font:400 clamp(17px,1.5vw,20px)/1.32 var(--book);
 }
 .rwl-figure figcaption {
-  display:flex;gap:.7em;align-items:center;width:100%;margin:0 auto .75em;
+  align-items:center;width:100%;margin:0 auto .75em;
   color:var(--ink);font:400 clamp(24px,2.5vw,32px)/1.1 var(--book);letter-spacing:-.02em;
 }
-.rwl-figure figcaption i {white-space:nowrap;color:var(--red);font-size:.68em}
+.rwl-figure .figure-number {font-size:.68em}
+.rwl-figure figcaption>span {padding-right:.4em}
 .rwl-play {
   flex:none;display:inline-flex;align-items:center;justify-content:center;gap:.55em;
   min-height:46px;min-width:6.4em;margin-left:auto;background:var(--ink);color:var(--rwl-paper);
@@ -139,9 +140,9 @@
 .rwl-desktop {width:var(--article-measure)}
 .rwl-desktop a {display:block;padding:0;cursor:zoom-in}
 .rwl-desktop img {height:auto;max-height:none;margin:0}
-.rwl-desktop figcaption {margin-top:.75em;text-align:center;text-wrap:balance}
+.rwl-desktop figcaption {margin-top:.75em}
 @media(max-width:660px){
-  .rwl-figure figcaption {gap:.4em;font-size:clamp(20px,5.9vw,26px)}
+  .rwl-figure figcaption {font-size:clamp(20px,5.9vw,26px)}
   .rwl-play {min-width:5em;min-height:44px;gap:.35em}
   .rwl-key {font-size:clamp(15px,4.25vw,18px)}
   .rwl-key b {display:block;margin:0 auto .15em;font-size:1em}

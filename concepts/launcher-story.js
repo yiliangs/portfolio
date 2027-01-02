@@ -11,8 +11,8 @@ function mountLauncherStory(article,work){
     <p>That ID was the clue. All three versions share it. At startup, Rhino looks up the ID in the <a href="https://developer.rhino3d.com/guides/rhinocommon/registering-plugins-windows/">Windows registry</a> and reads the path to the plug-in file. What if I changed the path between the two lookups?</p>
     <p>Rhino Worktree Launcher writes the path to v1.5, starts Rhino A and waits for it to load the file. Then it puts the original path back. It repeats the sequence for v1.6 while A is still running.</p>
 
-    <figure class="rwl-figure rwl-time">
-      <figcaption><i>Fig. 1</i> Two launches
+    <figure class="rwl-figure rwl-time" data-interactive>
+      <figcaption><i>Fig. 1</i><span>Two launches</span>
         <button type="button" class="rwl-play">Play</button>
       </figcaption>
       <div class="rwl-options" role="group" aria-label="Compare startup methods">

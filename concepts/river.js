@@ -495,6 +495,7 @@ function river(signal){
       page.insertAdjacentHTML('beforeend',workBody(work));
       if(piece===paper)addTrainingStudy(page);
     }
+    labelArticleFigures(page);
     page.insertAdjacentHTML('beforeend',`
       <div class="article-end">
         <button data-page="return">${arrow} Back to ${section}</button>
@@ -926,6 +927,31 @@ function riverViewSwitch(active,chart=false){
     ${chart?`<button data-view="chart" aria-pressed="${active==='chart'}">Chart</button>`:
       `<button data-view="graph" aria-pressed="${active==='graph'}" class="graph-link">Graph</button>`}
   </div>`;
+}
+
+function labelArticleFigures(article){
+  // Only authored interactions qualify. Playback, zoom and links also use buttons.
+  const tap=`<svg class="figure-tap" role="img" aria-label="Interactive" viewBox="0 0 30 30"
+      fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M11.3 17.8V7.5a1.9 1.9 0 0 1 3.8 0v6.1-2a1.85 1.85 0 0 1 3.7 0V14v-1.2a1.85 1.85 0 0 1 3.7 0v2.4-.7a1.8 1.8 0 0 1 3.6 0v4.2c0 3.8-2 6.2-2.3 8.2H12.2L5.1 17.8c-1.3-2.2 1.1-4.2 3.1-2.6Z M6.9 3.5l1.6 1.6M4.3 9l2.4-.2M13.2 1.1v1.6M18 4.7l1.8-1.6"/></svg>`;
+  article.querySelectorAll('figure').forEach((figure,index)=>{
+    // Alternate views share a number. Keep authored subfigures such as 6a and 6b.
+    for(const caption of figure.querySelectorAll('figcaption')){
+      let number=caption.querySelector(':scope > i:first-child');
+      if(!number){
+        number=article.ownerDocument.createElement('i');
+        number.textContent='Fig. '+(index+1);
+        // Keep rich text in one flex item and preserve existing live regions.
+        if(caption.childNodes.length>1){
+          const text=article.ownerDocument.createElement('span');
+          text.append(...caption.childNodes);
+          caption.append(text);
+        }
+        caption.prepend(number);
+      }
+      number.classList.add('figure-number');
+      if(figure.hasAttribute('data-interactive'))number.insertAdjacentHTML('beforeend',tap);
+    }
+  });
 }
 
 function articleKind(piece){

@@ -117,7 +117,24 @@ article>:is(.article-lead,.pond-callout)::after {
   white-space:nowrap;font-variant-numeric:tabular-nums;
 }
 .river-leaf :where(article>figure) {margin:var(--article-space) auto}
-:where(.river-leaf article) figcaption {font:var(--caption-type);color:#48483f;text-wrap:pretty}
+:where(.river-leaf article) figcaption {
+  --figure-space:.8em;
+  display:flex;align-items:baseline;font:var(--caption-type);color:#48483f;text-wrap:pretty;
+}
+.figure-number {
+  flex:none;display:inline-flex;align-items:center;white-space:nowrap;color:var(--red);
+  margin-right:var(--figure-space);letter-spacing:normal;
+}
+.figure-number::after {
+  content:"";height:1em;border-right:1px solid #b6b5ac;margin-left:var(--figure-space);
+  transform:translateY(-.1em);
+}
+.figure-number .figure-tap {
+  flex:none;width:1.12em;height:1.12em;margin-left:.38em;transform:translateY(-.1em);
+}
+@media(max-width:600px){
+  .river-leaf article figcaption {--figure-space:.6em}
+}
 .river-leaf article>img,.river-leaf article>video {margin:var(--article-space) auto}
 .river-leaf article.tangent>img {max-height:none;max-width:var(--article-measure)}
 .river-leaf .project-figure figcaption {max-width:var(--article-measure);margin:auto;font:var(--caption-type)}

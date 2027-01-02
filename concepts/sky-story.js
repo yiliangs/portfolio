@@ -14,7 +14,7 @@ function mountSkyStory(article){
   article.classList.add('pond-story', 'sky-story');
   article.insertAdjacentHTML('beforeend',`
     <p class="article-lead">There are seven birds in this picture of my About page. I picked a bad time to take it.</p>
-    <figure class="sky-count">
+    <figure class="sky-count" data-interactive>
       ${choices('Position of the flock',[['about','Behind the cloud'],['front','In front of it']])}
       <img src="${file('about.png')}" width="1200" height="720" alt="The About page. A low cloud beneath the email address completely hides the flock.">
       ${cap(1,'Bring the birds to the front and look just below my email address. The clock stays at 6.00 seconds.')}
@@ -27,7 +27,7 @@ function mountSkyStory(article){
     <p>The page measures down to the bottom of the links. In Figure 1 that leaves plenty of room for the birds to start about five sixths of the way down the window. If the writing gets in the way, the flight path drops. On a phone the sky gets a row of its own.</p>
     <p>On the river I have to feed the fish to get their attention. Here I can cause quite a commotion on my way to GitHub.</p>
     <p>Leave the cursor in the path of the flock. The birds will make a little room for it. Now try putting the cursor in exactly the same place in a hurry.</p>
-    <figure class="sky-sweep">
+    <figure class="sky-sweep" data-interactive>
       ${choices('Cursor motion',[['still','Still cursor'],['sweep','Quick sweep'],['live','Try it yourself']])}
       <canvas class="wind" hidden width="1200" height="720"></canvas>
       <canvas class="sweep-view" width="990" height="640" aria-label="Birds bend around a stationary coral square or scatter when it sweeps through them. Lines connect each bird to its undisturbed position."></canvas>
@@ -72,7 +72,7 @@ bird.y += clearance</code></pre>
 
     <h3>A second use for the cloud</h3>
     <p>Now go back to the <a href="#river">homepage</a>. There’s a dark river running from the lower left to the upper right, more or less along the route the birds just took. Click About and the water seems to lift off the page.</p>
-    <figure class="sky-trip">
+    <figure class="sky-trip" data-interactive>
       ${choices('Transition layers',[['trip','Both pages'],['mist','Ink alone'],['even','No scatter']])}
       <canvas width="800" height="480" aria-label="The river breaks up into dark streaks where the clouds will be. The words of the introduction appear as the streaks thin out."></canvas>
       ${controls('Frame of the trip between Home and About',48,0,true)}
@@ -86,7 +86,7 @@ bird.y += clearance</code></pre>
 
     <h3>A little rain on dry land</h3>
     <p>Take the square marked <i>A</i> below. It’s a little over two river squares up the bank. At the same address on the About page there’s a dark fold in a cloud.</p>
-    <figure class="sky-detail">
+    <figure class="sky-detail" data-interactive>
       ${choices('Detail of the temporary ink',[['mist','With scatter'],['even','No scatter']])}
       <canvas width="960" height="540" aria-label="Two squares near the upper bank. A begins on land and fills with ink as B, in the water, clears."></canvas>
       <div class="sky-readings"><span><i>A</i> · Land <b></b></span><span><i>B</i> · Water <b></b></span></div>

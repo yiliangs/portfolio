@@ -41,6 +41,41 @@ async function inspectArticles(page,url){
         const title=article.querySelector('h2');
         const prose=article.querySelector(':scope>p:not(.article-lead)');
         const issues=[];
+        const pair=article.querySelector('.usage-pair');
+        if(pair){
+          const label=pair.querySelector('.figure-number');
+          const live=pair.querySelector('figcaption [aria-live]');
+          const before=live.textContent;
+          pair.querySelector('.usage-switch button:last-child').click();
+          if(!live.isConnected||before===live.textContent||!label?.isConnected)issues.push('broken caption update');
+          pair.querySelector('.usage-switch button:first-child').click();
+        }
+        for(const caption of article.querySelectorAll('figcaption')){
+          const number=caption.querySelector(':scope > .figure-number:first-child');
+          const figure=caption.closest('figure');
+          if(!number){issues.push('missing figure number on '+figure.className);continue}
+          const taps=caption.querySelectorAll('.figure-tap');
+          if(taps.length!==Number(figure.hasAttribute('data-interactive'))||
+             (taps.length&&taps[0].parentNode!==number))issues.push('misplaced tap on '+figure.className);
+          if(!box(number).width)continue;
+          const rule=getComputedStyle(number,'::after');
+          if(rule.borderRightStyle!=='solid'||rule.marginLeft!==getComputedStyle(number).marginRight){
+            issues.push('uneven figure divider on '+figure.className);
+          }
+          const last=taps[0]||number.firstChild;
+          const range=document.createRange();
+          range.selectNode(last);
+          const space=box(number).right-range.getBoundingClientRect().right;
+          if(Math.abs(space-parseFloat(rule.marginLeft)-parseFloat(rule.borderRightWidth))>1){
+            issues.push('extra space after figure marker on '+figure.className);
+          }
+        }
+        for(const figure of article.querySelectorAll('.pond-crossing,.pond-navigation,.sky-flight,.usage-screen,.project-figure')){
+          if(figure.querySelector('.figure-tap'))issues.push('marked passive media on '+figure.className);
+        }
+        for(const figure of article.querySelectorAll('.pond-gap,.pond-feed,.motion-live,.sky-sweep,.sign-live,.kr-search,.usage-pair')){
+          if(!figure.querySelector('.figure-tap[aria-label="Interactive"]'))issues.push('unmarked demo on '+figure.className);
+        }
         if(mast.bottom>credit.top||credit.bottom>box(title).top)issues.push('overlapping header');
         if(Math.abs(mast.left-credit.left)>1)issues.push('masthead misaligned');
         if(article.matches('.tangent')){

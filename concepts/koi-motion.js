@@ -8,7 +8,7 @@ function mountMotionStory(article){
   article.classList.add('pond-story', 'motion-story');
   article.insertAdjacentHTML('beforeend',`
     <p class="article-lead">I’d have put my money on the gold one. It’s nearly six pixels closer to lunch.</p>
-    <figure class="motion-trial">
+    <figure class="motion-trial" data-interactive>
       <div class="pond-tools" role="group" aria-label="Gold koi’s starting direction">${choice('start',['Facing away','Facing the food'],0)}</div>
       <canvas width="1440" height="720" aria-label="A gold koi to the right and a plain fish at lower left approach the same pellet. Dotted lines trace their paths."></canvas>
       <div class="pond-controls"><button type="button">Play</button>
@@ -22,7 +22,7 @@ function mountMotionStory(article){
 
     <h3>The price of a U-turn</h3>
     <p>Try drawing that turn with a paper cutout. Put a pin through its nose, then rotate the fish half a turn. The tail sweeps out a semicircle about 75 pixels long. It looks like a windshield wiper.</p>
-    <figure class="motion-turn">
+    <figure class="motion-turn" data-interactive>
       <div class="pond-tools" role="group" aria-label="Body construction">${choice('shape',['Rigid','Trailing','Swimming'],2)}<button data-spine aria-pressed="true">Hide spine</button></div>
       <div class="pond-poses">${Array.from({length:8},(_,i)=>`<div><canvas width="540" height="460" aria-label="Gold koi at ${(i*.05).toFixed(2)} seconds"></canvas><time>${(i*.05).toFixed(2)} s</time></div>`).join('')}</div>
       ${cap(2,'The first 350 milliseconds of the losing run, recentered on the body. Switch between the three drawings of each pose. The coral square marks the nose. Each dot is a joint.')}
@@ -70,7 +70,7 @@ joint.y = previous.y + dy * scale</code></pre>
 
     <h3>An address worth remembering</h3>
     <p>Put the rest of the school back and something else becomes visible. Drag a short line of food across the pond. Then leave the mouse alone for a bit.</p>
-    <figure class="motion-live" id="pond">
+    <figure class="motion-live" data-interactive id="pond">
       <canvas width="1000" height="540" aria-label="Original pond simulation. Click the water or drag to feed the school."></canvas>
       <div class="pond-tools"><button data-drop>Feed the koi</button><button data-memory aria-pressed="false">Show memory</button><button data-live>Pause</button></div>
       ${cap(5,'The original simulation in open water, with the navigation islands taken out. Turn on memory to see the places where the fish have eaten. Try feeding them twice in almost the same spot.')}

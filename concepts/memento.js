@@ -135,7 +135,7 @@ function mementoPaths(term,mode){
 }
 
 function mementoGraphFigure(){
-  return `<figure class="kr-figure mm-graph">
+  return `<figure class="kr-figure mm-graph" data-interactive>
     <figcaption><i>Fig. 2</i> One keyword, two different bugs</figcaption>
     <p class="mm-task" aria-live="polite"></p>
     <div class="mm-stack">

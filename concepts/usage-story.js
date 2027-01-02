@@ -23,7 +23,7 @@ function mountUsageStory(article,work){
     return [[study.date(d),bins,margin/1000]];
   });
   function peaks(){
-    return `<figure class="usage-plate usage-peaks">
+    return `<figure class="usage-plate usage-peaks" data-interactive>
       <div class="usage-row"><small>Leave one date out</small><small>Lead in tokens</small></div>
       <div class="usage-winner">3 p.m. peak &nbsp; / &nbsp; 12 cases</div>
       <div class="usage-margins" role="img" aria-label="Each column omits one date. Twelve results favor 3 p.m. above the line. Ten favor 4 p.m. below it.">
@@ -83,7 +83,7 @@ function mountUsageStory(article,work){
       <p>The logbook didn’t have the conversations in it, so the question about instructions would have to wait. It did have timestamps. I’d been wondering whether I work later now that so much of my work can carry on without me.</p>
       <p>Say it’s eleven at night and I think I know how to fix a bug. If it’ll take me an hour to try it out, I’ll probably leave it till morning. But I can spare a minute to explain the idea to a coding agent. And if I’m ten minutes away from finding out whether I was right, I might as well wait.</p>
       <p>To get a sense of how often my evenings ran late, I drew four weeks of sessions from the logbook, starting November 30.</p>
-      <figure class="usage-wide usage-explorer"></figure>
+      <figure class="usage-wide usage-explorer" data-interactive></figure>
       <p>With a day in each column, I could read straight across the month at any hour I liked. At four in the morning I counted 18 days out of 28 with a session open.</p>
       <p>How late I appear to have worked depends in part on what I do the following morning. If I resume yesterday’s conversation after breakfast, the calendar draws a solid block through the hours I spent asleep. If I open a new chat to ask the very same question, the night stays blank.</p>
       <p>On Sunday, December 13, four sessions spanned 4 a.m. The first turn that day finished after eleven. So I went back through the log and counted just the mornings when an agent finished a turn between 4 and 5 a.m. I found five, three of them in a row.</p>
@@ -101,7 +101,7 @@ function mountUsageStory(article,work){
 
       <h3>December 3 and 13</h3>
       <p>The last of the three was Thursday, December 3. By daily token count, that Thursday and Sunday the 13th were the two days most alike. They differed by 0.13%, about a pixel on a bar 800 pixels tall.</p>
-      <figure class="usage-pair">
+      <figure class="usage-pair" data-interactive>
         <div class="usage-row"><small>Tokens by hour</small><small>Local time</small></div>
         ${trace('December 3',third,longSession)}
         ${trace('December 13',thirteenth)}
@@ -109,7 +109,7 @@ function mountUsageStory(article,work){
           <button type="button" aria-pressed="true">All sessions</button>
           <button type="button" aria-pressed="false">Remove one session</button>
         </div>
-        <figcaption aria-live="polite"></figcaption>
+        <figcaption><span aria-live="polite"></span></figcaption>
       </figure>
       <p>On Thursday there was a turn in every hour of the day. The conversation I’ve marked in rust accounted for nearly half the tokens. Without it, nine hours of Thursday go blank.</p>
 
@@ -118,7 +118,7 @@ function mountUsageStory(article,work){
       ${mornings()}
       <p>I’d counted the same job three times, once for each midnight it crossed. I went back to check the other two mornings, December 10 and 14. They shared a session too, this time on Project B. It accounted for all the tokens in that hour on the 10th and nearly two thirds on the 14th.</p>
       <p>That long conversation on Project A was also the largest of 31 sessions with turns at three in the afternoon. I could take the same job out of both hours and see how much of each pattern survived.</p>
-      <figure class="usage-plate usage-survival"></figure>
+      <figure class="usage-plate usage-survival" data-interactive></figure>
       <p>At three, I still had 83% of the tokens, spread over the same 18 afternoons. At four in the morning, 97% of the tokens disappeared. Even if I widened the window to include everything from 2 to 9 a.m., that one conversation still accounted for 87% of it.</p>
       <p>Four in the morning was the hour most dependent on a single job. If I’d gone looking for anomalies by sorting the hours from busiest to quietest, it would have been eighteenth.</p>
 
@@ -138,7 +138,7 @@ function mountUsageStory(article,work){
         <figcaption>Projects C and F each account for about 8% of my usage. C, in rose, peaks at noon. F, in green, peaks at 11 p.m.</figcaption>
       </figure>
       <p>On C, only 9% of the tokens fell between six in the evening and six in the morning. On F it was 74%. I wondered what my day would look like if these were my only two projects and I gave F a larger share of the same total.</p>
-      <figure class="usage-plate usage-mixture"></figure>
+      <figure class="usage-plate usage-mixture" data-interactive></figure>
       <p>When F goes from 60% to 61% of the total, my busiest hour jumps from noon to eleven at night. The overnight share still reads 48% (it went from 47.7% to 48.3%). The two tallest bars were almost level. A little more work on F was enough to reverse their order, even though I’d kept exactly the same hours on each project.</p>
 
       <h3>My end of the conversation</h3>
@@ -191,7 +191,7 @@ function mountUsageStory(article,work){
       const volume=values.reduce((a,b)=>a+b,0);
       rows[i].textContent=`${volume.toFixed(1)}M · ${values.filter(v=>v>0).length} hours`;
     });
-    pair.querySelector('figcaption').textContent=removed
+    pair.querySelector('figcaption span').textContent=removed
       ? 'Without that session, December 13 has almost twice the volume of December 3.'
       : 'The rust bars show one session. Both days use the same scale. An hour counts if a turn finished in it.';
   });
