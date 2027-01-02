@@ -2,6 +2,7 @@
   --bg:#f4f3ee;
   --ink:#1d1e1c;
   --accent:#686963;
+  --archive-ink:#a3a39f;
   --display:Centaur,"Times New Roman",serif;
   --book:Garamond,"Times New Roman",serif;
   --pad:clamp(24px,4.25vw,96px);
@@ -93,13 +94,153 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .river-entries section+section {margin-top:4svh}
 .river-entries h3 {font:var(--minor);margin:0 0 1.2em}
 .river-entries h3 button,.river-next,.river-leaf .back {display:flex;align-items:center;gap:.6em}
-.river-entries section>button {width:100%;display:grid;grid-template-columns:2em 1fr;align-items:baseline;text-align:left;color:#696960;font:400 clamp(23px,min(2.35vw,3.94svh),52px)/1.04 var(--display);letter-spacing:-.025em;padding:.17em 0;transition:color .24s}
-.river-entries time {font:400 max(14px,.56em)/1 var(--book);letter-spacing:0}
-.river-entries.index-dates section>button {grid-template-columns:max(3.15em,74px) 1fr}
-.index-dates time {white-space:nowrap;font-variant-numeric:tabular-nums}
+.river-entries section>button {width:100%;display:grid;align-items:baseline;text-align:left;color:#51524c;font:400 clamp(23px,min(2.35vw,3.94svh),52px)/1.04 var(--display);letter-spacing:-.025em;padding:.17em 0;transition:color .24s}
+.river-entries section time {font:400 max(14px,.56em)/1 var(--book);letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 .river-title {position:relative;transform-origin:0 80%;transition:transform .3s}
 .river-entries button.selected {color:var(--ink)}
 .river-entries button.selected .river-title {transform:skewX(-10deg)}
+.river-timeline section {
+  --axis:max(70px,3.05em);--marker:#a43826;
+  --dot-size:max(4px,.21em);--dot-step:max(6px,.31em);--dot-gap:max(4px,.16em);
+  --gutter:calc(var(--axis) + 1px + var(--dot-gap) + var(--slots) * var(--dot-step) + .27em);
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--rows),auto);
+  font:400 clamp(20px,min(2.1vw,3.5svh),46px)/1.08 var(--display)
+}
+.river-timeline section>button {
+  grid-template-columns:var(--gutter) auto 1fr;align-items:center;font:inherit;
+  min-height:44px;padding:.33em 0;text-wrap:pretty;color:#474941
+}
+.river-timeline section time {visibility:hidden;text-align:left}
+.river-timeline .river-title:last-child {grid-column:2/-1}
+.river-timeline button.selected {color:var(--ink)}
+.river-timeline button.selected .river-title {transform:skewX(-8deg)}
+.river-period {margin-left:.7em;white-space:nowrap;color:var(--marker);font:italic max(14px,.6em)/1 var(--book);letter-spacing:0;opacity:0}
+.timeline-active .river-period {opacity:1}
+.river-timeline .show-period>button:not(.timeline-active) {color:#92928b}
+/* Give the expanded section name room without moving the titles on hover. */
+.index-entry {
+  position:relative;min-height:44px;padding:max(.33em,22px - .54em) 0 max(.33em,22px - .54em) var(--gutter);
+  color:#474941;letter-spacing:-.025em;text-wrap:pretty;overflow-wrap:anywhere
+}
+.index-entry:has(.selected) {transform:skewX(-7deg)}
+.index-work.selected {color:var(--ink)}
+.index-work::after {content:"";position:absolute;inset:0}
+.index-work time,.index-entry .river-period {
+  position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0;
+  white-space:normal;line-height:1.1
+}
+.index-work.selected :is(time,.river-period) {transform:translateY(-50%) skewX(7deg)}
+.index-entry .river-period {max-width:4.7em}
+.index-entry:has(.show-date) {z-index:1}
+.river-timeline .show-date time {
+  visibility:visible;color:var(--marker);background:var(--bg);width:2.6em;
+  font:400 clamp(14px,1.2vw,21px)/1.05 var(--book);white-space:normal
+}
+.show-period .show-date .river-period {opacity:0}
+/* Keep the milestone beside the work, separate from the years on the duration scale. */
+.show-period .index-work.show-date time {
+  left:var(--axis);width:calc(var(--gutter) - var(--axis));font:inherit;
+  text-align:center;letter-spacing:0;background:transparent
+}
+.show-period .index-work.show-date time span {
+  display:block;max-width:2.5em;margin:auto;font:400 max(12px,.51em)/1.08 var(--book)
+}
+.show-period button.show-date .river-title {grid-area:1/2}
+.show-period button.show-date :is(time,.river-period) {grid-area:1/3}
+.show-period button.show-date time {
+  width:auto;margin-left:.7em;white-space:nowrap;font:italic max(14px,.6em)/1 var(--book)
+}
+.full-index [data-section="Practice"] {--category:#994223}
+.full-index [data-section="Research"] {--category:#275b91}
+.full-index [data-section="Essays"] {--category:#74508c}
+.full-index [data-section="Tangents"] {--category:#226758}
+.full-index [data-section="Archive"] {--category:var(--archive-ink)}
+.index-entry[data-section="Archive"],.architecture-archive a {color:var(--archive-ink)}
+.index-label {
+  position:relative;isolation:isolate;display:inline-block;vertical-align:.14em;white-space:nowrap;
+  margin-left:.68em;font:400 max(14px,.56em)/1 var(--book);color:var(--category);letter-spacing:0
+}
+.index-label::before {
+  content:"";position:absolute;z-index:-1;left:-.42em;top:50%;transform:translateY(-50%);
+  width:1.44em;height:1.38em;border-radius:.24em;background:currentColor;opacity:.12
+}
+span.index-label {pointer-events:none}
+span.index-label span::after {content:" ↗";font-size:.8em}
+.index-entry:has(.selected) .index-label {transform:skewX(7deg)}
+.index-label::after {content:"";position:absolute;inset:-.7em -.42em}
+.index-label span {opacity:0}
+.index-entry:is(:hover,:focus-within) .index-label span,
+.index-work.timeline-active~.index-label span {opacity:1}
+.index-entry:is(:hover,:focus-within) .index-label::before,
+.index-work.timeline-active~.index-label::before {width:calc(100% + .84em);opacity:.16}
+button.index-label:is(:hover,:focus-visible) {text-decoration:underline}
+@media(max-width:480px) {
+  .river-timeline.full-index section {--axis:64px;--dot-size:4px;--dot-step:6px}
+  .index-label {font-size:13px}
+}
+@media(max-width:360px) {
+  .river-timeline.full-index {align-self:stretch;width:auto;margin-inline:-6px}
+  span.index-label span::after {content:none}
+}
+.index-work.timeline-active {color:var(--ink)}
+.river-plate.archive-preview {visibility:hidden}
+.river-timeline .show-period .index-work:not(.timeline-active) {color:#92928b}
+@media(prefers-reduced-motion:no-preference) {
+  .index-label::before {transition:width .16s,opacity .16s}
+  .index-label span,.index-work {transition:opacity .16s,color .18s}
+}
+/* The axis spans the button rows only. The first and last markers sit half a row in. */
+.river-axis {
+  position:absolute;grid-row:1/-1;left:var(--axis);inset-block:max(22px,.87em);
+  width:1px;pointer-events:none;font-variant-numeric:tabular-nums
+}
+.river-ticks,.river-range {position:absolute;inset:0}
+.river-ticks {background:#aeafa5}
+.river-break {
+  position:absolute;left:50%;width:.56em;height:.24em;min-width:11px;min-height:5px;
+  transform:translate(-50%,-50%) skewY(-22deg);background:var(--bg);
+  border-block:1px solid var(--accent)
+}
+.river-ticks i {position:absolute;right:0;background:#aeafa5;width:4px;height:1px}
+.river-ticks .year-tick {width:8px;background:var(--accent)}
+.river-month {
+  position:absolute;left:100%;padding-left:var(--dot-gap);transform:translateY(-50%);
+  display:flex;width:max-content;gap:calc(var(--dot-step) - var(--dot-size))
+}
+.river-dot {width:var(--dot-size);aspect-ratio:1;border-radius:50%;background:var(--category,#474941)}
+.axis-date {
+  position:absolute;right:calc(100% + 1px);width:var(--axis);display:flex;align-items:center;
+  top:50%;transform:translateY(-50%);font-family:var(--book);line-height:1;
+}
+.axis-date .year-name {font-size:max(16px,.8em);color:var(--ink)}
+.axis-date .month-name {margin-left:auto;padding-right:.4em;font-size:max(12px,.5em);color:var(--accent)}
+.month-name.crowded,.axis-date.covered {visibility:hidden}
+.river-range span {
+  position:absolute;right:.65em;top:50%;transform:translateY(-50%);white-space:nowrap;
+  font:400 max(14px,.56em)/1 var(--book);color:var(--accent)
+}
+.show-period .river-ticks,.river-range {opacity:0}
+.river-dot.timeline-active {box-shadow:0 0 0 1.5px var(--category,var(--marker));z-index:1}
+.river-month:has(.timeline-active) .month-name,.axis-date .year-name.timeline-active {color:var(--marker)}
+.river-range {left:50%;width:6px;transform:translateX(-50%);background:#b4452933}
+.river-range.timeline-active:not(.compact) {opacity:1}
+.river-range.endpoints-only span:not(:first-child,:last-child) {display:none}
+.river-range::before,.river-range::after {
+  content:"";position:absolute;top:var(--origin);width:16px;height:8px;background:var(--marker);
+  left:calc(50% + .5px + var(--dot-gap) + var(--dot-size) / 2 + var(--slot) * var(--dot-step))
+}
+.river-range::before {transform:translate(-50%,-100%);border-radius:8px 8px 0 0}
+.river-range::after {transform:translateX(-50%);border-radius:0 0 8px 8px}
+.river-range.timeline-active::before {left:50%;top:0}
+.river-range.timeline-active::after {left:50%;top:100%}
+.river-range span:is(:first-child,:last-child) {right:max(12px,.65em);font-size:max(15px,.63em);font-style:italic;color:var(--marker)}
+.river-range span:not(:first-child,:last-child)::after {
+  content:"";position:absolute;left:calc(100% + .35em);top:50%;width:.6em;height:1px;background:#aeafa5
+}
+@media(prefers-reduced-motion:no-preference) {
+  .river-period,.river-ticks,.river-range {transition:opacity .14s}
+  .river-range::before,.river-range::after {transition:top .32s cubic-bezier(.2,.75,.3,1),left .32s cubic-bezier(.2,.75,.3,1)}
+}
 .architecture-archive {
   margin-top:8svh;border-top:1px solid #b8b7ad;padding-top:1.2em;
   font:var(--minor);color:var(--ink);width:100%;
@@ -116,7 +257,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 .architecture-archive :is(i,time) {color:var(--accent)}
 .architecture-archive a time {font:var(--minor);letter-spacing:normal;text-transform:none}
 .architecture-archive a svg {width:.8em;height:.8em;transform:rotate(-45deg)}
-.architecture-archive a:is(:hover,:focus-visible) span {color:#a43826}
+.architecture-archive a:is(:hover,:focus-visible) {color:var(--ink)}
 .river-chart .architecture-archive {grid-column:1/-1;order:4;max-width:48em}
 .river-next {position:relative;margin-top:auto;font:var(--minor);padding:.4em 0}
 .river-next svg,.river-entries h3 svg {transition:transform .25s}
@@ -167,7 +308,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
   .river-plate:has(.river-crossing)~.river-entries,.river-crossing+span {animation-delay:.66s}
   .river-return~nav {animation-delay:calc(.59s - var(--return-elapsed))}
   .river-entries {margin:3.6svh 0 5svh;width:100%}
-  .river-entries section>button {font-size:clamp(23px,4.2vw,35px);min-height:44px;padding:.3em 0;grid-template-columns:2.3em 1fr}
+  .river-timeline section {font-size:clamp(20px,4.05vw,30px)}
 }
 @media(max-width:640px) {
   .river-cover nav {font-size:min(10.65vw,6.7svh)}
@@ -214,7 +355,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
   .river-grid section:not(:has(>button:nth-of-type(7))) .river-thumb {max-height:31svh}
   /* Share the remaining page height between three rows of pictures
      once wrapped titles have taken their own lines. */
-  .river-grid .river-entries:not(.index-dates) section:has(>button:nth-of-type(7)) {
+  .river-grid .river-entries:not(.full-index) section:has(>button:nth-of-type(7)) {
     min-height:calc(100svh - var(--above) - var(--below));grid-auto-rows:1fr auto;row-gap:0;
     >button {grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
     >button:nth-of-type(n+4) {padding-top:2.7svh}
@@ -273,7 +414,7 @@ body.river:has(main:not(.reading,.profiling),.river-leaf>.sky) {overflow:hidden;
 @media(max-width:740px) {
   .river-grid section {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
   .river-grid .river-entries section>button {grid-template-columns:1fr;gap:.22em;font-size:clamp(18px,4.8vw,25px)}
-  .river-grid button time {grid-area:3/1}
+  .river-grid button time {grid-area:3/1;text-align:left}
   .river-grid section:not(.single-row)>button {grid-template-rows:auto 1fr auto;align-items:start}
   .river-grid .river-thumb {aspect-ratio:1.32;margin-bottom:.25em}
   .river-grid .single-row>button:first-child {grid-column:1/-1;grid-template-columns:1fr auto}

@@ -348,6 +348,187 @@ test('The public portal offers Chart and leaves Graph in the study',()=>{
   }finally{window.close()}
 });
 
+test('Timeline keeps five empty months but folds six or more into a single interval',()=>{
+  const {window}=openIndex(true,true);
+  try{
+    const months=new Map([[36,[]],[30,[]],[23,[]],[1,[]]]);
+    assert.deepEqual([...window.timelineCalendar(months)],[36,35,34,33,32,31,30,23,1]);
+  }finally{window.close()}
+});
+
+test('Index merges all sections by month and links each label back to its own section',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    const timeline=section=>[...section.querySelectorAll(':scope > button, .index-work')].map(row=>{
+      const time=row.querySelector('time');
+      const iso=time.dateTime;
+      const label=iso.length===4?iso:new Date(iso).toLocaleDateString('en-US',{
+        timeZone:'UTC',month:'short',year:'numeric'
+      });
+      assert.equal(time.textContent,label);
+      if(section.closest('.river-timeline')){
+        assert.match(iso,/^\d{4}-\d{2}/);
+        assert.ok(row.getAttribute('aria-label').includes(row.querySelector('.river-period')?.textContent||label));
+      }else{
+        assert.equal(row.querySelector('.river-dot'),null);
+      }
+      return [row.dataset.page,iso];
+    });
+    function checkScale(){
+      assert.equal(all('.river-entries section').length,1);
+      assert.equal(all('.river-axis').length,1);
+      const rows=timeline(one('.river-entries section'));
+      const dates=rows.map(([,date])=>date);
+      assert.deepEqual(dates,[...dates].sort().reverse());
+      const months=dates.map(date=>{
+        const [year,month]=date.split('-').map(Number);
+        return year*12+month-1;
+      });
+      const dots=all('.river-dot');
+      assert.equal(dots.length,months.length);
+      const skipped=new Set(),breaks=[];
+      for(let i=1;i<months.length;i++){
+        const empty=months[i-1]-months[i]-1;
+        if(empty<6)continue;
+        breaks.push(months[i-1]);
+        for(let n=1;n<=empty;n++)skipped.add(months[i]+n);
+      }
+      const quarters=[],years=[],visible=[];
+      for(let m=months[0];m>=months.at(-1);m--){
+        if(skipped.has(m))continue;
+        visible.push(m);
+        if(m%3===0||months[0]===months.at(-1))quarters.push(m);
+        if(!years.includes(Math.floor(m/12)))years.push(Math.floor(m/12));
+      }
+      assert.deepEqual(all('.month-name:not(.crowded)').map(el=>Number(el.closest('.river-month').dataset.month)),quarters);
+      assert.deepEqual(all('.year-name').map(el=>Number(el.textContent)),years);
+      all('.river-month').forEach(group=>{
+        const m=Number(group.dataset.month);
+        const month=new Date(Date.UTC(2026,m%12)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short'});
+        assert.equal(group.querySelector('.month-name').textContent,month);
+      });
+      const widest=Math.max(...all('.river-month').map(group=>group.querySelectorAll('.river-dot').length));
+      assert.equal(Number(one('.river-entries section').style.getPropertyValue('--slots')),widest);
+      const span=visible.length-1;
+      const marks=all('.river-break');
+      assert.equal(marks.length,breaks.length);
+      marks.forEach((mark,i)=>{
+        const midpoint=100*(visible.indexOf(breaks[i])+.5)/span;
+        assert.ok(Math.abs(parseFloat(mark.style.top)-midpoint)<.001);
+      });
+      dots.forEach((dot,i)=>{
+        const expected=span?100*visible.indexOf(months[i])/span:50;
+        const group=dot.closest('.river-month');
+        assert.ok(Math.abs(parseFloat(group.style.top)-expected)<.001);
+        assert.equal(Number(group.dataset.month),months[i]);
+        assert.equal(Number(dot.dataset.dot),i);
+        if(i&&months[i]===months[i-1])assert.equal(group,dots[i-1].parentElement);
+      });
+      return rows;
+    }
+    const groups=all('.river-entries section').map(section=>{
+      const button=section.querySelector('h3 button');
+      return {key:button.dataset.page,name:button.textContent.trim(),rows:timeline(section)};
+    });
+    for(const {key,rows} of groups){
+      one(`.river-entries [data-page="${key}"]`).click();
+      assert.deepEqual(timeline(one('.river-entries section')),rows);
+      one('.river-leaf .river-mast [data-page="index"]').click();
+    }
+    one('[data-view="list"]').click();
+    const list=checkScale();
+    assert.equal(list.length,groups.flatMap(g=>g.rows).length+2);
+    for(const {key,name,rows} of groups){
+      const ids=new Map(rows);
+      const filtered=list.filter(([id])=>ids.has(id));
+      assert.equal(filtered.length,rows.length);
+      for(const [id,date] of filtered){
+        assert.ok(date.startsWith(ids.get(id)));
+        const work=one(`.index-work[data-page="${id}"]`);
+        const label=work.nextElementSibling;
+        assert.equal(label.dataset.page,key);
+        assert.equal(label.firstChild.textContent,name[0]);
+        assert.equal(label.textContent,name);
+        assert.equal(work.parentElement.dataset.section,name);
+        assert.equal(one(`.river-dot[data-dot="${list.findIndex(([key])=>key===id)}"]`).dataset.section,name);
+        assert.ok(work.getAttribute('aria-label').includes(name));
+      }
+      one(`.index-label[data-page="${key}"]`).click();
+      assert.equal(one('.index-label'),null);
+      assert.deepEqual(checkScale(),filtered);
+      one('.river-leaf .river-mast [data-page="index"]').click();
+    }
+  }finally{window.close()}
+});
+
+test('Focus reveals one month or two duration endpoints within the current section',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    one('[data-view="list"]').click();
+    assert.equal(one('.timeline-active'),null);
+    const find=name=>all('.river-timeline .river-title').find(el=>el.textContent===name).parentElement;
+    for(const [name,period,start,end] of [
+      ['Natalie','2023–present','2023','Present'],
+      ['Floralis','2022–2025','2022','2025'],
+      ['Vitrum Leve','2018–2024','2018','2024'],
+      ['Agent Usage Stat','May–Sep','May','Sep']
+    ]){
+      const row=find(name);
+      row.focus();
+      assert.equal(one('.timeline-active .river-period').textContent,period);
+      const ranges=all('.river-range.timeline-active');
+      assert.equal(ranges.length,1);
+      assert.equal(ranges[0].closest('section'),row.closest('section'));
+      const dot=all('.river-dot')[all('.index-work').indexOf(row)];
+      const slot=[...dot.parentElement.querySelectorAll('.river-dot')].indexOf(dot);
+      assert.equal(ranges[0].style.getPropertyValue('--slot'),String(slot));
+      assert.equal(ranges[0].firstElementChild.textContent,end);
+      assert.equal(ranges[0].lastElementChild.textContent,start);
+      assert.equal(one('.river-dot.timeline-active'),null);
+    }
+    find('Notra').focus();
+    assert.equal(one('.show-period'),null);
+    const november=one('.river-dot.timeline-active').parentElement.querySelector('.month-name');
+    assert.equal(november.textContent,'Nov');
+    assert.ok(!november.classList.contains('crowded'));
+    assert.equal(one('.year-name.timeline-active').textContent,'2025');
+    find('The Paved World').focus();
+    assert.ok(november.classList.contains('crowded'));
+    const june=one('.river-dot.timeline-active');
+    assert.equal(june.parentElement.querySelector('.month-name').textContent,'Jun');
+    find('The Eyeball Line').focus();
+    const other=one('.river-dot.timeline-active');
+    assert.notEqual(other,june);
+    assert.equal(other.parentElement,june.parentElement);
+    assert.equal(all('.river-dot.timeline-active').length,1);
+    find('The Eyeball Line').blur();
+    assert.equal(one('.timeline-active'),null);
+  }finally{window.close()}
+});
+
+test('The glass bridge duration stays within the visible part of the Index when scrolling',()=>{
+  const {window,one,all}=openIndex(true,true);
+  try{
+    one('[data-view="list"]').click();
+    const row=all('.index-work').find(el=>el.textContent.includes('Vitrum Leve'));
+    const axis=one('.river-axis');
+    let top=-1100;
+    axis.getBoundingClientRect=()=>({top,bottom:top+2200});
+    row.getBoundingClientRect=()=>({top:top+1500,bottom:top+1550});
+    row.focus();
+    const range=one('.river-range.timeline-active');
+    for(top of [-1100,-1250,-1650]){
+      window.dispatchEvent(new window.Event('scroll'));
+      const start=top+2200-parseFloat(range.style.bottom);
+      const end=top+parseFloat(range.style.top);
+      assert.ok(end>=8&&start<=window.innerHeight-8&&start>end);
+      assert.ok(!range.classList.contains('compact'));
+    }
+    row.blur();
+    assert.equal(one('.show-period'),null);
+  }finally{window.close()}
+});
+
 test('The architecture archive stays outside the project count in every Index view',()=>{
   const {window,one,all}=openIndex(true,true);
   try{
@@ -355,14 +536,20 @@ test('The architecture archive stays outside the project count in every Index vi
     for(const view of ['grid','chart','list']){
       one(`[data-view="${view}"]`).click();
       assert.equal(Number(one('.river-heading sup').textContent),count);
-      assert.equal(all('.architecture-archive').length,1);
-      const archive=all('.architecture-archive a');
+      const list=view==='list';
+      assert.equal(all('.architecture-archive').length,list?0:1);
+      const archive=all(list?'.index-work:not([data-page])':'.architecture-archive a');
+      assert.equal(one('.index-entry small, .architecture-archive small'),null);
       assert.match(archive[0].getAttribute('aria-label'),/Xiaohan Wang/);
       assert.match(archive[1].getAttribute('aria-label'),/MONOARCHI/);
-      assert.deepEqual(archive.map(a=>[a.hostname,a.querySelector('time').textContent]),
+      assert.deepEqual(archive.map(a=>[a.hostname,a.querySelector('time').dateTime.slice(0,4)||a.querySelector('time').textContent]),
         [['www.design.upenn.edu','2021'],['www.archdaily.com','2018']]);
+      if(list){
+        assert.deepEqual(archive.map(a=>a.querySelector('time').dateTime),['2021-05','2018-08']);
+        assert.ok(archive.every(a=>a.nextElementSibling.textContent.trim()==='Archive'));
+      }
     }
-    one('.river-entries h3 button').click();
+    one('.index-label').click();
     assert.equal(one('.architecture-archive'),null);
   }finally{window.close()}
 });

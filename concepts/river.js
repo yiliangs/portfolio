@@ -572,26 +572,49 @@ function river(signal){
       return;
     }
     const grid=gridView();
+    const unified=group<0&&!grid;
     const chapters=group<0?typeOrder:[group];
     const covers=['canti-lever-house','prototype-to-massing','the-paved-world',motionStory.slug];
     const count=chapters.reduce((n,i)=>n+entries(i).length,0);
     const singleRow=grid&&count<=3;
     const caption=w=>w.caption||riverCaptions[w.slug];
-    function row(w,index,items){
-      const date=group<0?indexDate(w,grid?null:items[index-1]?.year):`<time>${w.year}</time>`;
-      return `<button data-page="${w.id}">${grid?riverThumbnail(w,index):''}
-        ${date}<span class="river-title">${w.name}</span>${singleRow?`<em>${caption(w)}</em>`:''}
+    function row(w,index){
+      const month=grid?indexMonths[w.slug]:timelineMonth(w);
+      const date=month?shortMonths[month-1]+' '+w.year:String(w.year);
+      const period=!grid&&projectPeriod(w);
+      if(unified){
+        const section=w.archive?'Archive':labels[w.group];
+        const category=`${section[0]}<span>${section.slice(1)}</span>`;
+        const target=w.archive?`href="${w.url}"`:`href="#river/index/${w.slug}" data-page="${w.id}"`;
+        const link=w.archive?`<span class="index-label">${category}</span>`:
+          `<button class="index-label" data-page="group${w.group}" aria-label="Open ${section}">${category}</button>`;
+        return `<div class="index-entry" data-section="${section}">
+          <a class="index-work" ${target} aria-label="${w.name}, ${section}, ${period||date}${w.archive?', '+w.archive:''}">
+            <time datetime="${workDateISO(w,month)}"><span>${date}</span></time>
+            ${period?`<span class="river-period">${projectPeriod(w,true)}</span>`:''}
+            <span class="river-title">${w.name}</span></a>&#8288;${link}
+        </div>`;
+      }
+      return `<button data-page="${w.id}"
+          ${grid?'':`aria-label="${w.name}, ${period||date}"`}>${grid?riverThumbnail(w,index):''}
+        <time datetime="${workDateISO(w,month)}">${date}</time>
+        <span class="river-title">${w.name}</span>${period?`<span class="river-period">${projectPeriod(w,true)}</span>`:''}
+        ${singleRow?`<em>${caption(w)}</em>`:''}
       </button>`;
     }
-    function chapter(i){
-      const items=entries(i);
-      const first=findWork(covers[i]);
-      const ordered=group<0?items.sort(newestFirst):[first,...items.filter(w=>w!==first)];
-      return `<section${singleRow?' class="single-row"':''}>
-        ${group<0?`<h3><button data-page="group${i}">${labels[i]} ${arrow}</button></h3>`:''}
+    function chapter(i,ordered){
+      const axis=grid?null:timelineAxis(ordered);
+      const layout=grid?(singleRow?' class="single-row"':''):
+        ` style="--rows:${ordered.length};--slots:${axis.slots}"`;
+      return `<section${layout}>
+        ${group<0&&grid?`<h3><button data-page="group${i}">${labels[i]} ${arrow}</button></h3>`:''}
         ${ordered.map(row).join('')}
+        ${axis?.html||''}
       </section>`;
     }
+    const indexItems=unified?[...chapters.flatMap(entries),...archiveWorks].sort(timelineOrder):null;
+    const contents=unified?chapter(null,indexItems):
+      chapters.map(i=>chapter(i,entries(i).sort(grid?newestFirst:timelineOrder))).join('')+(group<0?architectureArchive():'');
     const next=typeOrder[(typeOrder.indexOf(group)+1)%typeOrder.length];
     leaf.insertAdjacentHTML('beforeend',`<div class="river-spread${grid?' river-grid':''}">
       <div class="river-heading">
@@ -600,13 +623,13 @@ function river(signal){
         ${grid&&!singleRow?'<p class="river-note"></p>':''}
       </div>
       ${grid?'':'<button class="river-plate" tabindex="-1"><canvas aria-hidden="true"></canvas><span></span></button>'}
-      <div class="river-entries${group<0?' index-dates':''}">${chapters.map(chapter).join('')}${group<0?architectureArchive():''}</div>
+      <div class="river-entries${group<0?' full-index':''}${grid?'':' river-timeline'}">${contents}</div>
       <button class="river-next" data-page="${group<0?'home':'group'+next}">${group<0?'Home':labels[next]} ${arrow}</button>
     </div>`);
     const plate=leaf.querySelector('.river-plate');
     const note=leaf.querySelector('.river-note');
     spread=plate?riverPrint(plate.querySelector('canvas'),banks,onPrint):null;
-    const rows=[...leaf.querySelectorAll('.river-entries section > button')];
+    const rows=[...leaf.querySelectorAll('.river-entries section > button, .index-work')];
     let selected;
     bindViews(group);
     function preview(row){
@@ -622,13 +645,253 @@ function river(signal){
       plate.querySelector('span').textContent=caption(w);
       spread.show(w);
     }
+    const ticks=leaf.querySelector('.river-ticks');
+    let active,activeDot,activeRange;
+    const axisDates=[...leaf.querySelectorAll('.axis-date')];
+    function layoutDates(){
+      if(!activeRange)spaceMonthLabels(axisDates,activeDot?.parentElement);
+      updateVisibleDates(true);
+    }
+    function updateVisibleDates(resized=false){
+      if(!activeDot)return;
+      if(activeRange){
+        fitTimelineRange(activeRange,activeDot,active);
+        return;
+      }
+      const {top,bottom}=activeDot.getBoundingClientRect();
+      const row=active.getBoundingClientRect();
+      const center=(row.top+row.bottom)/2;
+      const outside=(bottom<0||top>innerHeight)&&center>0&&center<innerHeight;
+      if(!resized&&active.classList.contains('show-date')===outside)return;
+      active.classList.toggle('show-date',outside);
+      // The offscreen date uses the same margin as the calendar.
+      const local=outside&&active.querySelector('time').getBoundingClientRect();
+      const covered=axisDates.map(date=>{
+        if(!local)return false;
+        const bounds=date.getBoundingClientRect();
+        return bounds.top<local.bottom&&bounds.bottom>local.top;
+      });
+      axisDates.forEach((date,i)=>date.classList.toggle('covered',covered[i]));
+    }
+    function highlight(row){
+      if(active===row)return;
+      clearHighlight(false);
+      active=row;
+      const index=rows.indexOf(row);
+      const work=unified?indexItems[index]:entry(row.dataset.page);
+      if(!work.archive)preview(row);
+      else plate.classList.add('archive-preview');
+      const section=row.closest('section');
+      activeDot=section.querySelector(`[data-dot="${index}"]`);
+      activeRange=section.querySelector(`[data-range="${work.id}"]`);
+      row.classList.add('timeline-active');
+      if(activeRange){
+        fitTimelineRange(activeRange,activeDot,active);
+        section.classList.add('show-period');
+        activeRange.classList.add('timeline-active');
+      }else{
+        activeDot?.classList.add('timeline-active');
+        section.querySelector(`[data-year="${work.year}"]`)?.classList.add('timeline-active');
+        layoutDates();
+      }
+    }
+    function clearHighlight(restoreDates=true){
+      if(!active)return;
+      const section=active.closest('section');
+      section.classList.remove('show-period');
+      for(const el of section.querySelectorAll('.timeline-active'))el.classList.remove('timeline-active');
+      if(active.classList.contains('show-date')){
+        active.classList.remove('show-date');
+        for(const date of axisDates)date.classList.remove('covered');
+      }
+      plate.classList.remove('archive-preview');
+      active=activeDot=activeRange=null;
+      if(restoreDates)layoutDates();
+    }
+    if(ticks){
+      const observer=new ResizeObserver(layoutDates);
+      observer.observe(ticks);
+      const scroll=()=>updateVisibleDates();
+      window.addEventListener('scroll',scroll,{passive:true});
+      window.addEventListener('resize',layoutDates);
+      window.visualViewport?.addEventListener('resize',layoutDates);
+      window.visualViewport?.addEventListener('scroll',scroll);
+      stopStory=()=>{
+        observer.disconnect();
+        window.removeEventListener('scroll',scroll);
+        window.removeEventListener('resize',layoutDates);
+        window.visualViewport?.removeEventListener('resize',layoutDates);
+        window.visualViewport?.removeEventListener('scroll',scroll);
+      };
+    }
+    const select=grid?preview:highlight;
     for(const row of rows){
       // A new page can appear under a stationary mouse.
-      row.onpointermove=e=>{if(e.pointerType!=='touch')preview(row)};
-      row.onfocus=()=>preview(row);
+      const hit=unified?row.parentElement:row;
+      hit.onpointermove=e=>{if(e.pointerType!=='touch')select(row)};
+      hit.addEventListener('focusin',()=>select(row));
+      if(grid)continue;
+      const leave=()=>{if(row===active)clearHighlight()};
+      hit.onpointerleave=leave;
+      hit.addEventListener('focusout',leave);
+      // A touch on the date margin previews the date. The title still opens in one tap.
+      row.onclick=e=>{
+        if(unified&&row.dataset.page){
+          if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey){e.stopPropagation();return}
+          e.preventDefault();
+        }
+        if(e.pointerType!=='touch'||e.clientX>=row.querySelector('.river-title').getBoundingClientRect().left)return;
+        e.preventDefault();
+        e.stopPropagation();
+        highlight(row);
+      };
     }
-    preview(rows.find(row=>entry(row.dataset.page)===old)||rows[0]);
+    // Keep the featured print without moving it ahead of newer work.
+    const featured=old||(group>=0&&findWork(covers[group]));
+    preview(rows.find(row=>entry(row.dataset.page)===featured)||rows[0]);
   }
+}
+
+// Project dates from the CV. The index still sorts by the individual work or release.
+const projectStarts={natalie:2023,floralis:2022,'glass-bridge':2018};
+function projectPeriod(work,compact=false){
+  if(work.slug==='agent-usage-stat')return compact?'May–Sep':'May–September 2026';
+  const start=projectStarts[work.slug];
+  return start?`${start}–${work.slug==='natalie'?'present':work.year}`:'';
+}
+
+// List milestones supplement year-level credits without changing article or chart dates.
+const timelineMilestones={
+  'rhino-agent-harness':11, // First documented in the CV on November 23, 2026.
+  stackmix:8, // Shared NatSolve engine, StackMix #46, August 25, 2026.
+  'knowledge-ratchet':8, // First build and debugging records, August 2026.
+  bitflip:1, // Completion month in the Tirana festival record.
+  floralis:7 // MaterialDistrict feature, July 8, 2025.
+};
+const shortMonths=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function timelineMonth(work){
+  return work.month||indexMonths[work.slug]||timelineMilestones[work.slug];
+}
+function monthNumber(work){
+  return work.year*12+timelineMonth(work)-1;
+}
+function timelineOrder(a,b){
+  return monthNumber(b)-monthNumber(a)||newestFirst(a,b);
+}
+
+// After two quarters without an entry, replace the empty months with a break.
+// This affects the overview only. A focused project still uses its full dates.
+function timelineCalendar(months){
+  const calendar=[];
+  for(const month of months.keys()){
+    const previous=calendar.at(-1);
+    if(previous!==undefined&&previous-month<=6){
+      for(let m=previous-1;m>month;m--)calendar.push(m);
+    }
+    calendar.push(month);
+  }
+  return calendar;
+}
+
+function timelineAxis(items){
+  const months=new Map();
+  items.forEach((work,index)=>{
+    if(!timelineMonth(work))return;
+    const m=monthNumber(work);
+    if(!months.has(m))months.set(m,[]);
+    months.get(m).push(index);
+  });
+  if(!months.size)return {slots:0,html:''};
+  const calendar=timelineCalendar(months);
+  const intervals=calendar.length-1;
+  const position=i=>intervals?100*i/intervals:50;
+  const ticks=[],ranges=[];
+  let slots=0;
+  for(const [i,m] of calendar.entries()){
+    const previous=calendar[i-1];
+    if(i&&previous-m>1){
+      ticks.push(`<span class="river-break" style="top:${position(i-.5)}%"></span>`);
+    }
+    const group=months.get(m)||[];
+    const quarter=m%3===0||!intervals;
+    const year=Math.floor(m/12);
+    const yearStart=!i||Math.floor(previous/12)!==year;
+    const style=`style="top:${position(i)}%"`;
+    if(group.length||quarter||yearStart){
+      // Reserve space for the widest month. Every row starts just right of the axis.
+      slots=Math.max(slots,group.length);
+      const dots=group.map((index,slot)=>{
+        const work=items[index];
+        if(projectPeriod(work))ranges.push(timelineRange(work,position(i),slot));
+        return `<span class="river-dot" data-dot="${index}" data-section="${typeNames[work.group]||'Archive'}"></span>`;
+      });
+      const yearLabel=yearStart?`<span class="year-name" data-year="${year}">${year}</span>`:'';
+      ticks.push(`<span class="river-month${quarter?' quarter':''}" data-month="${m}" ${style}>
+        <span class="axis-date">${yearLabel}<span class="month-name${quarter?'':' crowded'}">${shortMonths[m%12]}</span></span>${dots.join('')}
+      </span>`);
+    }
+    if(!group.length){
+      ticks.push(`<i${yearStart?' class="year-tick"':''} ${style}></i>`);
+    }
+  }
+  const html=`<div class="river-axis" aria-hidden="true">
+    <div class="river-ticks">${ticks.join('')}</div>
+    ${ranges.join('')}
+  </div>`;
+  return {slots,html};
+}
+
+// Keep a regular quarterly cadence, briefly making room for the selected month.
+function spaceMonthLabels(dates,activeMonth){
+  if(!dates.length)return;
+  const labels=dates.map(date=>date.querySelector('.month-name'));
+  const gap=labels[0].offsetHeight+1;
+  const activeY=activeMonth?.offsetTop??Infinity;
+  const positions=dates.map(date=>date.parentElement.offsetTop);
+  labels.forEach((label,i)=>{
+    const month=dates[i].parentElement;
+    const visible=month===activeMonth||(month.classList.contains('quarter')&&Math.abs(positions[i]-activeY)>=gap);
+    label.classList.toggle('crowded',!visible);
+  });
+}
+
+// Fit the whole project into the visible part of the axis without scrolling the list.
+function fitTimelineRange(range,dot,row){
+  const axis=range.parentElement.getBoundingClientRect();
+  const viewport=window.visualViewport;
+  const viewTop=viewport?.offsetTop||0;
+  const viewBottom=viewTop+(viewport?.height||innerHeight);
+  const inset=Math.max(24,range.firstElementChild.offsetHeight+8);
+  const top=Math.max(axis.top,viewTop+inset);
+  const bottom=Math.min(axis.bottom,viewBottom-inset);
+  const available=bottom-top;
+  const compact=available<2*inset;
+  range.classList.toggle('compact',compact);
+  row.classList.toggle('show-date',!compact);
+  if(compact)return;
+
+  const point=dot.getBoundingClientRect();
+  const origin=point.top+point.height/2;
+  const box=row.getBoundingClientRect();
+  const center=(box.top+box.bottom)/2;
+  // When the original dot is outside the view, start the split beside the title.
+  const from=origin>=top&&origin<=bottom?origin:Math.max(top,Math.min(center,bottom));
+  range.style.top=(top-axis.top)+'px';
+  range.style.bottom=(axis.bottom-bottom)+'px';
+  range.style.setProperty('--origin',(from-top)+'px');
+  const step=available/(range.children.length-1);
+  range.classList.toggle('endpoints-only',step<inset);
+}
+
+function timelineRange(work,origin,slot){
+  const ongoing=work.slug==='natalie';
+  const start=projectStarts[work.slug];
+  const end=ongoing?Math.max(work.year+1,new Date().getFullYear()):work.year;
+  const labels=start?Array.from({length:end-start+1},(_,i)=>end-i):['Sep','Aug','Jul','Jun','May'];
+  if(ongoing)labels[0]='Present';
+  return `<div class="river-range" data-range="${work.id}" style="--origin:${origin}%;--slot:${slot}">
+    ${labels.map((label,i)=>`<span style="top:${100*i/(labels.length-1)}%">${label}</span>`).join('')}
+  </div>`;
 }
 
 // Earlier design credits lead to the original records, outside the current work count.
@@ -703,20 +966,15 @@ function articleHeading(piece,tangent){
 
 function articleCredit(piece,tangent){
   if(piece.slug==='agent-usage-stat'){
-    return `<div class="by">${piece.name}<i>Developed May–September 2026</i></div>`;
+    return `<div class="by">${piece.name}<i>Developed ${projectPeriod(piece)}</i></div>`;
   }
-  const {slug,year,day}=piece;
-  const month=indexMonths[slug];
-  const date=month?new Date(indexTimestamp(piece)).toLocaleDateString('en-US',{
-    timeZone:'UTC',month:'long',year:'numeric',day:day?'numeric':undefined
-  }):year;
-  const iso=month?`${year}-${pad(month)}${day?'-'+pad(day):''}`:year;
-  const time=`<time datetime="${iso}">${date}</time>`;
+  const date=workDateLabel(piece,'long');
+  const time=`<time datetime="${workDateISO(piece)}">${date}</time>`;
   if(!tangent){
     const by=piece.by.replace(' · '+date,'');
     return `<div class="by">${by}</div>${time}`;
   }
-  const story=tangentStories[slug];
+  const story=tangentStories[piece.slug];
   const by=story?.mount?story.by:piece.by;
   return by?`<div class="by">${by}${time}</div>`:time;
 }
@@ -743,16 +1001,18 @@ const indexMonths={
 function indexTimestamp({year,slug,day}){
   return Date.UTC(year,(indexMonths[slug]||1)-1,day||1);
 }
-function newestFirst(a,b){
-  return indexTimestamp(b)-indexTimestamp(a);
+function workDateISO({slug,year,day},month=indexMonths[slug]){
+  return month?`${year}-${pad(month)}${day?'-'+pad(day):''}`:String(year);
 }
-function indexDate({slug,year,day},previousYear){
-  const month=indexMonths[slug];
-  if(!month)return `<time>${year}</time>`;
-  const label=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1];
-  const date=label+' '+year;
-  const iso=`${year}-${pad(month)}${day?'-'+pad(day):''}`;
-  return `<time datetime="${iso}" aria-label="${date}">${year===previousYear?label:date}</time>`;
+function newestFirst(a,b){
+  // A bare year sorts after its dated entries, including January.
+  return workDateISO(b).localeCompare(workDateISO(a));
+}
+function workDateLabel(work,month){
+  if(!indexMonths[work.slug])return String(work.year);
+  return new Date(indexTimestamp(work)).toLocaleDateString('en-US',{
+    timeZone:'UTC',month,year:'numeric',day:month==='long'&&work.day?'numeric':undefined
+  });
 }
 
 // On narrow screens the channel flows below the last line of copy.
