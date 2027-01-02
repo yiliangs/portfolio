@@ -126,6 +126,20 @@ test('Natalie UI preserves the hovered cell and compares the initial stack in bo
       'The geometry of harmony','Keeping two drawings in register'
     ]);
     const tools=all('.nu-track button');
+    const cells=all('.nu-slots span');
+    const colors=new Map();
+    assert.deepEqual(cells.map(c=>c.textContent),['1','2','3','4','5','6','7','8']);
+    // Every point of each collapsed target must survive expansion from either side.
+    for(const source of tools){
+      for(const target of tools){
+        source.click();
+        const left=parseFloat(target.style.left);
+        const right=left+(target===source?37.5:12.5);
+        target.click();
+        const expanded=parseFloat(target.style.left);
+        assert.ok(expanded<=left&&expanded+37.5>=right);
+      }
+    }
     for(const i of [3,4,3,0,5,2,1]){
       const from=parseFloat(tools[i].style.left);
       tools[i].click();
@@ -137,6 +151,15 @@ test('Natalie UI preserves the hovered cell and compares the initial stack in bo
       assert.equal(one('.nu-rail').style.getPropertyValue('--at'),String(i));
       assert.deepEqual(all('.nu-icon').map(el=>el.style.opacity),tools.map((_,j)=>j===i?'0':'1'));
       assert.equal(all('.nu-slots .lit').length,3);
+      assert.equal(new Set(cells.map(c=>c.style.backgroundColor)).size,6);
+      tools.forEach((tool,index)=>{
+        const start=parseFloat(tool.style.left)/12.5;
+        const color=cells[start].style.backgroundColor;
+        if(!colors.has(index))colors.set(index,color);
+        assert.equal(color,colors.get(index));
+        assert.equal(cells.filter(c=>c.style.backgroundColor===color).length,index===i?3:1);
+        assert.ok(cells.slice(start,start+(i===index?3:1)).every(c=>c.style.backgroundColor===color));
+      });
     }
     for(const image of all('.natalie-story image')){
       const file='.'+new URL(image.getAttribute('href'),window.location.href).pathname;
@@ -154,7 +177,15 @@ test('Natalie UI preserves the hovered cell and compares the initial stack in bo
     tools[3].focus();
     assert.equal(one('.nu-tool-label').textContent,'Unit Stacking');
     tools[3].blur();
-    assert.equal(one('.nu-tool-label').textContent,tools[1].getAttribute('aria-label'));
+    assert.equal(one('.nu-tool-label').textContent,'Unit Stacking');
+    const track=one('.nu-track');
+    for(const i of [4,3,2,3]){
+      tools[i].onpointerenter({pointerType:'mouse'});
+      track.onpointerleave({pointerType:'mouse'});
+      assert.equal(one('.nu-tool-label').textContent,tools[i].getAttribute('aria-label'));
+      assert.equal(tools[i].getAttribute('aria-pressed'),'true');
+      assert.deepEqual(all('.nu-slots .lit').map(c=>Number(c.textContent)),[i+1,i+2,i+3]);
+    }
     assert.ok(!one('.nu-rail').classList.contains('nu-inside'));
     const frame=one('.nu-studio iframe');
     assert.equal(frame.getAttribute('sandbox'),'allow-scripts');
@@ -189,33 +220,9 @@ test('Natalie UI preserves the hovered cell and compares the initial stack in bo
       one('[data-slider-radius="'+r+'"]').click();
       assert.equal(one('[data-cut]:not([hidden]) code').textContent,'765 − '+r+' = '+(765-r)+' px');
     }
-    // Compare along a 45-degree ray. The gap excludes the frame's own 1px border.
-    const radius=one('.nu-adjust input');
-    assert.equal(one('[data-corner][aria-pressed=true]').textContent,'Count');
-    assert.equal(+radius.value,4);
-    assert.equal(one('.nu-lab .nu-stats b').textContent,'8 px');
-    assert.equal(one('[data-rule=center]').hidden,true);
-    one('[data-rule=equal]').click();
-    assert.equal(all('.nu-lab b')[2].textContent,'4.66 px');
-    one('[data-rule=built]').click();
-    assert.equal(all('.nu-lab b')[2].textContent,'3 px');
-    for(const [i,outer,inner,gap] of [[0,11,8,3],[1,11,4,7],[2,8,5,3]]){
-      all('[data-corner]')[i].click();
-      const readGap=()=>all('.nu-lab b').map(b=>parseFloat(b.textContent));
-      assert.equal(+radius.value,inner);
-      assert.deepEqual(readGap(),[outer,gap,gap+.41]);
-      one('[data-rule=center]').click();
-      assert.equal(+radius.value,inner-1);
-      assert.deepEqual(readGap(),[outer,gap,gap]);
-      one('[data-rule=equal]').click();
-      assert.equal(+radius.value,outer);
-      assert.equal(readGap()[2],gap===3?4.66:10.31);
-      radius.value=inner-.5;
-      radius.dispatchEvent(new window.Event('input'));
-      assert.equal(one('.nu-form [aria-pressed=true]'),null);
-      assert.equal(readGap()[2],gap+.21);
-      one('[data-rule=built]').click();
-      assert.equal(+radius.value,inner);
+    for(const job of ['panel','bar']){
+      one('[data-job='+job+']').click();
+      assert.equal(one('[data-job-view]:not([hidden])').dataset.jobView,job);
     }
     for(const joint of ['separate','joined']){
       one('[data-tab-cut='+joint+']').click();
@@ -228,8 +235,8 @@ test('Natalie UI preserves the hovered cell and compares the initial stack in bo
       all('.natalie-story>h3').map(heading=>heading.id));
     const figures=all('.natalie-story figure');
     assert.deepEqual(figures.map(f=>f.querySelector('figcaption i').textContent.trim()),
-      Array.from({length:22},(_,i)=>'Fig. '+(i+1)));
-    assert.ok(['nu-vignettes','nu-trace','nu-tangents','nu-radii','nu-centers','nu-lab','nu-tab-cut']
+      Array.from({length:19},(_,i)=>'Fig. '+(i+1)));
+    assert.ok(['nu-vignettes','nu-trace','nu-tangents','nu-radii','nu-tab-cut']
       .every((name,i)=>figures[9+i].classList.contains(name)));
     const atlas=one('.nu-vignettes');
     const tiles=all('.nu-tiles button');
@@ -304,16 +311,8 @@ test('Natalie UI preserves the hovered cell and compares the initial stack in bo
     one('.nu-mix button:first-child').click();
     assert.deepEqual(all('.nu-pair b').map(n=>n.textContent),['439 units','504 units']);
     assert.deepEqual(all('.nu-mix tbody td:last-child').map(n=>n.textContent),['+89','+30','−40','−14']);
-    assert.ok(one('.nu-engineering .nu-motion'));
-    assert.ok(!one('.nu-engineering').open);
-    one('.nu-engineering summary').click();
-    assert.ok(one('.nu-engineering').open);
-    const slider=one('.nu-motion input');
-    for(const [time,height] of [[0,433],[48,753],[240,908]]){
-      slider.value=time;
-      slider.dispatchEvent(new window.Event('input'));
-      assert.equal(one('.nu-motion output').textContent,time+' ms · '+height+' px');
-    }
+    assert.ok(['nu-stack','nu-shares','nu-mix-ends','nu-mix','nu-results']
+      .every((name,i)=>figures[14+i].classList.contains(name)));
     one('.related button').click();
     one('.related [data-page="natalie-story"]').click();
     assert.ok(one('.natalie-story'));

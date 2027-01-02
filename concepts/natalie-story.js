@@ -8,9 +8,6 @@ function mountNatalieStory(article){
   const file=name=>asset(natalieStory,name);
   let number=0;
   const cap=text=>`<figcaption><i>Fig. ${++number}</i><span>${text}</span></figcaption>`;
-  const panel=(name,height,alt)=>`<a class="nu-photo" href="${file(name+'.png')}" target="_blank" rel="noopener" title="Open full-size panel">
-    <img loading="lazy" width="856" height="${height}" src="${file(name+'.png')}" alt="${alt}">
-  </a>`;
   article.classList.add('natalie-story');
   article.insertAdjacentHTML('beforeend',`
     <p class="article-lead">On a drawing sheet I can follow a wall from plan to section with my finger. <em>How do I keep two drawings in register when one replaces the other?</em></p>
@@ -33,20 +30,22 @@ function mountNatalieStory(article){
     <nav class="nu-index" aria-label="In this article"></nav>
 
     <h3 id="nu-bar" data-chapter="Pointer">Keeping the pointer still</h3>
+    <p>How can my arrow (pointer) shoot accurately at a moving target?</p>
     <figure class="nu-hero">
       <img width="736" height="222" src="${file('focus.png')}" alt="The stack icon slides left while the pointer stays over the right end of the Unit Stacking button.">
-      <div class="nu-foot">${cap('Natalie’s command bar at half speed. Watch the tip of the pointer.')}<button type="button"></button></div>
+      <div class="nu-foot">${cap('Natalie’s command bar at half speed. Keep your eye on the tip of the pointer.')}<button type="button"></button></div>
     </figure>
-    <p>Point at the little stack of floors. As the name appears, the icon slips out from under the pointer. You can click right where you started.</p>
-    <p>Six icons fit comfortably along the bottom of the viewport. The two in the middle need names. Unit Demising divides one floor into apartments. Unit Stacking distributes apartments up a tower. I wanted room for the name of whichever tool you were considering.</p>
-    <p>So I gave the six tools eight equal cells. The tool under the pointer gets three, enough for its icon and name. The other five get one apiece.</p>
+    <p>Watch the little stack of floors. The left edge of its button moves 96 pixels. Your hand can stay still. Land anywhere on the button, even at the very edge, and you can click the instant you arrive or wait for the name to settle. Either way you get Unit Stacking.</p>
+    <p>The two middle icons are easy to confuse. Unit Demising divides a floor into apartments. Unit Stacking arranges them in a tower. I wanted room to name the tool under your pointer, with one condition. <em>Expanding a button must never cost you the click you just lined up.</em></p>
+    <p>Try it from both sides. Move across the bar from the left and stop as soon as you reach the stack. Leave the row, come back from the right and stop on the same tool. Watch the numbers above it.</p>
     ${natalieRail(cap,file)}
-    <p>With AI Envelope open, the stack icon sits in cell six. Approach it from below. Unit Stacking opens across cells four through six, leaving your pointer at the right end of the button. Now select Room Layout and come back. This time the stack icon starts in cell four.</p>
-    <p>Those are the only two places the icon can be when another tool has the label. Both fall inside the rectangle I’m about to give it. That’s why even the shortest name gets the full three cells.</p>
+    <p>Unit Stacking is the fourth tool. When the long label is somewhere to its right, the stack waits in cell 4. When the label is to its left, the two extra cells push it over to 6. Those are the only two places you can find the collapsed button.</p>
+    <p>Draw the smallest rectangle that covers <em>both possible positions</em>, right out to their edges. It spans cells 4, 5 and 6. Approach from the left and you enter through cell 6, the rightmost third of the new button. Approach from the right and you enter through cell 4, its leftmost third.</p>
+    <p>That’s why even the shortest name gets three cells. The other five tools get one apiece. Make the cells wider or turn the animation off. The expanded button still contains the entire button you aimed at.</p>
     <p>The row takes its dimensions from the type. Once IBM Plex Sans loads, I measure every label at its actual weight and tracking, add 50 pixels to the longest for the icon and spacing, then divide by three. I round up and give each cell at least 48 pixels. Here that makes a 384-pixel row.</p>
 
     <h4>The outline is the animation</h4>
-    <p>The label slides on a separate layer. Underneath, the click targets take their final positions immediately. That lets me spend 260 milliseconds getting the label to a place where you can already click.</p>
+    <p>With the click accounted for, I can spend 260 milliseconds sliding the label into place.</p>
     <p>The Lucide icons start on a 24-unit square with a 1.5-unit stroke, round caps and round joins. At 18 pixels that gives me a 1.125-pixel line. The outline of the resting button is a little heavier, at 1.5 pixels. I draw it with an inset shadow.</p>
     <figure class="nu-sequence">
       <div>${[['idle',0],['fill20',20],['fill50',50],['ai-envelope',300]].map(([src,ms])=>
@@ -70,6 +69,8 @@ function mountNatalieStory(article){
     <p>Reset the example and look at the last digit of each total. In Program I can edit the target area. In Stacking I need it for reference. The target changes places, but the program area and the apartment count stay together.</p>
     ${natalieSummary(cap,file)}
     <p>The square-meter suffix has its own 15-pixel column. The count underneath has no suffix, but it gets the same empty column. That puts the final 9 of 439 directly under the final 0 of 33,430. A monospaced font alone won’t do that.</p>
+
+    <p>I scale the apartment counts from the values I saved on the first keystroke. Delete the last zero in 33,420 and type it back in the same edit, and you get the original 439 homes back, type for type.</p>
     <details class="nu-caret-note"><summary>Keeping the cursor in place when a comma appears</summary>
       <p>Put the cursor after the 2 in <code>123,456</code> and type 7. The field now reads <code>1,273,456</code>. The new comma went in <em>behind</em> the cursor. If I restore the cursor to character three, it lands before the 7 you just typed. So I count digits. After the third digit is still the right place.</p>
     </details>
@@ -113,28 +114,17 @@ function mountNatalieStory(article){
     ${natalieTangents(cap,file)}
     <p>At eight pixels, follow the bottom edge to the right. It bends four pixels before the readout above it does. Follow the right edge down. It bends four pixels before the count field beside it does. Two alignments are gone. I haven’t moved a single control.</p>
 
-    <h4>Six pixels around a bend</h4>
-    <p>The easiest place to see what happens when two corners nest is the left end of the command bar. Open AI Envelope and the bar, the button and the disc behind the icon all turn around one point. Let the centers drift apart by a pixel and the strip between them starts to look like a crescent.</p>
+    <h4>What I measure before I ship</h4>
+    <p>At the left end of the bar I have three circles and one center. At the other end, just before the overflow menu, I have two gaps. Both should measure 19 pixels. To get there I need quite different margins.</p>
     ${natalieBarDetails(cap,file)}
-    <p>The trick is to count the border. The bar is 50 pixels high and the button is 38. That leaves six pixels above and below. To get the same six on the left I use five pixels of padding. The border supplies the sixth.</p>
-    <p>At the other end I use a double line where the tools give way to the overflow menu. To keep the two strokes equally sharp I draw them as one-pixel borders on a four-pixel box. Two strokes, two pixels of air.</p>
-    <p>Once I like the spacing, I can put the decision in a test. The test waits for the bar to settle, measures the gap from the R icon box to the double rule, then measures from the rule to the dots. It checks the two gaps against each other. If I change either icon’s size, the old padding can still be exactly right on paper and fail that test.</p>
-    <p>The outline buttons take a one-pixel stroke on the panel and two in the bottom bar. Why skip the half step? In Chromium, a 1.5-pixel border and a one-pixel border gave me the same computed width at both 100% and 125% display scaling. At two pixels the difference survives.</p>
-
-    <h4>Where I put the compass</h4>
-    <p>Open Unit Stacking and the command bar changes width. The new button at the left end says Cancel. Its corner and the end of the bar share a center, directly below the corner center of the window. Inside the schedule I wanted the same relationship between a column and the controls it holds.</p>
-    ${natalieCenters(cap,file)}
-    <p>The # sign sits in a 22-pixel square. At the foot of the same column, the field for 98 is 36 pixels high and nearly 97 wide. Both have a four-pixel corner. Getting them to sit concentrically inside opposite ends of the frame takes a little work.</p>
-    <p>The heading is 26 pixels high. Centering a 22-pixel box in it gives me two pixels above the box. I draw the top of the frame two pixels above the heading. There are the four pixels I need. At the bottom of the column, the count field fills its row, so the frame supplies all four pixels itself.</p>
-    <p>In the stylesheet, the column frame gets the base radius of eight pixels. The count field and the little box around the # sign both get <code>calc(var(--rad) - 4px)</code>. The subtraction keeps a record of how the pieces fit.</p>
-    <p>There’s a useful way to check the result. Look at the strip of space between the two curves. If you can follow it around the bend without its width changing, the compass stayed put.</p>
-    ${natalieCornerLab(cap,file)}
-    <p>With Count selected, try <em>Equal radii</em>. The straight gap stays at three pixels. On the diagonal it opens to 4.66. Nothing has moved in the grid, yet the field looks as if it’s pulling away from its frame. Set the inner radius back to four and the gap holds at three all the way around.</p>
+    <p>The divider itself is a four-pixel box with a one-pixel border on either side. Two strokes, two pixels of air. My test waits for the bar to settle, finds the two icon boxes and measures from each to the double rule. A new icon can leave every margin intact and still fail that test.</p>
+    <p>Switch to <em>Unit Stack</em>. The bar has changed jobs. Cancel now sits seven pixels inside the end of the bar. The center stays put. A much smaller version of the same problem turns up around the # sign in the schedule.</p>
+    <p>That button is 22 pixels high in a 26-pixel heading. Centering it buys me two pixels above it. I draw the column frame two pixels above the heading to get the four I need. At the foot of the column the count fills its row, so the frame supplies all four pixels. Two different layouts get me to the same corner.</p>
     <details class="nu-border-note">
-      <summary>How a one-pixel border changes the calculation</summary>
-      <p>I measure from the outside edges of the two boxes. The four-pixel inset around the count includes one pixel of border and three pixels of clear space. Subtracting only the clear space moves the center of the inner arc one pixel along each axis.</p>
-      <p>You can see that difference in the browser build. In Summary the outer radius is 11, the inset is four and the readout radius is eight. Select <em>Same center</em> to see the seven-pixel construction. Switch back to <em>As built</em> and the diagonal gap grows from 3 to 3.41 pixels.</p>
-      <p>The center travels √2 pixels along the diagonal. The extra pixel of radius takes one of those pixels back. The difference, √2 − 1, also shows up around the last slider and the Overall readout in Stacking.</p>
+      <summary>Where the one-pixel border counts</summary>
+      <p>At the end of the bar, five pixels of padding and one of border give me six pixels of inset. The 50-pixel bar and the 38-pixel button turn on radii of 25 and 19. Inside Unit Count the corresponding numbers are eight and four.</p>
+      <p>The summary is a useful check on the rule. The outer radius is 11. The readout starts four pixels in, so an exact offset would give it a radius of seven. In the browser build it’s eight, like the columns below. The clear gap measures three pixels on the straight and about 3.41 on the diagonal. Repeating a radius and sharing a center are two different constraints.</p>
+      <p>Even the stroke needs a check in the browser. At both 100% and 125% display scaling, Chromium gave my 1.5-pixel border the same computed width as a one-pixel border. At two pixels the difference survived.</p>
     </details>
 
     <h4>The corner I left square</h4>
@@ -146,39 +136,32 @@ function mountNatalieStory(article){
 
     <h3 id="nu-stacking" data-chapter="Two drawings">Keeping two drawings in register</h3>
 
-    <p>I spent much of the design process trying to make things line up. Some of the most important work was deciding where they shouldn’t.</p>
+    <p>Replay the move from Program to Stacking. Watch the bottom left corner. The tower rises 475 pixels while that corner barely seems to move.</p>
+    <figure class="nu-panel nu-stack" data-replay>
+      <div class="nu-tools"><span>Program to Stacking · ¼ speed</span><button type="button"></button></div>
+      <a class="nu-photo" href="${file('stacking.png')}" target="_blank" rel="noopener" title="Open full-size panel">
+        <img loading="lazy" width="856" height="1032" src="${file('stacking.png')}" alt="The green portion of each floor is 17 percent. At the foot of the tower the solid green band is much wider than the hatched one.">
+        <div class="nu-stage" aria-hidden="true" hidden>${natalieCamera()}</div>
+      </a>
+      ${cap('The four zones run from Podium to Crown. Compare the green at the left of a floor with the green in the solid row at the foot of the tower.')}
+    </figure>
+    <p>The bar gets its 25-pixel radius from half its height. Both panels keep that turn, on the same vertical axis, however tall they grow. I wanted the eye to have one fixed point through the entire move.</p>
 
     <h4>The line I let slip</h4>
-    <p>Go back to the boundary between green and orange in the schedule. Here’s what happens if I make it obey the grid.</p>
+    <p>Now look where green meets orange in the schedule. What would happen if I made that boundary line up with the rows?</p>
     ${natalieRowShares(cap)}
     <p>In the first drawing every divider lands exactly where I’d put a horizontal rule in a table. Studio gets one of four rows, so a quarter of the strip is green. If you read that as a share of 439 apartments, I’ve just drawn about 110 studios. The brief asks for 79.</p>
     <p>Choose <em>Apartment count</em>. The first divider slips up through the Studio row. Green gets 79 of 439 apartments, just under 18%. The type names still need equal room to be read. The colors need room in proportion to how many homes they represent.</p>
     <p>That distinction gets harder to see when the strip turns a corner.</p>
 
     <h4>From one row to 42 floors</h4>
-    <p>Replay the move from Program to Stacking. This time watch the green. It runs down the schedule from the top and across each floor from the left. The crown of the tower reads <em>17%</em>. We asked for <em>18%</em>. Have we almost got it right?</p>
-    <figure class="nu-panel nu-stack" data-replay>
-      <div class="nu-tools"><span>Program to Stacking · ¼ speed</span><button type="button"></button></div>
-      ${panel('stacking',1032,'The green portion at the left of each floor is 17 percent. At the foot of the tower the solid green band is much wider than the hatched one.')}
-      ${cap('The four zones run from Podium to Crown. Compare the green at the left of a floor with the green in the solid row at the foot of the tower.')}
-    </figure>
-    <p>One alignment lasts through the whole animation. Program is 433 pixels tall. Stacking is 908. The bar below them is only 50. All three turn 25 pixels from the left edge. The bar gets that radius from half its height. The panel keeps it fixed while it grows. Watch the bottom left on the replay. The whole tower rises while that corner hardly seems to move.</p>
-    <details class="nu-engineering">
-      <summary>Inside the animation · The part Windows can see</summary>
-      <p>Natalie draws the panel in a web view over Rhino. A click inside the panel belongs to Natalie. A click in the space around it should reach the model. The outline we give Windows for that job also cuts off anything painted outside it.</p>
-      <p>If I give Windows the rectangle I measure when I press Next and leave it there, Windows clips the top 475 pixels of the tower.</p>
-      ${natalieMotion(cap,file)}
-      <p>I let the new contents lay themselves out at full height straight away. A <code>ResizeObserver</code> measures that inner box. Its parent clips the contents and animates to the measured height over 240 milliseconds. Keeping the inner box from shrinking matters. Otherwise the observer can start measuring the animation it just set off.</p>
-      <p>The contents fade in and rise just ten pixels over 220 milliseconds. The frame does nearly all the traveling. Drag the slider to 48 milliseconds, a fifth of the way through. The frame has already covered 320 of its 475 pixels. That leaves most of the time for the last third of the move.</p>
-      <p>During the transition I give Windows enough room for both the current frame and its destination. If the viewport is short, the panel and the bar then scale down together so you can still see the crown. Once the panel settles I give the spare space back to Rhino.</p>
-      <p>Here’s a way to test the last frame. Press Back, then click a window on the Rhino model where the panel used to be. If the animation finished its job, you’ve selected the window.</p>
-    </details>
-
-    <p>Here color does the work of a projection line on a drawing sheet. Studio appears just once in the legend. I can find it on all 42 floors. The vertical mix strip in Program and the horizontal strips in Stacking all turn on the same six-pixel radius.</p>
+    <p>Replay the transition once more, this time following the green. It runs down the schedule from the top and across each floor from the left.</p>
+    <p>Color does the work of a projection line on a drawing sheet. Studio appears just once in the legend. I can find it on all 42 floors. The vertical mix strip in Program and the horizontal strips in Stacking all turn on the same six-pixel radius.</p>
     ${natalieMixCorners(cap,file)}
     <p>In the tower itself I round each strip once and clip all the colors to it. Rounding each color separately would cut little bites out of the silhouette wherever two types meet. At this scale I’d be drawing a very convincing pair of recesses in the façade.</p>
 
     <h4>Two square meters, 65 apartments</h4>
+    <p>The crown reads <em>17%</em> for studios. We asked for <em>18%</em>. Have we almost got it right?</p>
     <p>Green still means Studio. What changed in that quarter turn was the denominator. In the schedule, 18% is a share of the <em>apartments</em>. On a floor, 17% is a share of the <em>area</em>.</p>
     <p>Give studios 17% of a 796 m² floor and you have about 135 m². At 38 m² each, that’s 3.56 studios. The initial layout rounds to four. Four out of twelve apartments on the floor is a third.</p>
     <p>The example opens with 42 identical floors. Repeat that floor 42 times and you have <em>168 studios</em>. The brief asked for 79.</p>
@@ -218,28 +201,30 @@ function mountNatalieStory(article){
     toggle.onclick=()=>playBar(!play);
   }
   playBar(!matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const stopReplays=setupNatalieReplays(article,file);
+  const stopReplays=setupNatalieReplays(article);
   setupNatalieRowShares(article);
   const stopRail=setupNatalieRail(article);
   const stopProgram=setupNatalieStudio(article);
   setupNatalieDetails(article);
   setupNatalieRadiusMap(article);
   setupNatalieVignettes(article);
-  setupNatalieCornerLab(article);
   setupNatalieMix(article);
-  setupNatalieMotion(article);
   return ()=>{stopRail();stopProgram();stopReplays()};
 }
 
 // All layout coordinates are CSS pixels in the original overlay. The source
 // captures are at 2x, with the same 32 px gutter around the two panels.
+function natalieCamera(){
+  return `<div class="nu-camera">
+        <div class="nu-rising"><canvas width="1584" height="1816"></canvas></div>
+        <div class="nu-dock"><canvas width="1584" height="100"></canvas></div>
+      </div>`;
+}
+
 function natalieOpening(file){
   return `<div class="nu-preview" data-replay>
     <div class="nu-stage" role="img" aria-label="Unit Stacking opens from the command bar. The schedule becomes the tower and returns to the bar.">
-      <div class="nu-camera">
-        <div class="nu-rising"><canvas width="1584" height="1816"></canvas></div>
-        <div class="nu-dock"><canvas width="1584" height="100"></canvas></div>
-      </div>
+      ${natalieCamera()}
       ${['start-rest','start-hover','program','stacking'].map(name=>
         `<img hidden src="${file(name+'.png')}" alt="">`).join('')}
     </div>
@@ -262,12 +247,45 @@ function natalieOpening(file){
   </div>`;
 }
 
+const natalieStackDuration=620;
+
+function natalieStackProgress(t){
+  return 1-(1-t)**3*(1+3*t)/(1+2*t*t);
+}
+
+// Both views use the same captures, bottom anchor and layout at each instant.
+function natalieView(stage){
+  const camera=stage.querySelector('.nu-camera');
+  const dock=camera.querySelector('.nu-dock');
+  const card=camera.querySelector('.nu-rising');
+  let paint;
+  function fit(){
+    const scale=Math.min(stage.clientWidth/856,stage.clientHeight/1032);
+    camera.style.setProperty('--nu-fit',scale);
+    if(!scale)return;
+    const density=Math.min(2,scale*window.devicePixelRatio);
+    for(const canvas of camera.querySelectorAll('canvas')){
+      canvas.width=Math.ceil(792*density);
+      canvas.height=Math.ceil((canvas.parentElement===card?908:50)*density);
+    }
+  }
+  function draw(open,stack,hover){
+    const width=581+211*open;
+    const height=433*open+475*stack;
+    dock.style.width=card.style.width=width+'px';
+    card.style.height=height+'px';
+    if(paint)paint(width,height,open,stack,hover);
+  }
+  function use(images){
+    paint=natalieOpeningPainter(card.querySelector('canvas'),dock.querySelector('canvas'),images);
+  }
+  return {dock,draw,fit,use};
+}
+
 function setupNatalieOpening(article){
   const opening=article.querySelector('.nu-preview');
   const stage=opening.querySelector('.nu-stage');
-  const camera=opening.querySelector('.nu-camera');
-  const dock=opening.querySelector('.nu-dock');
-  const card=opening.querySelector('.nu-rising');
+  const view=natalieView(stage);
   const buttons=opening.querySelectorAll('[data-stage]');
   const play=opening.querySelector('.nu-play');
   const speed=opening.querySelector('.nu-speed');
@@ -278,7 +296,7 @@ function setupNatalieOpening(article){
   const duration=5900;
   let time=still?stops[2]:0;
   let rate=1,seek=null;
-  let start,frame,observer,paint,disposed=false;
+  let start,frame,observer,disposed=false;
   let playback=still?'inspect':'ready',visible=true;
   let lastPose;
 
@@ -290,14 +308,14 @@ function setupNatalieOpening(article){
     const t=(time-begin)/(end-begin);
     // Spread the larger height change over more of the interval so the
     // schedule can resolve into floor plates before the frame settles.
-    if(tower)return 1-(1-t)**3*(1+3*t)/(1+2*t*t);
+    if(tower)return natalieStackProgress(t);
     return 1-(1+6*t)*Math.exp(-6*t)*(1-t*t)**2;
   }
   // Each interval describes one part of the same morph, in order:
   // resting bar, lit command, open Program, full tower.
   function pose(){
-    if(!seek)return response(150,350)+response(390,865)+response(1750,2370,true)
-      -response(3995,4615,true)-response(5100,5575)-response(5580,5780);
+    if(!seek)return response(150,350)+response(390,865)+response(stops[1],stops[1]+natalieStackDuration,true)
+      -response(stops[2],stops[2]+natalieStackDuration,true)-response(5100,5575)-response(5580,5780);
     for(const leg of seek.legs){
       if(time<leg.end)return leg.from+(leg.to-leg.from)*response(leg.begin,leg.end,leg.tower);
     }
@@ -315,22 +333,10 @@ function setupNatalieOpening(article){
     }
     if(position===lastPose)return;
     lastPose=position;
-    const width=581+211*open;
-    const height=433*open+475*stack;
-    dock.style.width=card.style.width=width+'px';
-    card.style.height=height+'px';
-    if(paint)paint(width,height,open,stack,hover);
+    view.draw(open,stack,hover);
   }
   function fit(){
-    const scale=Math.min(stage.clientWidth/856,stage.clientHeight/1032);
-    camera.style.setProperty('--nu-fit',scale);
-    // Sample at display resolution, including on high-density screens.
-    if(!scale)return;
-    const density=Math.min(2,scale*window.devicePixelRatio);
-    for(const canvas of stage.querySelectorAll('canvas')){
-      canvas.width=Math.ceil(792*density);
-      canvas.height=Math.ceil((canvas.parentElement===card?908:50)*density);
-    }
+    view.fit();
     lastPose=null;
     draw();
   }
@@ -406,13 +412,13 @@ function setupNatalieOpening(article){
       visible=entries[entries.length-1].intersectionRatio>=.9;
       sync();
     },{threshold:.9});
-    observer.observe(dock);
+    observer.observe(view.dock);
   }
   // Wait for both screens to decode before starting the first cycle.
   if(window.CanvasRenderingContext2D){
     Promise.all(sources.map(img=>img.decode())).then(()=>{
       if(disposed)return;
-      paint=natalieOpeningPainter(card.querySelector('canvas'),dock.querySelector('canvas'),sources);
+      view.use(sources);
       lastPose=null;
       draw();
       if(playback==='ready')playback='loop';
@@ -736,32 +742,66 @@ function natalieOpeningPainter(cardCanvas,barCanvas,images){
   };
 }
 
-function setupNatalieReplays(article,file){
+function setupNatalieReplays(article){
   const stopOpening=setupNatalieOpening(article);
   const panel=article.querySelector('.nu-stack');
-  const image=panel.querySelector('img');
+  const stage=panel.querySelector('.nu-stage');
+  const sources=[...article.querySelectorAll('.nu-preview .nu-stage img')];
   const button=panel.querySelector('button');
+  const view=natalieView(stage);
+  const duration=natalieStackDuration*4;
+  let frame=null,elapsed=duration,start,disposed=false;
   setPlaybackAction(button,'Replay','at ¼ speed');
-  let reset;
-  function finish(){
-    image.onload=image.onerror=null;
-    image.src=file('stacking.png');
-    button.disabled=false;
+  function draw(){
+    view.draw(1,natalieStackProgress(elapsed/duration),1);
   }
-  button.onclick=()=>{
-    button.disabled=true;
-    image.loading='eager';
-    image.onload=()=>{
-      image.onload=null;
-      reset=setTimeout(finish,1700);
-    };
-    image.onerror=finish;
-    image.src=file('expand.gif');
+  const resize=new ResizeObserver(()=>{
+    if(stage.hidden)return;
+    view.fit();
+    draw();
+  });
+  resize.observe(stage);
+  function tick(now){
+    elapsed=Math.min(duration,Math.max(0,now-start));
+    draw();
+    if(elapsed<duration){
+      frame=requestAnimationFrame(tick);
+    }else{
+      frame=null;
+      setPlaybackAction(button,'Replay','at ¼ speed');
+    }
+  }
+  button.onclick=async()=>{
+    if(frame!==null){
+      cancelAnimationFrame(frame);
+      frame=null;
+      setPlaybackAction(button,'Resume','at ¼ speed');
+      return;
+    }
+    if(stage.hidden){
+      button.disabled=true;
+      try{
+        await Promise.all(sources.map(img=>img.decode()));
+        if(disposed)return;
+        view.use(sources);
+        stage.hidden=false;
+        view.fit();
+      }catch{
+        // The full-size still remains available without canvas.
+        button.hidden=true;
+        return;
+      }
+      button.disabled=false;
+    }
+    start=performance.now()-(elapsed===duration?0:elapsed);
+    setPlaybackAction(button,'Pause','at ¼ speed');
+    tick(performance.now());
   };
   return ()=>{
+    disposed=true;
     stopOpening();
-    image.onload=image.onerror=null;
-    clearTimeout(reset);
+    resize.disconnect();
+    cancelAnimationFrame(frame);
   };
 }
 
@@ -843,7 +883,7 @@ function natalieProgramArea(studioSize){
 function natalieRail(cap,file){
   return `<figure class="nu-rail" data-interactive>
     <div class="nu-board">
-      <div class="nu-tools"><span>Tool row</span><span>8 × 48 px</span></div>
+      <div class="nu-tools"><span class="nu-location">Six tools</span><span>8 × 48 px</span></div>
       <div class="nu-scale">
         <div class="nu-slots" aria-hidden="true">${Array.from({length:8},(_,i)=>`<span>${i+1}</span>`).join('')}</div>
         <div class="nu-renders">
@@ -861,7 +901,7 @@ function natalieRail(cap,file){
       </div>
       <output></output>
     </div>
-    ${cap('Move onto the row, cross the icons, then leave. The outline fills, the label glides, and the fill recedes around the last tool you selected. Click or tap to change the resting tool.')}
+    ${cap('The numbers stay put. Each color follows a tool. Move off the row and the last tool stays open. Try approaching it from the other side, or tap a different tool.')}
   </figure>`;
 }
 
@@ -872,9 +912,26 @@ function setupNatalieRail(article){
   const rules=rail.querySelectorAll('[data-after]');
   const slots=rail.querySelectorAll('.nu-slots span');
   const track=rail.querySelector('.nu-track');
+  const pointerLabel=rail.querySelector('.nu-location');
+  const colors=['#a6d8c0','#ebbb79','#c1b7e5','#f09879','#95cae8','#e4da83'];
+  function point(event){
+    const rect=track.getBoundingClientRect();
+    if(!rect.width)return;
+    const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+    rail.style.setProperty('--pointer',100*x+'%');
+    rail.classList.add('nu-pointing');
+    const text='Pointer in cell '+Math.min(8,1+Math.floor(8*x));
+    if(pointerLabel.textContent!==text)pointerLabel.textContent=text;
+  }
+  function clearPoint(){
+    rail.classList.remove('nu-pointing');
+    pointerLabel.textContent='Six tools';
+  }
+  track.onpointermove=point;
+  track.onpointerdown=point;
+  track.onkeydown=clearPoint;
   const chip=rail.querySelector('.nu-chip');
   const label=rail.querySelector('.nu-tool-label');
-  let selected=0;
   let release;
   function show(index,inside=true){
     clearTimeout(release);
@@ -895,22 +952,30 @@ function setupNatalieRail(article){
       rule.hidden=index===after||index===after-1;
       rule.style.left=(after>index?after+2:after)*12.5+'%';
     }
-    slots.forEach((slot,i)=>slot.classList.toggle('lit',i>=index&&i<index+3));
+    // Numbers belong to positions. Color belongs to the command at that position.
+    slots.forEach((slot,i)=>{
+      const owner=i<index?i:i<index+3?index:i-2;
+      slot.style.backgroundColor=colors[owner];
+      slot.classList.toggle('lit',owner===index);
+      slot.classList.toggle('nu-join',owner===index&&i>index);
+    });
     rail.querySelector('output').textContent=natalieTools[index][0]+' · Cells '+(index+1)+' to '+(index+3);
   }
-  function rest(){show(selected,false)}
+  function rest(){
+    clearPoint();
+    rail.classList.remove('nu-inside');
+  }
   track.onpointerleave=e=>{if(e.pointerType==='mouse')rest()};
   track.addEventListener('focusout',e=>{if(!track.contains(e.relatedTarget))rest()});
   buttons.forEach((button,i)=>{
     button.onpointerenter=e=>{if(e.pointerType==='mouse')show(i)};
     button.onfocus=()=>show(i);
     button.onclick=e=>{
-      selected=i;
       show(i);
       if(e.pointerType==='touch')release=setTimeout(rest,1000);
     };
   });
-  rest();
+  show(0,false);
   return ()=>clearTimeout(release);
 }
 
@@ -925,8 +990,14 @@ function natalieDetail(file,name,w,h,view,alt,guides=''){
 function natalieBarDetails(cap,file){
   const crop=(view,alt,guides)=>natalieDetail(file,'ai-envelope',605,74,view,alt,guides);
   return `<figure class="nu-drawing nu-radii">
-    <div class="nu-tools"><span>Command bar · Details</span><button type="button" aria-pressed="true">Hide guides</button></div>
-    <div class="nu-twins">
+    <div class="nu-tools">
+      <div class="nu-views" role="group" aria-label="Compare the two jobs of the bar">
+        <button type="button" data-job="bar" aria-pressed="true">Command bar</button>
+        <button type="button" data-job="panel" aria-pressed="false">Unit Stack</button>
+      </div>
+      <button type="button" aria-pressed="true">Hide guides</button>
+    </div>
+    <div class="nu-twins" data-job-view="bar">
       <div>${crop('0 0 169 74','Three concentric arcs around the center of the Combine icon.',`
         <path d="M37 5V69M5 37H54" stroke-dasharray="1 1"/>
         <circle cx="37" cy="37" r="25"/><circle cx="37" cy="37" r="19"/><circle cx="37" cy="37" r="13"/>
@@ -945,7 +1016,8 @@ function natalieBarDetails(cap,file){
         <p>The R sits in a 48 px cell. The three dots get 30 px. A 4 px margin on one side and 12 on the other leave 19 px on each side of the rule, measured to the icon boxes.</p>
       </div>
     </div>
-    ${cap('The left end and the divider, enlarged. Hide the construction lines to judge the spacing by eye.')}
+    ${natalieCenters(file)}
+    ${cap('Switch between the bar and its second job as the footer of Unit Stack. The dashed lines mark centers and the ends of the icon boxes. Hide the guides to judge the spacing by eye.')}
   </figure>`;
 }
 
@@ -1151,10 +1223,8 @@ function setupNatalieRadiusMap(article){
 
 // Corner studies use CSS pixels in the open, unscaled overlay. Orange follows
 // the outside edge of a border. Blue follows the nested control's border box.
-function natalieCenters(cap,file){
-  return `<figure class="nu-drawing nu-centers">
-    <div class="nu-tools"><span>Shared centers</span><button type="button" aria-pressed="true">Hide guides</button></div>
-    <div class="nu-twins">
+function natalieCenters(file){
+  return `<div class="nu-twins nu-centers" data-job-view="panel" hidden>
       <div>
         ${natalieDetail(file,'corner-footer',124,106,'0 0 112 100','The panel and bar have vertically aligned 25 px radii. Cancel shares the center of the left end of the bar.',`
           <path d="M8 2V13A25 25 0 0 0 33 38H63M65 48H33A25 25 0 0 0 33 98H65"/>
@@ -1178,8 +1248,7 @@ function natalieCenters(cap,file){
         <p>The orange arc has a radius of 8 px and the blue one 4 px. Their common center is 8 px from the top and left edges of the frame.</p>
       </div>
     </div>
-    ${cap('The dashed lines locate the compass points. The bar and Cancel share one. The panel above them has its own, directly in line.')}
-  </figure>`;
+  `;
 }
 
 function natalieTangents(cap,file){
@@ -1218,117 +1287,6 @@ function natalieTangents(cap,file){
     ${cap('Two cuts from Program at the same scale. Switch the slider from 4 to 8 px. Only its corner radius changes in the experimental rendering.')}
   </figure>`;
 }
-
-// R and r refer to the outside curves of both boxes. Each outer box has
-// a 1px border. The four captures share the same lower right at (28,20).
-const natalieCorners=[
-  {name:'Summary',R:11,r:8,inset:4},
-  {name:'Slider',R:11,r:4,inset:8},
-  {name:'Overall',R:8,r:5,inset:4},
-  {name:'Count',R:8,r:4,inset:4,asset:'field'}
-];
-
-function natalieCornerLab(cap,file){
-  return `<figure class="nu-lab" data-interactive>
-    <div class="nu-tools" role="group" aria-label="Inspect a corner">
-      ${natalieCorners.map(({name},i)=>`<button type="button" data-corner="${i}" aria-pressed="${i===0}">${name}</button>`).join('')}
-    </div>
-    <div class="nu-lab-plates">
-      <div class="nu-samples">
-        ${natalieCorners.map(({name,asset},i)=>`<div ${i?'hidden':''}>
-          ${natalieDetail(file,'macro-'+(asset||name.toLowerCase()),34,26,'0 0 34 26',name+' corner in the application')}
-        </div>`).join('')}
-        <span>From Natalie</span>
-      </div>
-      <div>
-        <svg class="nu-sketch" viewBox="0 0 340 260" role="img" aria-label="Construction of the two curves and clearances along the side and the diagonal"></svg>
-        <span>Geometric model</span>
-      </div>
-    </div>
-    <div class="nu-tools nu-form" role="group" aria-label="Change the inner radius in the geometric model">
-      <button type="button" data-rule="built">As built</button>
-      <button type="button" data-rule="center">Same center</button>
-      <button type="button" data-rule="equal">Equal radii</button>
-    </div>
-    <label class="nu-adjust">Inner radius <input type="range" min="0" step=".5"><output></output></label>
-    <div class="nu-stats" role="status">
-      <span><b></b>Outer radius</span><span><b></b>Straight gap</span><span><b></b>Gap at 45°</span>
-    </div>
-    ${cap('Choose a corner, then vary the inner radius. The capture stays fixed. The drawing measures the clear gap from the inside of the 1 px orange border to the outside of the blue box. The dots mark the centers.')}
-  </figure>`;
-}
-
-function setupNatalieCornerLab(article){
-  const lab=article.querySelector('.nu-lab');
-  const cases=lab.querySelectorAll('[data-corner]');
-  const samples=lab.querySelectorAll('.nu-samples > div');
-  const rules=lab.querySelectorAll('[data-rule]');
-  const slider=lab.querySelector('input');
-  const metrics=lab.querySelectorAll('.nu-stats b');
-  const sketch=lab.querySelector('.nu-sketch');
-  let site;
-
-  function render(r){
-    const {R,inset}=site;
-    const clear=inset-1;
-    // Intersect both arcs with the bisector, accounting for both centers
-    // shifting by inset + r - R on each axis. Distances here are CSS px.
-    const diagonal=clear+(Math.SQRT2-1)*(inset+r-R);
-    slider.value=r;
-    slider.setAttribute('aria-valuetext',r+' pixels');
-    lab.querySelector('output').textContent=r+' px';
-    [R,clear,diagonal].forEach((n,i)=>metrics[i].textContent=Number(n.toFixed(2))+' px');
-    rules.forEach(button=>{
-      const duplicate=button.dataset.rule==='center'&&preset('center')===site.r;
-      button.hidden=duplicate;
-      button.setAttribute('aria-pressed',!duplicate&&preset(button.dataset.rule)===r);
-    });
-
-    // Ten drawing units per CSS pixel. Keep the origins and scale identical
-    // to those of the registered photograph, even when the radius changes.
-    const shape=(gap,radius)=>{
-      const x=280-10*gap,y=200-10*gap,a=10*radius;
-      return `M0 0H${x}V${y-a}A${a} ${a} 0 0 1 ${x-a} ${y}H0Z`;
-    };
-    const a=10*(R-(R-1)/Math.SQRT2);
-    const b=a+10*diagonal/Math.SQRT2;
-    const center=(d,color)=>`<g transform="translate(${280-d} ${200-d})" stroke="${color}">
-      <path d="M0 0H${d}M0 0V${d}" stroke-dasharray="3 4" opacity=".62"/>
-      <circle r="3" fill="${color}"/></g>`;
-    sketch.innerHTML=`
-      <rect width="340" height="260" fill="#292928"/>
-      <path d="${shape(0,R)}" fill="#a74b31"/>
-      <path d="${shape(1,R-1)}" fill="#111" stroke="#ff875c"/>
-      <path d="${shape(inset,r)}" fill="#243439" stroke="#95e2ee" stroke-width="1.75"/>
-      ${center(10*R,'#ff875c')}${center(10*(inset+r),'#95e2ee')}
-      <g stroke="#f4f3ee" stroke-width="1.5" fill="none">
-        <path d="M48 ${200-10*inset}V190M43 190H53M43 ${200-10*inset}H53"/>
-        <path d="M${280-a} ${200-a}L${280-b} ${200-b}M${276-a} ${204-a}l8 -8M${276-b} ${204-b}l8 -8"/>
-        <path d="M${280-a} ${200-a}L292 212" stroke-dasharray="3 4"/>
-      </g>
-      <g fill="#f4f3ee" font-size="14">
-        <text x="48" y="216" text-anchor="middle">${clear} px</text>
-        <text x="318" y="232" text-anchor="end">${diagonal.toFixed(2)} px</text>
-      </g>`;
-  }
-  function preset(rule){
-    return {built:site.r,center:site.R-site.inset,equal:site.R}[rule];
-  }
-  function inspect(i){
-    site=natalieCorners[i];
-    slider.max=site.R;
-    cases.forEach((button,j)=>{
-      button.setAttribute('aria-pressed',i===j);
-      samples[j].hidden=i!==j;
-    });
-    render(site.r);
-  }
-  cases.forEach((button,i)=>button.onclick=()=>inspect(i));
-  rules.forEach(button=>button.onclick=()=>render(preset(button.dataset.rule)));
-  slider.oninput=()=>render(Number(slider.value));
-  inspect(natalieCorners.findIndex(site=>site.name==='Count'));
-}
-
 
 function natalieTabJoint(cap,file){
   const capture=(id,label,guides)=>natalieDetail(file,id,256,84,'0 0 246 61',label,guides);
@@ -1539,6 +1497,11 @@ function setupNatalieDetails(article){
       guides(false);
     };
   }
+  const jobs=article.querySelectorAll('[data-job]');
+  for(const button of jobs)button.onclick=()=>{
+    jobs.forEach(b=>b.setAttribute('aria-pressed',b===button));
+    article.querySelectorAll('[data-job-view]').forEach(view=>view.hidden=view.dataset.jobView!==button.dataset.job);
+  };
   const radii=article.querySelectorAll('[data-slider-radius]');
   const cuts=article.querySelectorAll('[data-cut]');
   for(const button of radii)button.onclick=()=>{
@@ -1650,42 +1613,4 @@ function setupNatalieMix(article){
   }
   buttons.forEach((button,i)=>button.onclick=()=>compare(i));
   compare(1);
-}
-
-function natalieMotion(cap,file){
-  return `<figure class="nu-motion" data-interactive>
-    <div class="nu-board">
-      <div class="nu-tools"><span>Panel height</span><output></output></div>
-      <div class="nu-compare" aria-hidden="true">
-        ${['Initial boundary','Expanded boundary'].map(name=>`<div>
-          <div class="nu-mask"><div class="nu-card">${natalieDetail(file,'stacking',856,1032,'32 32 792 908','Stacking')}</div></div>
-          <div class="nu-base">${natalieDetail(file,'stacking',856,1032,'32 950 792 50','Navigation')}</div><span>${name}</span>
-        </div>`).join('')}
-      </div>
-      <label><input type="range" min="0" max="240" step="1" value="48" aria-label="Elapsed time after Next">
-        <span>0 ms</span><span>240 ms</span></label>
-    </div>
-    ${cap('Scrub the first quarter of a second after Next. The dotted outline is the region Windows lets Natalie paint. On the left it stays at Program height. On the right it includes Stacking from the first frame.')}
-  </figure>`;
-}
-
-function setupNatalieMotion(article){
-  const figure=article.querySelector('.nu-motion');
-  const slider=figure.querySelector('input');
-  // Invert the time coordinate of cubic-bezier(.22,1,.36,1).
-  slider.oninput=()=>{
-    const ms=Number(slider.value);
-    let lo=0,hi=1;
-    for(let i=0;i<18;i++){
-      const t=(lo+hi)/2;
-      const x=3*(1-t)*t*(.22*(1-t)+.36*t)+t**3;
-      if(x<ms/240)lo=t;
-      else hi=t;
-    }
-    const height=Math.round(908-475*(1-lo)**3);
-    figure.style.setProperty('--height',100*height/908+'%');
-    figure.querySelector('output').textContent=ms+' ms · '+height+' px';
-    slider.setAttribute('aria-valuetext',ms+' milliseconds, '+height+' pixels tall');
-  };
-  slider.oninput();
 }
